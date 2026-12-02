@@ -1,0 +1,6901 @@
+{
+  "metadata": {
+    "origen": "menu.xlsx",
+    "restaurante": "Lucrecia Restaurant",
+    "moneda_precios": "USD",
+    "total_categorias": 11,
+    "total_materias_primas": 157,
+    "total_productos_simples": 8,
+    "total_productos_compuestos": 41
+  },
+  "categorias": [
+    {
+      "id": "CAT-ENTRADAS",
+      "nombre": "Entradas",
+      "estacion": "cocina",
+      "icono": "heroicon-o-sparkles",
+      "color": "#f59e0b",
+      "orden": 1,
+      "activo": true
+    },
+    {
+      "id": "CAT-ENSALADAS",
+      "nombre": "Ensaladas",
+      "estacion": "cocina",
+      "icono": "heroicon-o-heart",
+      "color": "#10b981",
+      "orden": 2,
+      "activo": true
+    },
+    {
+      "id": "CAT-SOPAS",
+      "nombre": "Sopas",
+      "estacion": "cocina",
+      "icono": "heroicon-o-beaker",
+      "color": "#f97316",
+      "orden": 3,
+      "activo": true
+    },
+    {
+      "id": "CAT-PESCADOS-Y-MARISCOS",
+      "nombre": "Pescados Y Mariscos",
+      "estacion": "cocina",
+      "icono": "heroicon-o-variable",
+      "color": "#06b6d4",
+      "orden": 4,
+      "activo": true
+    },
+    {
+      "id": "CAT-AVES",
+      "nombre": "AVES",
+      "estacion": "cocina",
+      "icono": "heroicon-o-fire",
+      "color": "#eab308",
+      "orden": 5,
+      "activo": true
+    },
+    {
+      "id": "CAT-CARNES",
+      "nombre": "Carnes",
+      "estacion": "cocina",
+      "icono": "heroicon-o-cube",
+      "color": "#ef4444",
+      "orden": 6,
+      "activo": true
+    },
+    {
+      "id": "CAT-HAMBURGUESAS",
+      "nombre": "Hamburguesas",
+      "estacion": "cocina",
+      "icono": "heroicon-o-cake",
+      "color": "#d97706",
+      "orden": 7,
+      "activo": true
+    },
+    {
+      "id": "CAT-PASTAS",
+      "nombre": "Pastas",
+      "estacion": "cocina",
+      "icono": "heroicon-o-circle-stack",
+      "color": "#8b5cf6",
+      "orden": 8,
+      "activo": true
+    },
+    {
+      "id": "CAT-PARA-2",
+      "nombre": "PARA 2",
+      "estacion": "cocina",
+      "icono": "heroicon-o-user-group",
+      "color": "#ec4899",
+      "orden": 9,
+      "activo": true
+    },
+    {
+      "id": "CAT-KIDS",
+      "nombre": "KIDS",
+      "estacion": "cocina",
+      "icono": "heroicon-o-face-smile",
+      "color": "#3b82f6",
+      "orden": 10,
+      "activo": true
+    },
+    {
+      "id": "CAT-POSTRES",
+      "nombre": "Postres",
+      "estacion": "cocina",
+      "icono": "heroicon-o-gift",
+      "color": "#14b8a6",
+      "orden": 11,
+      "activo": true
+    }
+  ],
+  "materias_primas": [
+    {
+      "sku": "RM-ACEITE",
+      "nombre": "Aceite",
+      "unidad_medida": "ml",
+      "costo": 0.0016,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ACEITE-DE-OLIVA",
+      "nombre": "Aceite de oliva",
+      "unidad_medida": "ml",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ACEITE-DE-OLIVA-VIRGEN-EXTRA",
+      "nombre": "Aceite de oliva virgen extra",
+      "unidad_medida": "ml",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ACEITE-PARA-FREIR",
+      "nombre": "Aceite para freír",
+      "unidad_medida": "ml",
+      "costo": 0.0015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ACEITE-ROJO-ONOTADO",
+      "nombre": "Aceite rojo onotado",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ADEREZO-CESAR",
+      "nombre": "Aderezo césar",
+      "unidad_medida": "gr",
+      "costo": 0.014,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ADEREZO-CESAR-ARTESANAL",
+      "nombre": "Aderezo césar artesanal",
+      "unidad_medida": "gr",
+      "costo": 0.014,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJINOMOTO",
+      "nombre": "Ajinomoto",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJO",
+      "nombre": "Ajo",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJO-EN-POLVO",
+      "nombre": "Ajo en polvo",
+      "unidad_medida": "pizca",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJI",
+      "nombre": "Ají",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJI-DULCE",
+      "nombre": "Ají dulce",
+      "unidad_medida": "gr",
+      "costo": 0.002,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJI-DULCE-Y-AJO",
+      "nombre": "Ají dulce y ajo",
+      "unidad_medida": "gr",
+      "costo": 0.0014,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AJI-JOBITO",
+      "nombre": "Ají jobito",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ALAS-DE-POLLO",
+      "nombre": "Alas de pollo",
+      "unidad_medida": "und",
+      "costo": 0.1,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ALCAPARRAS",
+      "nombre": "Alcaparras",
+      "unidad_medida": "gr",
+      "costo": 0.015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AREPITAS",
+      "nombre": "Arepitas",
+      "unidad_medida": "und",
+      "costo": 0.0833,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ARROZ-ARBORIO",
+      "nombre": "Arroz arborio",
+      "unidad_medida": "gr",
+      "costo": 0.004,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ARROZ-BLANCO",
+      "nombre": "Arroz blanco",
+      "unidad_medida": "gr",
+      "costo": 0.0075,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ARROZ-YA-COCIDO",
+      "nombre": "Arroz ya cocido",
+      "unidad_medida": "gr",
+      "costo": 0.0013,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-AZUCAR",
+      "nombre": "Azúcar",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BATATA-GLASEADA",
+      "nombre": "Batata glaseada",
+      "unidad_medida": "gr",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BERENJENA",
+      "nombre": "Berenjena",
+      "unidad_medida": "gr",
+      "costo": 0.002,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BISKET-CALDO-CONCENTRADO",
+      "nombre": "Bisket / Caldo concentrado",
+      "unidad_medida": "ml",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BISKET-CALDO-DE-MARISCOS",
+      "nombre": "Bisket / Caldo de mariscos",
+      "unidad_medida": "ml",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BISKET-FUMET-DE-MARISCOS",
+      "nombre": "Bisket / Fumet de mariscos",
+      "unidad_medida": "ml",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-BISQUE-DE-LANGOSTINOS",
+      "nombre": "Bisque de langostinos",
+      "unidad_medida": "ml",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CALABACIN",
+      "nombre": "Calabacín",
+      "unidad_medida": "gr",
+      "costo": 0.0015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CALAMAR",
+      "nombre": "Calamar",
+      "unidad_medida": "gr",
+      "costo": 0.028,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CALAMARES",
+      "nombre": "Calamares",
+      "unidad_medida": "gr",
+      "costo": 0.028,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CAMARONES",
+      "nombre": "Camarones",
+      "unidad_medida": "gr",
+      "costo": 0.024,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CAMARONES-SALTEADOS-O-REBOZA",
+      "nombre": "Camarones (salteados o rebozados)",
+      "unidad_medida": "gr",
+      "costo": 0.024,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CAMARON",
+      "nombre": "Camarón",
+      "unidad_medida": "gr",
+      "costo": 0.024,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CARNE-ARTESANAL",
+      "nombre": "Carne artesanal",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CARNE-SMASH",
+      "nombre": "Carne smash",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLA",
+      "nombre": "Cebolla",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLA-BLANCA",
+      "nombre": "Cebolla blanca",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLA-BLANCA-CARAMELIZADA",
+      "nombre": "Cebolla blanca caramelizada",
+      "unidad_medida": "gr",
+      "costo": 0.0045,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLA-CARAMELIZADA",
+      "nombre": "Cebolla caramelizada",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLA-MORADA",
+      "nombre": "Cebolla morada",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CEBOLLIN",
+      "nombre": "Cebollín",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CENTRO-DE-LOMITO",
+      "nombre": "Centro de lomito",
+      "unidad_medida": "gr",
+      "costo": 0.008,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHAMPINONES-FRESCOS",
+      "nombre": "Champiñones frescos",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHAMPINONES-FRESCOS-O-5GR-PI",
+      "nombre": "Champiñones frescos (o 5gr Pimienta negra)",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHAMPINONES-LAMINADOS",
+      "nombre": "Champiñones laminados",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHAMPINON",
+      "nombre": "Champiñón",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHORIZO",
+      "nombre": "Chorizo",
+      "unidad_medida": "gr",
+      "costo": 0.006,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CHURRASCO-DE-PESCADO",
+      "nombre": "Churrasco de pescado",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CILANTRO",
+      "nombre": "Cilantro",
+      "unidad_medida": "gr",
+      "costo": 0.0034,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-COLORANTE",
+      "nombre": "Colorante",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CONTORNO-FUNCHE-TOSTONES-O-P",
+      "nombre": "Contorno (Funche, tostones o papas)",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-COULIS-DE-AUYAMA",
+      "nombre": "Coulis de auyama",
+      "unidad_medida": "gr",
+      "costo": 0.0003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CREMA-DE-LECHE",
+      "nombre": "Crema de leche",
+      "unidad_medida": "ml",
+      "costo": 0.0044,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CROTONES-DE-PAN",
+      "nombre": "Crotones de pan",
+      "unidad_medida": "gr",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CROTONES-DE-TOCINETA",
+      "nombre": "Crotones de tocineta",
+      "unidad_medida": "gr",
+      "costo": 0.0132,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CROTONES-DE-TOCINETA-CRUJIEN",
+      "nombre": "Crotones de tocineta crujiente",
+      "unidad_medida": "gr",
+      "costo": 0.0135,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-CURCUMA",
+      "nombre": "Cúrcuma",
+      "unidad_medida": "gr",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-DEMIGLAS",
+      "nombre": "Demiglas",
+      "unidad_medida": "ml",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-ENSALADA-FRESCA-RALLADA",
+      "nombre": "Ensalada fresca rallada",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-FILET-DE-PESCADO",
+      "nombre": "Filet de pescado",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-FILET-DE-PESCADO-BLANCO",
+      "nombre": "Filet de pescado blanco",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-FUMET-BISQUET-DE-MARISCOS",
+      "nombre": "Fumet / Bisquet de mariscos",
+      "unidad_medida": "ml",
+      "costo": 0.002,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-GUISO-TRADICIONAL-DE-CAZON",
+      "nombre": "Guiso tradicional de cazón",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-HARINA-PAN",
+      "nombre": "Harina PAN",
+      "unidad_medida": "gr",
+      "costo": 0.0015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-HARINA-DE-TRIGO",
+      "nombre": "Harina de trigo",
+      "unidad_medida": "gr",
+      "costo": 0.0016,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-HUEVO",
+      "nombre": "Huevo",
+      "unidad_medida": "und",
+      "costo": 0.15,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-JAMON",
+      "nombre": "Jamón",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-JUGO-DE-LIMON",
+      "nombre": "Jugo de limón",
+      "unidad_medida": "ml",
+      "costo": 0.002,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-JUGO-DE-LIMON-FRESCO",
+      "nombre": "Jugo de limón fresco",
+      "unidad_medida": "ml",
+      "costo": 0.002,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LECHUGA",
+      "nombre": "Lechuga",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LECHUGA-ROMANA",
+      "nombre": "Lechuga romana",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LECHUGA-ROMANA-FRESCA",
+      "nombre": "Lechuga romana fresca",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LIMON",
+      "nombre": "Limón",
+      "unidad_medida": "und",
+      "costo": 0.03,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LOMITO",
+      "nombre": "Lomito",
+      "unidad_medida": "gr",
+      "costo": 0.008,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-LOMITO-DE-RES",
+      "nombre": "Lomito de res",
+      "unidad_medida": "gr",
+      "costo": 0.0082,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MANTEQUILLA",
+      "nombre": "Mantequilla",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MARGARINA",
+      "nombre": "Margarina",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MAYOPESTO",
+      "nombre": "MayoPesto",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MAIZ-CANCHA",
+      "nombre": "Maíz cancha",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MEJILLONES",
+      "nombre": "Mejillones",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MERMELADA-DE-LA-CASA",
+      "nombre": "Mermelada de la casa",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MERMELADA-DE-TOCINETA",
+      "nombre": "Mermelada de tocineta",
+      "unidad_medida": "gr",
+      "costo": 0.009,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MERO-FRESCO",
+      "nombre": "Mero fresco",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MORCILLA",
+      "nombre": "Morcilla",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MORCILLA-DULCE",
+      "nombre": "Morcilla dulce",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-MOSTAZA-DIJON",
+      "nombre": "Mostaza dijon",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-NUEZ-MOSCADA",
+      "nombre": "Nuez moscada",
+      "unidad_medida": "pizca",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-OREGANO",
+      "nombre": "Orégano",
+      "unidad_medida": "pizca",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAN-BRIOCHE",
+      "nombre": "Pan brioche",
+      "unidad_medida": "und",
+      "costo": 0.5,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PANKO",
+      "nombre": "Panko",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAPA",
+      "nombre": "Papa",
+      "unidad_medida": "gr",
+      "costo": 0.001,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAPAS-FRITAS",
+      "nombre": "Papas fritas",
+      "unidad_medida": "gr",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAPAS-NATURALES-FRITAS",
+      "nombre": "Papas naturales fritas",
+      "unidad_medida": "gr",
+      "costo": 0.0015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAPEL-DE-ALUMINIO",
+      "nombre": "Papel de aluminio",
+      "unidad_medida": "cm",
+      "costo": 0.0025,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PAPRIKA",
+      "nombre": "Paprika",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PASTA",
+      "nombre": "Pasta",
+      "unidad_medida": "gr",
+      "costo": 0.0018,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PASTA-CRUDA",
+      "nombre": "Pasta cruda",
+      "unidad_medida": "gr",
+      "costo": 0.0019,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PECHUGA-DE-POLLO",
+      "nombre": "Pechuga de pollo",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PEPINILLOS",
+      "nombre": "Pepinillos",
+      "unidad_medida": "gr",
+      "costo": 0.004,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PEREJIL",
+      "nombre": "Perejil",
+      "unidad_medida": "gr",
+      "costo": 0.004,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PEREJIL-FRESCO",
+      "nombre": "Perejil fresco",
+      "unidad_medida": "gr",
+      "costo": 0.004,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PESCADO",
+      "nombre": "Pescado",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PESCADO-BLANCO",
+      "nombre": "Pescado blanco",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PESCADO-BLANCO-FRESCO",
+      "nombre": "Pescado blanco fresco",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PESCADO-ENTERO-FRESCO-DEL-DI",
+      "nombre": "Pescado entero fresco del día",
+      "unidad_medida": "gr",
+      "costo": 0.0072,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PICANTE-SRIRACHA",
+      "nombre": "Picante / Sriracha",
+      "unidad_medida": "gr",
+      "costo": 0.0167,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PIMENTON-DULCE",
+      "nombre": "Pimentón dulce",
+      "unidad_medida": "pizca",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PIMENTON-ROJO",
+      "nombre": "Pimentón rojo",
+      "unidad_medida": "gr",
+      "costo": 0.0016,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PIMENTON-VERDE",
+      "nombre": "Pimentón verde",
+      "unidad_medida": "gr",
+      "costo": 0.0016,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PIMIENTA",
+      "nombre": "Pimienta",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PLATANO-CHIPS",
+      "nombre": "Plátano chips",
+      "unidad_medida": "gr",
+      "costo": 0.0043,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-POLLO",
+      "nombre": "Pollo",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PULPO",
+      "nombre": "Pulpo",
+      "unidad_medida": "gr",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-PULPO-COCIDO",
+      "nombre": "Pulpo cocido",
+      "unidad_medida": "gr",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-AMARILLO",
+      "nombre": "Queso amarillo",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-AMERICANO-KRAFT",
+      "nombre": "Queso americano (Kraft)",
+      "unidad_medida": "und",
+      "costo": 0.25,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-AZUL-ROQUEFORT",
+      "nombre": "Queso azul / roquefort",
+      "unidad_medida": "gr",
+      "costo": 0.017,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-BLANCO",
+      "nombre": "Queso blanco",
+      "unidad_medida": "gr",
+      "costo": 0.0052,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-BLANCO-RALLADO",
+      "nombre": "Queso blanco rallado",
+      "unidad_medida": "gr",
+      "costo": 0.0053,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-CHEDDAR",
+      "nombre": "Queso cheddar",
+      "unidad_medida": "und",
+      "costo": 0.25,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-EMMENTAL",
+      "nombre": "Queso emmental",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-MOZZARELLA",
+      "nombre": "Queso mozzarella",
+      "unidad_medida": "gr",
+      "costo": 0.007,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-QUESO-PARMESANO",
+      "nombre": "Queso parmesano",
+      "unidad_medida": "gr",
+      "costo": 0.0424,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-REDUCCION-DE-VINO-TINTO",
+      "nombre": "Reducción de vino tinto",
+      "unidad_medida": "ml",
+      "costo": 0.0083,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-RUCULA",
+      "nombre": "Rúcula",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-RUCULA-FRESCA",
+      "nombre": "Rúcula fresca",
+      "unidad_medida": "gr",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SAL",
+      "nombre": "Sal",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SAL-MARINA",
+      "nombre": "Sal marina",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SAL-Y-PIMIENTA",
+      "nombre": "Sal y pimienta",
+      "unidad_medida": "gr",
+      "costo": 0.02,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-LUCRECIA-DE-LA-CASA",
+      "nombre": "Salsa Lucrecia (de la casa)",
+      "unidad_medida": "gr",
+      "costo": 0.0043,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-AGRIDULCE-PICANTE-MIEL",
+      "nombre": "Salsa agridulce picante / miel especiada",
+      "unidad_medida": "gr",
+      "costo": 0.0053,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-BARBECUE-PICANTE-DE-LA",
+      "nombre": "Salsa barbecue / picante de la casa",
+      "unidad_medida": "gr",
+      "costo": 0.0035,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-DE-OSTRA",
+      "nombre": "Salsa de ostra",
+      "unidad_medida": "gr",
+      "costo": 0.0167,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-DE-TOMATE",
+      "nombre": "Salsa de tomate",
+      "unidad_medida": "gr",
+      "costo": 0.0017,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-ESPECIAL-DE-LA-CASA",
+      "nombre": "Salsa especial de la casa",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-MARINERA-NAPOLI",
+      "nombre": "Salsa marinera / napoli",
+      "unidad_medida": "ml",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-NAPOLE",
+      "nombre": "Salsa napole",
+      "unidad_medida": "ml",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-NAPOLE-POMODORO",
+      "nombre": "Salsa napole / pomodoro",
+      "unidad_medida": "ml",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-NAPOLE-POMODORO-CASERA",
+      "nombre": "Salsa napole / pomodoro casera",
+      "unidad_medida": "ml",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-NAPOLI",
+      "nombre": "Salsa napoli",
+      "unidad_medida": "ml",
+      "costo": 0.006,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-ROSADA-CASERA",
+      "nombre": "Salsa rosada casera",
+      "unidad_medida": "gr",
+      "costo": 0.005,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-TOMATE",
+      "nombre": "Salsa tomate",
+      "unidad_medida": "gr",
+      "costo": 0.0017,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-TARTARA",
+      "nombre": "Salsa tártara",
+      "unidad_medida": "gr",
+      "costo": 0.0033,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SALSA-TARTARA-DE-LA-CASA",
+      "nombre": "Salsa tártara de la casa",
+      "unidad_medida": "gr",
+      "costo": 0.0043,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SAMBUCA",
+      "nombre": "Sambuca",
+      "unidad_medida": "ml",
+      "costo": 0.05,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SODA",
+      "nombre": "Soda",
+      "unidad_medida": "pizca",
+      "costo": 0.01,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-SOLOMO",
+      "nombre": "Solomo",
+      "unidad_medida": "gr",
+      "costo": 0.0131,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TENTACULOS-CABEZAS-DE-CALAMA",
+      "nombre": "Tentáculos / cabezas de calamar",
+      "unidad_medida": "gr",
+      "costo": 0.015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TOCINETA",
+      "nombre": "Tocineta",
+      "unidad_medida": "gr",
+      "costo": 0.0134,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TOCINETA-CRUJIENTE",
+      "nombre": "Tocineta crujiente",
+      "unidad_medida": "gr",
+      "costo": 0.0133,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TOMATE",
+      "nombre": "Tomate",
+      "unidad_medida": "gr",
+      "costo": 0.0015,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TOMATE-SECO",
+      "nombre": "Tomate seco",
+      "unidad_medida": "gr",
+      "costo": 0.0083,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TOSTONES",
+      "nombre": "Tostones",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-TARTARA",
+      "nombre": "Tártara",
+      "unidad_medida": "gr",
+      "costo": 0.0033,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-VEGETALES-FRESCOS-APIO-Y-ZAN",
+      "nombre": "Vegetales frescos (apio y zanahoria)",
+      "unidad_medida": "gr",
+      "costo": 0.003,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-VINO-BLANCO",
+      "nombre": "Vino blanco",
+      "unidad_medida": "ml",
+      "costo": 0.0074,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    },
+    {
+      "sku": "RM-VITUALLA-VERDURAS-SURTIDAS-C",
+      "nombre": "Vitualla (verduras surtidas criollas)",
+      "unidad_medida": "gr",
+      "costo": 0.0011,
+      "stock_actual": 100.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true
+    }
+  ],
+  "productos_simples": [
+    {
+      "sku": "PROD-08-CEVICHE-3-AJIES",
+      "nombre": "Ceviche 3 Ajíes",
+      "categoria": "Entradas",
+      "descripcion": "Pescado fresco marinado en una emulsión vibrante de tres ajíes (dulce, rocoto y amarillo) con cebolla morada, cilantro y chips de plátano.",
+      "precio": 16.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-18-CAMARONES-AL-AJILLO",
+      "nombre": "Camarones al Ajillo",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Camarones salteados en abundante aceite de oliva virgen extra, ajo laminado, perejil fresco y un toque de vino blanco, acompañados de tostones.",
+      "precio": 19.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-31-POSTRE-DEL-DIA",
+      "nombre": "Postre del Día",
+      "categoria": "Postres",
+      "descripcion": "Pregunta a tu mesonero por la selección dulce del día: tartas artesanales, mousses o postres tradicionales.",
+      "precio": 0.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-40-PASTA-4-QUESOS",
+      "nombre": "Pasta 4 Quesos",
+      "categoria": "KIDS",
+      "descripcion": "Pasta corta o larga en suave salsa cremosa de cuatro quesos seleccionados.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-44-LASAGNA-TRADICIONAL",
+      "nombre": "Lasagna Tradicional",
+      "categoria": "Pastas",
+      "descripcion": "Capas de pasta artesanal con abundante salsa boloñesa de la casa, bechamel cremosa y gratinado de mozzarella y parmesano.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-45-SOPA-DEL-DIA",
+      "nombre": "Sopa del Día",
+      "categoria": "Sopas",
+      "descripcion": "Pregunta por nuestra preparación casera del día, hecha con ingredientes frescos de la estación.",
+      "precio": 5.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-48-FOSFORERA",
+      "nombre": "Fosforera",
+      "categoria": "Sopas",
+      "descripcion": "La reina de las sopas orientales: concentrado de mariscos (camarón, pulpo, calamar, vieiras) con sofrito margariteño y toque picante.",
+      "precio": 15.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    },
+    {
+      "sku": "PROD-49-SOPA-DE-CEBOLLA",
+      "nombre": "Sopa de Cebolla",
+      "categoria": "Sopas",
+      "descripcion": "Clásica receta francesa de cebollas caramelizadas lentamente en caldo de res enriquecido, servida con tostón de pan y gratinada con abundante queso.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo": 0.0,
+      "tasa_iva": 16.0,
+      "unidad_medida": "unidad",
+      "stock_actual": 50.0,
+      "stock_minimo": 10.0,
+      "estacion": "cocina",
+      "activo": true,
+      "permite_notas": true
+    }
+  ],
+  "productos_compuestos": [
+    {
+      "numero": 1,
+      "nombre": "Croquetas Mar Caribe",
+      "sku": "PROD-01-CROQUETAS-MAR-CARIBE",
+      "categoria": "Entradas",
+      "descripcion": "8 deliciosas croquetas de pescado artesanal, doradas a la perfección, acompañadas de alioli de ajo y salsa tártara.",
+      "precio": 8.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.8,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PESCADO",
+          "nombre": "Pescado",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 1.8
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-PAPA",
+          "nombre": "Papa",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-CEBOLLIN",
+          "nombre": "Cebollín",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 2.8
+    },
+    {
+      "numero": 2,
+      "nombre": "Cóctel de Mariscos",
+      "sku": "PROD-02-COCTEL-DE-MARISCOS",
+      "categoria": "Entradas",
+      "descripcion": "Clásica y refrescante combinación de camarón, calamar y pulpo marinados en salsa rosada casera con un toque cítrico y cilantro.",
+      "precio": 16.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 6.16,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 1.92
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 2.24
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 1.4
+        },
+        {
+          "sku": "RM-CEBOLLA-MORADA",
+          "nombre": "Cebolla morada",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SALSA-ROSADA-CASERA",
+          "nombre": "Salsa rosada casera",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-CILANTRO",
+          "nombre": "Cilantro",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-PLATANO-CHIPS",
+          "nombre": "Plátano chips",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0037,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-LIMON",
+          "nombre": "Limón",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.03,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 6.16
+    },
+    {
+      "numero": 3,
+      "nombre": "Antojito Cumanés",
+      "sku": "PROD-03-ANTOJITO-CUMANES",
+      "categoria": "Entradas",
+      "descripcion": "6 empanaditas crujientes con guiso tradicional de cazón, acompañadas de queso blanco rallado y nuestra salsa especial de la casa.",
+      "precio": 10.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.45,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-HARINA-PAN",
+          "nombre": "Harina PAN",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-GUISO-TRADICIONAL-DE-CAZON",
+          "nombre": "Guiso tradicional de cazón",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.75
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-QUESO-BLANCO-RALLADO",
+          "nombre": "Queso blanco rallado",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0053,
+          "costo_aportado": 0.16
+        },
+        {
+          "sku": "RM-SALSA-ESPECIAL-DE-LA-CASA",
+          "nombre": "Salsa especial de la casa",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AZUCAR",
+          "nombre": "Azúcar",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 1.45
+    },
+    {
+      "numero": 4,
+      "nombre": "Buñuelos",
+      "sku": "PROD-04-BUNUELOS",
+      "categoria": "Entradas",
+      "descripcion": "Crujientes bocados rellenos de morcilla dulce, acompañados con un toque picante y miel especiada.",
+      "precio": 8.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.94,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-MORCILLA-DULCE",
+          "nombre": "Morcilla dulce",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-PAPA",
+          "nombre": "Papa",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-AGRIDULCE-PICANTE-MIEL",
+          "nombre": "Salsa agridulce picante / miel especiada",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0053,
+          "costo_aportado": 0.16
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 1.94
+    },
+    {
+      "numero": 5,
+      "nombre": "Alitas Picantes",
+      "sku": "PROD-05-ALITAS-PICANTES",
+      "categoria": "Entradas",
+      "descripcion": "Alitas bañadas en salsa picante especial de la casa servidas con vegetales frescos.",
+      "precio": 14.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.25,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-ALAS-DE-POLLO",
+          "nombre": "Alas de pollo",
+          "cantidad": 7.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.1,
+          "costo_aportado": 0.7
+        },
+        {
+          "sku": "RM-SALSA-BARBECUE-PICANTE-DE-LA",
+          "nombre": "Salsa barbecue / picante de la casa",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0035,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-PICANTE-SRIRACHA",
+          "nombre": "Picante / Sriracha",
+          "cantidad": 3.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0167,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-VEGETALES-FRESCOS-APIO-Y-ZAN",
+          "nombre": "Vegetales frescos (apio y zanahoria)",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        }
+      ],
+      "costo_calculado": 1.25
+    },
+    {
+      "numero": 6,
+      "nombre": "Tentáculos de Calamar",
+      "sku": "PROD-06-TENTACULOS-DE-CALAMA",
+      "categoria": "Entradas",
+      "descripcion": "Crujientes tentáculos marinados en ajo y finas hierbas acompañados de papas fritas y salsas de la casa.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.3,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-TENTACULOS-CABEZAS-DE-CALAMA",
+          "nombre": "Tentáculos / cabezas de calamar",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.015,
+          "costo_aportado": 3.0
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.16
+        },
+        {
+          "sku": "RM-SODA",
+          "nombre": "Soda",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PEREJIL",
+          "nombre": "Perejil",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 4.3
+    },
+    {
+      "numero": 7,
+      "nombre": "Ceviches (Tradicional o Parchita)",
+      "sku": "PROD-07-CEVICHES-TRADICIONAL",
+      "categoria": "Entradas",
+      "descripcion": "Pescado blanco marinado en jugo de limón fresco con cebolla morada, cilantro, toque de ají dulce, maíz cancha y batata glaseada. Opción Tradicional o Parchita.",
+      "precio": 14.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.97,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PESCADO-BLANCO-FRESCO",
+          "nombre": "Pescado blanco fresco",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 1.44
+        },
+        {
+          "sku": "RM-CEBOLLA-MORADA",
+          "nombre": "Cebolla morada",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-CILANTRO",
+          "nombre": "Cilantro",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-AJI-DULCE",
+          "nombre": "Ají dulce",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-JUGO-DE-LIMON-FRESCO",
+          "nombre": "Jugo de limón fresco",
+          "cantidad": 60.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.12
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-MAIZ-CANCHA",
+          "nombre": "Maíz cancha",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-BATATA-GLASEADA",
+          "nombre": "Batata glaseada",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-PLATANO-CHIPS",
+          "nombre": "Plátano chips",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        }
+      ],
+      "costo_calculado": 1.97
+    },
+    {
+      "numero": 9,
+      "nombre": "Carpaccio de Lomito",
+      "sku": "PROD-09-CARPACCIO-DE-LOMITO",
+      "categoria": "Entradas",
+      "descripcion": "Finas láminas de lomito de res con rúcula fresca, champiñones laminados, lajas de parmesano y vinagreta clásica de alcaparras y mostaza dijon.",
+      "precio": 14.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.07,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LOMITO-DE-RES",
+          "nombre": "Lomito de res",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0083,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-RUCULA-FRESCA",
+          "nombre": "Rúcula fresca",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-CHAMPINONES-LAMINADOS",
+          "nombre": "Champiñones laminados",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0427,
+          "costo_aportado": 1.28
+        },
+        {
+          "sku": "RM-ALCAPARRAS",
+          "nombre": "Alcaparras",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.015,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-MOSTAZA-DIJON",
+          "nombre": "Mostaza dijon",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-ACEITE-DE-OLIVA",
+          "nombre": "Aceite de oliva",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-JUGO-DE-LIMON",
+          "nombre": "Jugo de limón",
+          "cantidad": 10.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 3.07
+    },
+    {
+      "numero": 10,
+      "nombre": "Carpaccio de Pulpo",
+      "sku": "PROD-10-CARPACCIO-DE-PULPO",
+      "categoria": "Entradas",
+      "descripcion": "Láminas finas de pulpo cocido en su punto, aderezadas con vinagreta de pimientos, aceite de oliva virgen extra, pimentón dulce y sal marina.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.86,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PULPO-COCIDO",
+          "nombre": "Pulpo cocido",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 2.4
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-CEBOLLA-MORADA",
+          "nombre": "Cebolla morada",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE-DE-OLIVA-VIRGEN-EXTRA",
+          "nombre": "Aceite de oliva virgen extra",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-JUGO-DE-LIMON",
+          "nombre": "Jugo de limón",
+          "cantidad": 15.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAL-MARINA",
+          "nombre": "Sal marina",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMENTON-DULCE",
+          "nombre": "Pimentón dulce",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-PEREJIL-FRESCO",
+          "nombre": "Perejil fresco",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        }
+      ],
+      "costo_calculado": 2.86
+    },
+    {
+      "numero": 11,
+      "nombre": "Tequeños",
+      "sku": "PROD-11-TEQUENOS",
+      "categoria": "Entradas",
+      "descripcion": "6 deditos crujientes rellenos de abundante queso blanco servidos con salsa tártara y mermelada de la casa.",
+      "precio": 8.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.81,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-QUESO-BLANCO",
+          "nombre": "Queso blanco",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0052,
+          "costo_aportado": 0.78
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AZUCAR",
+          "nombre": "Azúcar",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-MERMELADA-DE-LA-CASA",
+          "nombre": "Mermelada de la casa",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        }
+      ],
+      "costo_calculado": 1.81
+    },
+    {
+      "numero": 12,
+      "nombre": "Ensalada César Clásica",
+      "sku": "PROD-12-ENSALADA-CESAR-CLASI",
+      "categoria": "Ensaladas",
+      "descripcion": "Lechuga romana fresca, crujientes crotones de la casa, lluvia de parmesano y nuestro aderezo césar artesanal con tocineta crujiente.",
+      "precio": 10.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.26,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LECHUGA-ROMANA-FRESCA",
+          "nombre": "Lechuga romana fresca",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-ADEREZO-CESAR-ARTESANAL",
+          "nombre": "Aderezo césar artesanal",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.014,
+          "costo_aportado": 0.84
+        },
+        {
+          "sku": "RM-CROTONES-DE-PAN",
+          "nombre": "Crotones de pan",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-CROTONES-DE-TOCINETA-CRUJIEN",
+          "nombre": "Crotones de tocineta crujiente",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0135,
+          "costo_aportado": 0.27
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        }
+      ],
+      "costo_calculado": 2.26
+    },
+    {
+      "numero": 13,
+      "nombre": "Ensalada César Pollo Crispy",
+      "sku": "PROD-13-ENSALADA-CESAR-POLLO",
+      "categoria": "Ensaladas",
+      "descripcion": "Nuestra clásica ensalada césar coronada con tiras de pollo crispy doradas y crujientes.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.91,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LECHUGA-ROMANA",
+          "nombre": "Lechuga romana",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-ADEREZO-CESAR-ARTESANAL",
+          "nombre": "Aderezo césar artesanal",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.014,
+          "costo_aportado": 0.84
+        },
+        {
+          "sku": "RM-CROTONES-DE-PAN",
+          "nombre": "Crotones de pan",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-CROTONES-DE-TOCINETA",
+          "nombre": "Crotones de tocineta",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0135,
+          "costo_aportado": 0.27
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-DE-OSTRA",
+          "nombre": "Salsa de ostra",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 3.91
+    },
+    {
+      "numero": 14,
+      "nombre": "Ensalada César Camarones",
+      "sku": "PROD-14-ENSALADA-CESAR-CAMAR",
+      "categoria": "Ensaladas",
+      "descripcion": "La combinación perfecta: césar clásica acompañada de camarones salteados al punto o crujientes camarones rebosados.",
+      "precio": 16.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 7.71,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LECHUGA-ROMANA",
+          "nombre": "Lechuga romana",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-ADEREZO-CESAR-ARTESANAL",
+          "nombre": "Aderezo césar artesanal",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.014,
+          "costo_aportado": 0.84
+        },
+        {
+          "sku": "RM-CROTONES-DE-PAN",
+          "nombre": "Crotones de pan",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-CROTONES-DE-TOCINETA",
+          "nombre": "Crotones de tocineta",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0135,
+          "costo_aportado": 0.27
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-CAMARONES-SALTEADOS-O-REBOZA",
+          "nombre": "Camarones (salteados o rebozados)",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 4.8
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-DE-OSTRA",
+          "nombre": "Salsa de ostra",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 7.71
+    },
+    {
+      "numero": 15,
+      "nombre": "Pescado Frito del Día",
+      "sku": "PROD-15-PESCADO-FRITO-DEL-DI",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Pescado entero fresco de la pesca del día, frito a la perfección con piel crujiente y carne jugosa, servido con tostones, ensalada fresca y arepitas.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 8.15,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PESCADO-ENTERO-FRESCO-DEL-DI",
+          "nombre": "Pescado entero fresco del día",
+          "cantidad": 900.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 6.5
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.13
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJO-EN-POLVO",
+          "nombre": "Ajo en polvo",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-LIMON",
+          "nombre": "Limón",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.03,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-TOSTONES",
+          "nombre": "Tostones",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.45
+        },
+        {
+          "sku": "RM-ENSALADA-FRESCA-RALLADA",
+          "nombre": "Ensalada fresca rallada",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-AREPITAS",
+          "nombre": "Arepitas",
+          "cantidad": 3.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0833,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-ACEITE-PARA-FREIR",
+          "nombre": "Aceite para freír",
+          "cantidad": 300.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.45
+        }
+      ],
+      "costo_calculado": 8.15
+    },
+    {
+      "numero": 16,
+      "nombre": "Península de Araya",
+      "sku": "PROD-16-PENINSULA-DE-ARAYA",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Filet de pescado blanco bañado en bisque de langostinos, coronado con camarones salteados y mejillones al vapor.",
+      "precio": 24.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 5.37,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-FILET-DE-PESCADO-BLANCO",
+          "nombre": "Filet de pescado blanco",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 1.8
+        },
+        {
+          "sku": "RM-CAMARONES",
+          "nombre": "Camarones",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 1.92
+        },
+        {
+          "sku": "RM-MEJILLONES",
+          "nombre": "Mejillones",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.6
+        },
+        {
+          "sku": "RM-BISQUE-DE-LANGOSTINOS",
+          "nombre": "Bisque de langostinos",
+          "cantidad": 100.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 40.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0045,
+          "costo_aportado": 0.18
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 15.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.03
+        }
+      ],
+      "costo_calculado": 5.37
+    },
+    {
+      "numero": 17,
+      "nombre": "Risotto Frutos del Mar",
+      "sku": "PROD-17-RISOTTO-FRUTOS-DEL-M",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Arroz arborio cremoso con camarones, calamares y pulpo en salsa marinera con parmesano y toque de vino blanco.",
+      "precio": 20.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 7.69,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-ARROZ-ARBORIO",
+          "nombre": "Arroz arborio",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.6
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 1.44
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 1.68
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-FUMET-BISQUET-DE-MARISCOS",
+          "nombre": "Fumet / Bisquet de mariscos",
+          "cantidad": 250.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SALSA-MARINERA-NAPOLI",
+          "nombre": "Salsa marinera / napoli",
+          "cantidad": 60.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0073,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 1.7
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 7.69
+    },
+    {
+      "numero": 19,
+      "nombre": "Camarones y Calamares Crispy",
+      "sku": "PROD-19-CAMARONES-Y-CALAMARE",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Mixtura crujiente de camarones y aros de calamar rebosados servidos con papas fritas, salsa tártara y salsa tártara de la casa.",
+      "precio": 19.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 6.49,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 2.4
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 2.8
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 6.49
+    },
+    {
+      "numero": 20,
+      "nombre": "Los Hermanos de Ramón",
+      "sku": "PROD-20-LOS-HERMANOS-DE-RAMO",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Camarones y calamares frescos preparados a tu gusto: salteados al ajillo con aceite de oliva o rebozados y crujientes.",
+      "precio": 19.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 6.49,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 2.4
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 2.8
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SALSA-TOMATE",
+          "nombre": "Salsa tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-TARTARA",
+          "nombre": "Tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 6.49
+    },
+    {
+      "numero": 21,
+      "nombre": "Churrasco de Pescado",
+      "sku": "PROD-21-CHURRASCO-DE-PESCADO",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Corte grueso de pescado fresco a la plancha, bañado en salsa al ajillo o meunière, acompañado de dos contornos a elección.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.22,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CHURRASCO-DE-PESCADO",
+          "nombre": "Churrasco de pescado",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 2.5
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 15.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-ACEITE-DE-OLIVA",
+          "nombre": "Aceite de oliva",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-PEREJIL-FRESCO",
+          "nombre": "Perejil fresco",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-LIMON",
+          "nombre": "Limón",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.03,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 3.22
+    },
+    {
+      "numero": 22,
+      "nombre": "Filet de Pescado",
+      "sku": "PROD-22-FILET-DE-PESCADO",
+      "categoria": "Pescados Y Mariscos",
+      "descripcion": "Delicado filet de pescado a la plancha o rebosado servido con ensalada fresca y tostones o papas fritas.",
+      "precio": 16.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.77,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-FILET-DE-PESCADO",
+          "nombre": "Filet de pescado",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 1.8
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA-CARAMELIZADA",
+          "nombre": "Cebolla blanca caramelizada",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0045,
+          "costo_aportado": 0.45
+        },
+        {
+          "sku": "RM-ACEITE-ROJO-ONOTADO",
+          "nombre": "Aceite rojo onotado",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SAL-Y-PIMIENTA",
+          "nombre": "Sal y pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-CONTORNO-FUNCHE-TOSTONES-O-P",
+          "nombre": "Contorno (Funche, tostones o papas)",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.45
+        }
+      ],
+      "costo_calculado": 2.77
+    },
+    {
+      "numero": 23,
+      "nombre": "Doble Smash Burger",
+      "sku": "PROD-23-DOBLE-SMASH-BURGER",
+      "categoria": "Hamburguesas",
+      "descripcion": "Doble carne smash (180g total), queso americano fundido, tocineta crujiente, cebolla caramelizada y salsa lucrecia en suave pan brioche.",
+      "precio": 10.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.2,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CARNE-SMASH",
+          "nombre": "Carne smash",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 1.4
+        },
+        {
+          "sku": "RM-TOCINETA-CRUJIENTE",
+          "nombre": "Tocineta crujiente",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0133,
+          "costo_aportado": 0.4
+        },
+        {
+          "sku": "RM-PAN-BRIOCHE",
+          "nombre": "Pan brioche",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.5,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SALSA-LUCRECIA-DE-LA-CASA",
+          "nombre": "Salsa Lucrecia (de la casa)",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0043,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-QUESO-AMERICANO-KRAFT",
+          "nombre": "Queso americano (Kraft)",
+          "cantidad": 2.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.25,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-MARGARINA",
+          "nombre": "Margarina",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CEBOLLA-CARAMELIZADA",
+          "nombre": "Cebolla caramelizada",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 160.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 4.2
+    },
+    {
+      "numero": 24,
+      "nombre": "Burger Lu",
+      "sku": "PROD-24-BURGER-LU",
+      "categoria": "Hamburguesas",
+      "descripcion": "Carne artesanal (180g), queso cheddar, mermelada de tocineta, rúcula, tomate seco y mayopesto en pan brioche.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.1,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PAN-BRIOCHE",
+          "nombre": "Pan brioche",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.5,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-CARNE-ARTESANAL",
+          "nombre": "Carne artesanal",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 1.4
+        },
+        {
+          "sku": "RM-TOMATE-SECO",
+          "nombre": "Tomate seco",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0083,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-RUCULA",
+          "nombre": "Rúcula",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-MAYOPESTO",
+          "nombre": "MayoPesto",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.4
+        },
+        {
+          "sku": "RM-MERMELADA-DE-TOCINETA",
+          "nombre": "Mermelada de tocineta",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.009,
+          "costo_aportado": 0.45
+        },
+        {
+          "sku": "RM-QUESO-CHEDDAR",
+          "nombre": "Queso cheddar",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.25,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-PAPAS-NATURALES-FRITAS",
+          "nombre": "Papas naturales fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 160.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-MARGARINA",
+          "nombre": "Margarina",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 4.1
+    },
+    {
+      "numero": 25,
+      "nombre": "Chicken Crispy",
+      "sku": "PROD-25-CHICKEN-CRISPY",
+      "categoria": "Hamburguesas",
+      "descripcion": "Pechuga de pollo crujiente empanizada en panko, lechuga fresca, pepinillos, queso emmental y salsa tártara de la casa.",
+      "precio": 10.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.59,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-TOCINETA",
+          "nombre": "Tocineta",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0133,
+          "costo_aportado": 0.4
+        },
+        {
+          "sku": "RM-PEPINILLOS",
+          "nombre": "Pepinillos",
+          "cantidad": 25.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SALSA-TARTARA-DE-LA-CASA",
+          "nombre": "Salsa tártara de la casa",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0043,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-PAN-BRIOCHE",
+          "nombre": "Pan brioche",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.5,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.042,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-QUESO-EMMENTAL",
+          "nombre": "Queso emmental",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-MARGARINA",
+          "nombre": "Margarina",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 50.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-SALSA-DE-OSTRA",
+          "nombre": "Salsa de ostra",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 160.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 4.59
+    },
+    {
+      "numero": 26,
+      "nombre": "Parrilla Lu",
+      "sku": "PROD-26-PARRILLA-LU",
+      "categoria": "PARA 2",
+      "descripcion": "Selección para compartir: solomo, pollo y chorizo a la parrilla, acompañados de vegetales grillados, papas fritas y ensalada césar.",
+      "precio": 30.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 7.28,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-SOLOMO",
+          "nombre": "Solomo",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0131,
+          "costo_aportado": 2.62
+        },
+        {
+          "sku": "RM-CHORIZO",
+          "nombre": "Chorizo",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.006,
+          "costo_aportado": 0.6
+        },
+        {
+          "sku": "RM-MORCILLA",
+          "nombre": "Morcilla",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.6
+        },
+        {
+          "sku": "RM-POLLO",
+          "nombre": "Pollo",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-CEBOLLA-MORADA",
+          "nombre": "Cebolla morada",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-BERENJENA",
+          "nombre": "Berenjena",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-TOMATE",
+          "nombre": "Tomate",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.12
+        },
+        {
+          "sku": "RM-CALABACIN",
+          "nombre": "Calabacín",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-LECHUGA",
+          "nombre": "Lechuga",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.042,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-CROTONES-DE-TOCINETA",
+          "nombre": "Crotones de tocineta",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.013,
+          "costo_aportado": 0.13
+        },
+        {
+          "sku": "RM-CROTONES-DE-PAN",
+          "nombre": "Crotones de pan",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-ADEREZO-CESAR",
+          "nombre": "Aderezo césar",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.014,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 160.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 7.28
+    },
+    {
+      "numero": 27,
+      "nombre": "Parrilla Mar y Tierra",
+      "sku": "PROD-27-PARRILLA-MAR-Y-TIERR",
+      "categoria": "PARA 2",
+      "descripcion": "La combinación perfecta: lomito de res, pechuga de pollo, camarones, calamares y pulpo a la plancha, servidos con papas y vegetales.",
+      "precio": 32.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 10.65,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LOMITO",
+          "nombre": "Lomito",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.008,
+          "costo_aportado": 0.8
+        },
+        {
+          "sku": "RM-POLLO",
+          "nombre": "Pollo",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 2.4
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 2.8
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 2.0
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-CEBOLLA-MORADA",
+          "nombre": "Cebolla morada",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.04
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-LECHUGA",
+          "nombre": "Lechuga",
+          "cantidad": 80.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.042,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-ADEREZO-CESAR",
+          "nombre": "Aderezo césar",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.014,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-CROTONES-DE-TOCINETA",
+          "nombre": "Crotones de tocineta",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.013,
+          "costo_aportado": 0.13
+        },
+        {
+          "sku": "RM-CROTONES-DE-PAN",
+          "nombre": "Crotones de pan",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 160.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.24
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-TARTARA",
+          "nombre": "Tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 10.65
+    },
+    {
+      "numero": 28,
+      "nombre": "Arroz a la Marinera",
+      "sku": "PROD-28-ARROZ-A-LA-MARINERA",
+      "categoria": "PARA 2",
+      "descripcion": "Arroz húmedo con abundante frutos del mar: camarones, calamares, pulpo y mejillones en salsa criolla con pimientos y cilantro.",
+      "precio": 35.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 14.2,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-ARROZ-YA-COCIDO",
+          "nombre": "Arroz ya cocido",
+          "cantidad": 400.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 4.08
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 4.76
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 3.4
+        },
+        {
+          "sku": "RM-AJI",
+          "nombre": "Ají",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-BISKET-FUMET-DE-MARISCOS",
+          "nombre": "Bisket / Fumet de mariscos",
+          "cantidad": 200.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0073,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-CURCUMA",
+          "nombre": "Cúrcuma",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-COLORANTE",
+          "nombre": "Colorante",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-CILANTRO",
+          "nombre": "Cilantro",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAMBUCA",
+          "nombre": "Sambuca",
+          "cantidad": 1.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.05,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 14.2
+    },
+    {
+      "numero": 29,
+      "nombre": "Paella",
+      "sku": "PROD-29-PAELLA",
+      "categoria": "PARA 2",
+      "descripcion": "Clásica paella valenciana con mariscos mixtos, pollo, azafrán español, pimientos y guisantes, preparada al estilo tradicional.",
+      "precio": 34.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 11.59,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-ARROZ-YA-COCIDO",
+          "nombre": "Arroz ya cocido",
+          "cantidad": 400.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0013,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-POLLO",
+          "nombre": "Pollo",
+          "cantidad": 125.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.63
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 125.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 3.0
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 125.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 3.5
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 125.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 2.5
+        },
+        {
+          "sku": "RM-AJI",
+          "nombre": "Ají",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-BISKET-CALDO-DE-MARISCOS",
+          "nombre": "Bisket / Caldo de mariscos",
+          "cantidad": 200.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0073,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-CURCUMA",
+          "nombre": "Cúrcuma",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-COLORANTE",
+          "nombre": "Colorante",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-CILANTRO",
+          "nombre": "Cilantro",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAMBUCA",
+          "nombre": "Sambuca",
+          "cantidad": 1.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.05,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 11.59
+    },
+    {
+      "numero": 30,
+      "nombre": "Fideuá",
+      "sku": "PROD-30-FIDEUA",
+      "categoria": "PARA 2",
+      "descripcion": "Fideos dorados cocidos en caldo concentrado de mariscos con camarones, calamares y alioli de ajo.",
+      "precio": 34.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 14.06,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PASTA-CRUDA",
+          "nombre": "Pasta cruda",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0019,
+          "costo_aportado": 0.37
+        },
+        {
+          "sku": "RM-CAMARONES",
+          "nombre": "Camarones",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 4.08
+        },
+        {
+          "sku": "RM-CALAMARES",
+          "nombre": "Calamares",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 4.76
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 170.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 3.4
+        },
+        {
+          "sku": "RM-AJI",
+          "nombre": "Ají",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.3
+        },
+        {
+          "sku": "RM-PIMENTON-ROJO",
+          "nombre": "Pimentón rojo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PIMENTON-VERDE",
+          "nombre": "Pimentón verde",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-BISKET-CALDO-CONCENTRADO",
+          "nombre": "Bisket / Caldo concentrado",
+          "cantidad": 200.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0073,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-CURCUMA",
+          "nombre": "Cúrcuma",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-COLORANTE",
+          "nombre": "Colorante",
+          "cantidad": 1.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-CILANTRO",
+          "nombre": "Cilantro",
+          "cantidad": 10.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-SAMBUCA",
+          "nombre": "Sambuca",
+          "cantidad": 1.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.05,
+          "costo_aportado": 0.05
+        }
+      ],
+      "costo_calculado": 14.06
+    },
+    {
+      "numero": 32,
+      "nombre": "Filet a la Parmesana",
+      "sku": "PROD-32-FILET-A-LA-PARMESANA",
+      "categoria": "AVES",
+      "descripcion": "Pechuga de pollo empanizada cubierta con salsa pomodoro casera y gratinada con abundante queso mozzarella y parmesano.",
+      "precio": 16.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.94,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.25
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SALSA-NAPOLE-POMODORO-CASERA",
+          "nombre": "Salsa napole / pomodoro casera",
+          "cantidad": 70.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-QUESO-MOZZARELLA",
+          "nombre": "Queso mozzarella",
+          "cantidad": 60.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 0.42
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0427,
+          "costo_aportado": 1.28
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-OREGANO",
+          "nombre": "Orégano",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 3.94
+    },
+    {
+      "numero": 33,
+      "nombre": "Chicken Cream",
+      "sku": "PROD-33-CHICKEN-CREAM",
+      "categoria": "AVES",
+      "descripcion": "Medallones de pechuga en cremosa salsa blanca de champiñones y vino blanco servidos con papas o vegetales salteados.",
+      "precio": 17.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.24,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.25
+        },
+        {
+          "sku": "RM-CHAMPINONES-FRESCOS",
+          "nombre": "Champiñones frescos",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 80.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PEREJIL",
+          "nombre": "Perejil",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.004,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 10.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        }
+      ],
+      "costo_calculado": 2.24
+    },
+    {
+      "numero": 34,
+      "nombre": "Cordon Bleu",
+      "sku": "PROD-34-CORDON-BLEU",
+      "categoria": "AVES",
+      "descripcion": "Pechuga de pollo rellena de jamón y queso, empanizada crujiente, bañada en suave salsa bechamel o salsa de cuatro quesos.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.95,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.25
+        },
+        {
+          "sku": "RM-JAMON",
+          "nombre": "Jamón",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-QUESO-AMARILLO",
+          "nombre": "Queso amarillo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 60.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0043,
+          "costo_aportado": 0.26
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-NUEZ-MOSCADA",
+          "nombre": "Nuez moscada",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        }
+      ],
+      "costo_calculado": 2.95
+    },
+    {
+      "numero": 35,
+      "nombre": "Filet Mignon",
+      "sku": "PROD-35-FILET-MIGNON",
+      "categoria": "Carnes",
+      "descripcion": "Medallón de lomito envuelto en tocineta crujiente, bañado en reducción de vino tinto con champiñones frescos.",
+      "precio": 19.5,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.65,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-LOMITO-DE-RES",
+          "nombre": "Lomito de res",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.008,
+          "costo_aportado": 2.0
+        },
+        {
+          "sku": "RM-TOCINETA-CRUJIENTE",
+          "nombre": "Tocineta crujiente",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0133,
+          "costo_aportado": 0.53
+        },
+        {
+          "sku": "RM-CHAMPINONES-FRESCOS",
+          "nombre": "Champiñones frescos",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-REDUCCION-DE-VINO-TINTO",
+          "nombre": "Reducción de vino tinto",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0083,
+          "costo_aportado": 0.25
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 50.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-DEMIGLAS",
+          "nombre": "Demiglas",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0067,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 3.65
+    },
+    {
+      "numero": 36,
+      "nombre": "Centro de Lomito",
+      "sku": "PROD-36-CENTRO-DE-LOMITO",
+      "categoria": "Carnes",
+      "descripcion": "Jugoso corte de centro de lomito a la parrilla servido con salsa de champiñones o a la pimienta negra.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.09,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CENTRO-DE-LOMITO",
+          "nombre": "Centro de lomito",
+          "cantidad": 280.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.008,
+          "costo_aportado": 2.24
+        },
+        {
+          "sku": "RM-CHAMPINONES-FRESCOS-O-5GR-PI",
+          "nombre": "Champiñones frescos (o 5gr Pimienta negra)",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 70.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.31
+        },
+        {
+          "sku": "RM-DEMIGLAS",
+          "nombre": "Demiglas",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 3.09
+    },
+    {
+      "numero": 37,
+      "nombre": "Lomito a la Roquefort",
+      "sku": "PROD-37-LOMITO-A-LA-ROQUEFOR",
+      "categoria": "Carnes",
+      "descripcion": "Centro de lomito bañado en intensa y sedosa salsa de queso azul / roquefort con papas rústicas.",
+      "precio": 20.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 3.49,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-CENTRO-DE-LOMITO",
+          "nombre": "Centro de lomito",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.008,
+          "costo_aportado": 2.0
+        },
+        {
+          "sku": "RM-QUESO-AZUL-ROQUEFORT",
+          "nombre": "Queso azul / roquefort",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.017,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 80.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 3.49
+    },
+    {
+      "numero": 38,
+      "nombre": "Dedos de Pollo",
+      "sku": "PROD-38-DEDOS-DE-POLLO",
+      "categoria": "KIDS",
+      "descripcion": "Tiras de pechuga crujiente empanizadas servidas con papas fritas y salsa tártara o kétchup.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.27,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PECHUGA-DE-POLLO",
+          "nombre": "Pechuga de pollo",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        }
+      ],
+      "costo_calculado": 2.27
+    },
+    {
+      "numero": 39,
+      "nombre": "Dedos de Pescado",
+      "sku": "PROD-39-DEDOS-DE-PESCADO",
+      "categoria": "KIDS",
+      "descripcion": "Bastoncitos de pescado blanco crujientes acompañados de papas fritas y salsa tártara.",
+      "precio": 12.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 2.73,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PESCADO-BLANCO",
+          "nombre": "Pescado blanco",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0072,
+          "costo_aportado": 1.44
+        },
+        {
+          "sku": "RM-PANKO",
+          "nombre": "Panko",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.003,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-HARINA-DE-TRIGO",
+          "nombre": "Harina de trigo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0016,
+          "costo_aportado": 0.08
+        },
+        {
+          "sku": "RM-HUEVO",
+          "nombre": "Huevo",
+          "cantidad": 1.0,
+          "unidad_medida": "und",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.15,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPRIKA",
+          "nombre": "Paprika",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-AJINOMOTO",
+          "nombre": "Ajinomoto",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPAS-FRITAS",
+          "nombre": "Papas fritas",
+          "cantidad": 200.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.5
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 150.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0015,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-SALSA-DE-TOMATE",
+          "nombre": "Salsa de tomate",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0017,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-SALSA-TARTARA",
+          "nombre": "Salsa tártara",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0033,
+          "costo_aportado": 0.1
+        }
+      ],
+      "costo_calculado": 2.73
+    },
+    {
+      "numero": 41,
+      "nombre": "Frutos del Mar",
+      "sku": "PROD-41-FRUTOS-DEL-MAR",
+      "categoria": "Pastas",
+      "descripcion": "Pasta larga salteada con camarones, calamares y pulpo en salsa pomodoro o al óleo con vino blanco y ajo.",
+      "precio": 20.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 6.45,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PASTA",
+          "nombre": "Pasta",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0018,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 1.68
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 1.96
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 1.0
+        },
+        {
+          "sku": "RM-SALSA-NAPOLE-POMODORO",
+          "nombre": "Salsa napole / pomodoro",
+          "cantidad": 80.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.4
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 6.45
+    },
+    {
+      "numero": 42,
+      "nombre": "Fileto de Camarones",
+      "sku": "PROD-42-FILETO-DE-CAMARONES",
+      "categoria": "Pastas",
+      "descripcion": "Pasta en cremosa salsa blanca o rosada con camarones salteados, toque de ajo y parmesano fresco.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.79,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PASTA",
+          "nombre": "Pasta",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0018,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-CAMARONES",
+          "nombre": "Camarones",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 2.88
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 80.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.35
+        },
+        {
+          "sku": "RM-SALSA-NAPOLE",
+          "nombre": "Salsa napole",
+          "cantidad": 30.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-AJO",
+          "nombre": "Ajo",
+          "cantidad": 5.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-MANTEQUILLA",
+          "nombre": "Mantequilla",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.1
+        },
+        {
+          "sku": "RM-VINO-BLANCO",
+          "nombre": "Vino blanco",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        }
+      ],
+      "costo_calculado": 4.79
+    },
+    {
+      "numero": 43,
+      "nombre": "Cartoccio",
+      "sku": "PROD-43-CARTOCCIO",
+      "categoria": "Pastas",
+      "descripcion": "Cintas de pasta con lomito, tocineta, champiñones envueltos en papel aluminio al estilo tradicional.",
+      "precio": 18.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.57,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-PASTA",
+          "nombre": "Pasta",
+          "cantidad": 120.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0018,
+          "costo_aportado": 0.22
+        },
+        {
+          "sku": "RM-LOMITO",
+          "nombre": "Lomito",
+          "cantidad": 250.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.008,
+          "costo_aportado": 2.0
+        },
+        {
+          "sku": "RM-TOCINETA",
+          "nombre": "Tocineta",
+          "cantidad": 50.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0134,
+          "costo_aportado": 0.67
+        },
+        {
+          "sku": "RM-CHAMPINON",
+          "nombre": "Champiñón",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.005,
+          "costo_aportado": 0.2
+        },
+        {
+          "sku": "RM-CREMA-DE-LECHE",
+          "nombre": "Crema de leche",
+          "cantidad": 70.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0044,
+          "costo_aportado": 0.31
+        },
+        {
+          "sku": "RM-DEMIGLAS",
+          "nombre": "Demiglas",
+          "cantidad": 20.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.15
+        },
+        {
+          "sku": "RM-CEBOLLA",
+          "nombre": "Cebolla",
+          "cantidad": 30.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.03
+        },
+        {
+          "sku": "RM-QUESO-PARMESANO",
+          "nombre": "Queso parmesano",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0425,
+          "costo_aportado": 0.85
+        },
+        {
+          "sku": "RM-ACEITE",
+          "nombre": "Aceite",
+          "cantidad": 10.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.002,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-SAL",
+          "nombre": "Sal",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PIMIENTA",
+          "nombre": "Pimienta",
+          "cantidad": 1.0,
+          "unidad_medida": "pizca",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.01,
+          "costo_aportado": 0.01
+        },
+        {
+          "sku": "RM-PAPEL-DE-ALUMINIO",
+          "nombre": "Papel de aluminio",
+          "cantidad": 40.0,
+          "unidad_medida": "cm",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0025,
+          "costo_aportado": 0.1
+        }
+      ],
+      "costo_calculado": 4.57
+    },
+    {
+      "numero": 46,
+      "nombre": "Sopa de Mero",
+      "sku": "PROD-46-SOPA-DE-MERO",
+      "categoria": "Sopas",
+      "descripcion": "Reconfortante sopa criolla a base de mero fresco con verduras de la zona y cilantro cumanés.",
+      "precio": 10.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 1.48,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-MERO-FRESCO",
+          "nombre": "Mero fresco",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.007,
+          "costo_aportado": 1.05
+        },
+        {
+          "sku": "RM-VITUALLA-VERDURAS-SURTIDAS-C",
+          "nombre": "Vitualla (verduras surtidas criollas)",
+          "cantidad": 300.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0011,
+          "costo_aportado": 0.33
+        },
+        {
+          "sku": "RM-AJI-DULCE-Y-AJO",
+          "nombre": "Ají dulce y ajo",
+          "cantidad": 70.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0014,
+          "costo_aportado": 0.1
+        }
+      ],
+      "costo_calculado": 1.48
+    },
+    {
+      "numero": 47,
+      "nombre": "Asopado",
+      "sku": "PROD-47-ASOPADO",
+      "categoria": "Sopas",
+      "descripcion": "Caldo espeso y reconfortante de arroz con frutos del mar variados, pimientos y ají dulce cumanés.",
+      "precio": 15.0,
+      "moneda": "USD",
+      "costo_receta_declarado": 4.02,
+      "tasa_iva": 16.0,
+      "estacion": "cocina",
+      "unidad_medida": "unidad",
+      "activo": true,
+      "permite_notas": true,
+      "ingredientes": [
+        {
+          "sku": "RM-COULIS-DE-AUYAMA",
+          "nombre": "Coulis de auyama",
+          "cantidad": 150.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0003,
+          "costo_aportado": 0.05
+        },
+        {
+          "sku": "RM-ARROZ-BLANCO",
+          "nombre": "Arroz blanco",
+          "cantidad": 100.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.0075,
+          "costo_aportado": 0.75
+        },
+        {
+          "sku": "RM-CALAMAR",
+          "nombre": "Calamar",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.028,
+          "costo_aportado": 1.12
+        },
+        {
+          "sku": "RM-PULPO",
+          "nombre": "Pulpo",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.02,
+          "costo_aportado": 0.8
+        },
+        {
+          "sku": "RM-CAMARON",
+          "nombre": "Camarón",
+          "cantidad": 40.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.024,
+          "costo_aportado": 0.96
+        },
+        {
+          "sku": "RM-CEBOLLA-BLANCA",
+          "nombre": "Cebolla blanca",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-AJI-JOBITO",
+          "nombre": "Ají jobito",
+          "cantidad": 20.0,
+          "unidad_medida": "gr",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.001,
+          "costo_aportado": 0.02
+        },
+        {
+          "sku": "RM-SALSA-NAPOLI",
+          "nombre": "Salsa napoli",
+          "cantidad": 50.0,
+          "unidad_medida": "ml",
+          "rendimiento": 1.0,
+          "costo_unitario": 0.006,
+          "costo_aportado": 0.3
+        }
+      ],
+      "costo_calculado": 4.02
+    }
+  ]
+}
