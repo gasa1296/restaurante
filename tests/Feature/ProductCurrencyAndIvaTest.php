@@ -149,21 +149,23 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
     $order = app(CreateOrderAction::class)->execute($this->waiter, Order::TYPE_DINE_IN, $table);
 
     $addAction = app(AddOrderItemAction::class);
-    // 2x General: subtotal = 200, tax 16% = 32.00
+    // 2x General: subtotal = 200 (IVA 16% included) -> Base = 172.41, IVA = 27.59
     $addAction->execute($order, $prodGeneral, 2);
-    // 1x Reduced: subtotal = 50, tax 8% = 4.00
+    // 1x Reduced: subtotal = 50 (IVA 8% included) -> Base = 46.30, IVA = 3.70
     $addAction->execute($order, $prodReduced, 1);
-    // 1x Exempt: subtotal = 40, tax 0% = 0.00
+    // 1x Exempt: subtotal = 40 (IVA 0%) -> Exempt = 40.00, IVA = 0.00
     $addAction->execute($order, $prodExempt, 1);
 
     $order->refresh();
 
-    // Expected (product prices already include IVA):
+    // Expected (Venezuelan LIVA tax-inclusive extraction):
     // Subtotal (with IVA): 200 + 50 + 40 = 290.00
-    // Tax included in total: 32.00 + 4.00 + 0.00 = 36.00
+    // Taxable Base: 172.41 + 46.30 = 218.71
+    // Tax included in total: 27.59 + 3.70 + 0.00 = 31.29
+    // Exempt: 40.00
     // Total (IVA not added again): 290.00
     expect($order->subtotal)->toEqual(290.00)
-        ->and($order->tax)->toEqual(36.00)
+        ->and($order->tax)->toEqual(31.29)
         ->and($order->total)->toEqual(290.00);
 
     // Test Prebill generation preserves per-product IVA
@@ -174,16 +176,16 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
     $prebill = $order->prebills()->latest()->first();
     expect($prebill)->not->toBeNull()
         ->and((float) $prebill->subtotal)->toEqual(290.00)
-        ->and((float) $prebill->tax)->toEqual(36.00)
-        ->and((float) $prebill->taxable_base)->toEqual(214.00)
+        ->and((float) $prebill->tax)->toEqual(31.29)
+        ->and((float) $prebill->taxable_base)->toEqual(218.71)
         ->and((float) $prebill->exempt_amount)->toEqual(40.00)
         ->and((float) $prebill->total)->toEqual(290.00);
 
-    // Verify snapshot contains individual tax rates and taxes
+    // Verify snapshot contains individual tax rates and extracted LIVA taxes
     $snapshot = collect($prebill->snapshot);
     $itemGenSnapshot = $snapshot->firstWhere('name', 'Plato Principal General');
     expect($itemGenSnapshot['tax_rate'])->toEqual(16.0)
-        ->and($itemGenSnapshot['tax'])->toEqual(32.0);
+        ->and($itemGenSnapshot['tax'])->toEqual(27.59);
 
     $itemExemptSnapshot = $snapshot->firstWhere('name', 'Alimento Básico Exento');
     expect($itemExemptSnapshot['tax_rate'])->toEqual(0.0)
@@ -204,8 +206,8 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
     );
 
     expect((float) $invoice->subtotal)->toEqual(290.00)
-        ->and((float) $invoice->tax)->toEqual(36.00)
-        ->and((float) $invoice->taxable_base)->toEqual(214.00)
+        ->and((float) $invoice->tax)->toEqual(31.29)
+        ->and((float) $invoice->taxable_base)->toEqual(218.71)
         ->and((float) $invoice->exempt_amount)->toEqual(40.00)
         ->and((float) $invoice->total)->toEqual(290.00);
 
@@ -215,7 +217,7 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
 
     $reducedFiscal = $fiscalSummary->firstWhere('name', 'Bebida Alícuota Reducida');
     expect($reducedFiscal['tax_rate'])->toEqual(8.0)
-        ->and($reducedFiscal['tax'])->toEqual(4.0);
+        ->and($reducedFiscal['tax'])->toEqual(3.70);
 });
 
 test('cashier receives 3-currency prices in POS index', function () {

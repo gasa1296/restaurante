@@ -4,11 +4,19 @@ namespace App\Services\Inventory;
 
 use App\Contracts\Inventory\StockableInterface;
 use App\Models\Product;
+use App\Services\Currency\ExchangeRateService;
 
 class RecipeCostCalculator
 {
+    protected ExchangeRateService $currencyService;
+
+    public function __construct(?ExchangeRateService $currencyService = null)
+    {
+        $this->currencyService = $currencyService ?? app(ExchangeRateService::class);
+    }
+
     /**
-     * Calculate total unit production cost from BOM.
+     * Calculate total unit production cost from BOM in base currency (VES).
      *
      * @param  array<int, int>  $visitedIds
      */
@@ -47,30 +55,30 @@ class RecipeCostCalculator
     }
 
     /**
-     * Calculate monetary gross profit (Precio - Costo).
+     * Calculate monetary gross profit in VES (Precio VES - Costo VES).
      */
     public function calculateGrossProfit(Product $product): float
     {
-        $price = (float) $product->price;
+        $priceVes = $product->getPriceInCurrency('VES', null, $this->currencyService);
         $cost = $this->calculateUnitCost($product);
 
-        return round($price - $cost, 2);
+        return round($priceVes - $cost, 2);
     }
 
     /**
-     * Calculate gross profit margin percentage ((Precio - Costo) / Precio * 100).
+     * Calculate gross profit margin percentage ((Precio VES - Costo VES) / Precio VES * 100).
      */
     public function calculateGrossMarginPercentage(Product $product): float
     {
-        $price = (float) $product->price;
-        if ($price <= 0) {
+        $priceVes = $product->getPriceInCurrency('VES', null, $this->currencyService);
+        if ($priceVes <= 0.0) {
             return 0.0;
         }
 
         $cost = $this->calculateUnitCost($product);
-        $profit = $price - $cost;
+        $profit = $priceVes - $cost;
 
-        return round(($profit / $price) * 100, 2);
+        return round(($profit / $priceVes) * 100, 2);
     }
 
     /**

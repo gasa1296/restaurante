@@ -14,6 +14,7 @@ use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Http;
 use InvalidArgumentException;
 
 beforeEach(function () {
@@ -48,17 +49,33 @@ test('ExchangeRateService converts currencies accurately based on active rates',
     expect($service->convertToBase(15.00, 'USD'))->toEqual(600.00);
 });
 
-test('SyncExchangeRatesCommand updates rates in database', function () {
+test('SyncExchangeRatesCommand updates rates in database and preserves valid rates when external API fails', function () {
+    Http::fake([
+        'https://ve.dolarapi.com/v1/dolares/oficial' => Http::response(['promedio' => 48.2545], 200),
+        'https://ve.dolarapi.com/v1/euros/oficial' => Http::response(['promedio' => 52.8765], 200),
+    ]);
+
     $exitCode = Artisan::call('currency:sync-rates');
     expect($exitCode)->toEqual(0);
 
-    $usdRate = ExchangeRate::where('currency', 'USD')->latest('effective_at')->first();
-    $eurRate = ExchangeRate::where('currency', 'EUR')->latest('effective_at')->first();
+    $usdRate = ExchangeRate::where('currency', 'USD')->latest('fetched_at')->first();
+    $eurRate = ExchangeRate::where('currency', 'EUR')->latest('fetched_at')->first();
 
     expect($usdRate)->not->toBeNull()
-        ->and((float) $usdRate->rate)->toBeGreaterThan(0.0);
+        ->and((float) $usdRate->rate)->toEqual(48.2545);
     expect($eurRate)->not->toBeNull()
-        ->and((float) $eurRate->rate)->toBeGreaterThan(0.0);
+        ->and((float) $eurRate->rate)->toEqual(52.8765);
+
+    // Simulate external API outage: valid database rates MUST NOT be overwritten with hardcoded fallbacks
+    Http::fake([
+        '*' => Http::response(null, 503),
+    ]);
+
+    $service = app(ExchangeRateService::class);
+    $service->syncRates();
+
+    expect($service->getRate('USD'))->toEqual(48.2545)
+        ->and($service->getRate('EUR'))->toEqual(52.8765);
 });
 
 test('payment with USD cash saves currency, exchange rate and handles change', function () {
@@ -67,13 +84,12 @@ test('payment with USD cash saves currency, exchange rate and handles change', f
 
     $table = DiningTable::first();
     $order = app(CreateOrderAction::class)->execute($this->waiter, Order::TYPE_DINE_IN, $table);
-    $product = Product::first();
+    $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
     app(AddOrderItemAction::class)->execute($order, $product, 1);
     $order->refresh();
 
-    // Say order total is in VES
-    $totalVes = (float) $order->total; // e.g. 191.40
-    // Total in USD = 191.40 / 50 = 3.828 USD. Customer pays with 5.00 USD
+    // Say order total is in VES (e.g. 165.00 Bs -> 3.30 USD). Customer pays with 5.00 USD
+    $totalVes = (float) $order->total;
     $paymentAction = app(ProcessPaymentAction::class);
     $invoice = $paymentAction->execute(
         order: $order,
@@ -96,7 +112,7 @@ test('payment with USD cash saves currency, exchange rate and handles change', f
 test('payment with Pago Movil requires operation_id reference', function () {
     $table = DiningTable::first();
     $order = app(CreateOrderAction::class)->execute($this->waiter, Order::TYPE_DINE_IN, $table);
-    $product = Product::first();
+    $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
     app(AddOrderItemAction::class)->execute($order, $product, 1);
     $order->refresh();
 

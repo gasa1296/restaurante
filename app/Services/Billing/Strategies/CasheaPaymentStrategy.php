@@ -2,35 +2,32 @@
 
 namespace App\Services\Billing\Strategies;
 
-use App\Contracts\Billing\PaymentGatewayStrategyInterface;
-use App\Models\Order;
-use InvalidArgumentException;
+use App\Models\Invoice;
 
-class CasheaPaymentStrategy implements PaymentGatewayStrategyInterface
+class CasheaPaymentStrategy extends AbstractReferencePaymentStrategy
 {
     public function getKey(): string
     {
-        return 'cashea';
+        return Invoice::METHOD_CASHEA;
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return array{success: bool, transaction_id: string|null, message: string|null, change: float, reference: string}
-     */
-    public function process(Order $order, float $amount, array $payload = []): array
+    public function getLabel(): string
     {
-        $reference = trim((string) ($payload['reference'] ?? $payload['operation_id'] ?? ''));
+        return 'Cashea (Cuotas)';
+    }
 
-        if (empty($reference)) {
-            throw new InvalidArgumentException('El ID de Operación / Folio de Referencia es obligatorio para pagos con Cashea.');
-        }
+    protected function getTransactionPrefix(): string
+    {
+        return 'CASHEA';
+    }
 
-        return [
-            'success' => true,
-            'transaction_id' => "CASHEA-{$reference}",
-            'reference' => $reference,
-            'message' => "Financiamiento por cuotas Cashea procesado con folio [{$reference}].",
-            'change' => 0.0,
-        ];
+    protected function getMissingReferenceMessage(): string
+    {
+        return 'El ID de Operación / Folio de Referencia es obligatorio para pagos con Cashea.';
+    }
+
+    protected function getSuccessMessage(string $reference): string
+    {
+        return "Financiamiento por cuotas Cashea procesado con folio [{$reference}].";
     }
 }

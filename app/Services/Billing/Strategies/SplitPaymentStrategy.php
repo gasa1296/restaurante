@@ -3,6 +3,7 @@
 namespace App\Services\Billing\Strategies;
 
 use App\Contracts\Billing\PaymentGatewayStrategyInterface;
+use App\Data\PaymentResult;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Services\Billing\PaymentGatewayRegistry;
@@ -11,7 +12,7 @@ use InvalidArgumentException;
 class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
 {
     public function __construct(
-        protected ?PaymentGatewayRegistry $registry = null
+        protected PaymentGatewayRegistry $registry
     ) {}
 
     public function getKey(): string
@@ -19,23 +20,38 @@ class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
         return Invoice::METHOD_SPLIT;
     }
 
+    public function getLabel(): string
+    {
+        return 'Múltiples Métodos (Pago Mixto)';
+    }
+
+    public function requiresReference(): bool
+    {
+        return false;
+    }
+
+    public function isForeignCurrency(): bool
+    {
+        return false;
+    }
+
+    public function affectsLocalCashDrawer(): bool
+    {
+        return false;
+    }
+
+    public function getCurrency(): string
+    {
+        return 'VES';
+    }
+
     /**
      * Process multiple payment methods for an order.
      *
      * @param  array<string, mixed>  $payload
-     * @return array{
-     *     success: bool,
-     *     transaction_id: string|null,
-     *     message: string|null,
-     *     change: float,
-     *     reference: string|null,
-     *     currency: string,
-     *     payments: array<int, array<string, mixed>>
-     * }
      */
-    public function process(Order $order, float $amount, array $payload = []): array
+    public function process(Order $order, float $amount, array $payload = []): PaymentResult
     {
-        $registry = $this->registry ?? app(PaymentGatewayRegistry::class);
         $payments = $payload['payments'] ?? [];
 
         if (! is_array($payments) || count($payments) === 0) {
@@ -44,14 +60,19 @@ class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
 
         $totalPaid = 0.0;
         $totalChange = 0.0;
+        $totalReceivedVes = 0.0;
         $processedPayments = [];
         $references = [];
 
         foreach ($payments as $index => $payment) {
+            if (! is_array($payment)) {
+                throw new InvalidArgumentException('Formato inválido en el ítem de pago #'.($index + 1).'.');
+            }
+
             $method = (string) ($payment['method'] ?? '');
             $lineAmount = (float) ($payment['amount'] ?? 0);
 
-            if (empty($method)) {
+            if ($method === '') {
                 throw new InvalidArgumentException('El método de pago es requerido en el ítem #'.($index + 1).'.');
             }
 
@@ -59,42 +80,41 @@ class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
                 throw new InvalidArgumentException('No se puede anidar un pago múltiple dentro de otro.');
             }
 
-            if ($lineAmount <= 0) {
+            if ($lineAmount <= 0.0) {
                 throw new InvalidArgumentException('El monto a pagar debe ser mayor a 0 en el ítem #'.($index + 1).'.');
             }
 
-            $isCash = in_array($method, [Invoice::METHOD_CASH, Invoice::METHOD_CASH_USD, Invoice::METHOD_CASH_EUR], true);
+            $strategy = $this->registry->get($method);
             $ref = trim((string) ($payment['reference'] ?? $payment['operation_id'] ?? $payment['auth_code'] ?? ''));
 
-            if (! $isCash && empty($ref)) {
+            if ($strategy->requiresReference() && $ref === '') {
                 throw new InvalidArgumentException("El ID de Operación / Referencia es obligatorio para el pago con {$method} (#".($index + 1).').');
             }
 
-            $strategy = $registry->get($method);
             $lineResult = $strategy->process($order, $lineAmount, $payment);
 
-            if (! ($lineResult['success'] ?? false)) {
-                throw new InvalidArgumentException($lineResult['message'] ?? "Falló el procesamiento para el método {$method}.");
+            if (! $lineResult->success) {
+                throw new InvalidArgumentException($lineResult->message ?? "Falló el procesamiento para el método {$method}.");
             }
 
-            $lineChange = (float) ($lineResult['change'] ?? 0.0);
-            $totalChange += $lineChange;
+            $totalChange += $lineResult->change;
             $totalPaid += $lineAmount;
+            $totalReceivedVes += round($lineAmount + $lineResult->change, 2);
 
-            if (! empty($ref)) {
+            if ($ref !== '') {
                 $references[] = "{$method}: {$ref}";
-            } elseif (! empty($lineResult['reference'])) {
-                $references[] = "{$method}: {$lineResult['reference']}";
+            } elseif ($lineResult->reference !== null && $lineResult->reference !== '') {
+                $references[] = "{$method}: {$lineResult->reference}";
             }
 
             $processedPayments[] = array_merge($payment, [
                 'method' => $method,
-                'amount' => $lineAmount,
-                'transaction_id' => $lineResult['transaction_id'] ?? null,
-                'reference' => $ref ?: ($lineResult['reference'] ?? null),
-                'change' => $lineChange,
-                'currency' => $lineResult['currency'] ?? ($payment['currency'] ?? 'VES'),
-                'exchange_rate' => $lineResult['exchange_rate'] ?? ($payment['exchange_rate'] ?? null),
+                'amount' => round($lineAmount, 2),
+                'transaction_id' => $lineResult->transactionId,
+                'reference' => $ref !== '' ? $ref : $lineResult->reference,
+                'change' => $lineResult->change,
+                'currency' => $lineResult->currency,
+                'exchange_rate' => $lineResult->exchangeRate,
             ]);
         }
 
@@ -105,14 +125,15 @@ class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
             throw new InvalidArgumentException("La suma de los métodos de pago (Bs. {$totalPaidFormatted}) no coincide con el total de la orden (Bs. {$amountFormatted}). Diferencia: Bs. {$diff}.");
         }
 
-        return [
-            'success' => true,
-            'transaction_id' => 'SPLIT-'.strtoupper(bin2hex(random_bytes(4))),
-            'reference' => implode(', ', $references) ?: 'PAGO-MIXTO',
-            'message' => 'Pagos combinados recibidos y validados exitosamente.',
-            'change' => round($totalChange, 2),
-            'currency' => 'VES',
-            'payments' => $processedPayments,
-        ];
+        return new PaymentResult(
+            success: true,
+            transactionId: 'SPLIT-'.strtoupper(bin2hex(random_bytes(4))),
+            message: 'Pagos combinados recibidos y validados exitosamente.',
+            change: round($totalChange, 2),
+            receivedAmount: round($totalReceivedVes, 2),
+            reference: implode(', ', $references) ?: 'PAGO-MIXTO',
+            currency: 'VES',
+            payments: $processedPayments,
+        );
     }
 }

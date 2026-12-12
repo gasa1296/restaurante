@@ -4,8 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * @property int $id
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Schema;
 #[Fillable(['key', 'label', 'value', 'group', 'description'])]
 class Setting extends Model
 {
+    public const CACHE_KEY = 'app.settings.all';
+
     public const KEY_INVOICE_PRINT_METHOD = 'invoice_print_method';
 
     public const KEY_REPORT_PRINT_METHOD = 'report_print_method';
@@ -48,15 +51,38 @@ class Setting extends Model
         ];
     }
 
+    /**
+     * Load all key-value settings from cache (single query on cache miss).
+     *
+     * @return array<string, string>
+     */
+    public static function allValues(): array
+    {
+        try {
+            /** @var array<string, string> $cached */
+            $cached = Cache::rememberForever(self::CACHE_KEY, function (): array {
+                return static::query()
+                    ->pluck('value', 'key')
+                    ->map(fn ($v): string => (string) $v)
+                    ->all();
+            });
+
+            return $cached;
+        } catch (QueryException) {
+            return [];
+        }
+    }
+
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
+
     public static function getValue(string $key, string $default = self::PRINT_METHOD_PDF): string
     {
-        if (! Schema::hasTable('settings')) {
-            return $default;
-        }
+        $values = static::allValues();
 
-        $setting = static::query()->where('key', $key)->first();
-
-        return $setting ? (string) $setting->value : $default;
+        return $values[$key] ?? $default;
     }
 
     public static function setValue(
@@ -66,7 +92,7 @@ class Setting extends Model
         string $group = 'printing',
         ?string $description = null
     ): self {
-        return static::query()->updateOrCreate(
+        $setting = static::query()->updateOrCreate(
             ['key' => $key],
             array_filter([
                 'label' => $label ?? $key,
@@ -75,6 +101,10 @@ class Setting extends Model
                 'description' => $description,
             ], fn ($v) => $v !== null)
         );
+
+        static::clearCache();
+
+        return $setting;
     }
 
     public static function getInvoicePrintMethod(): string
@@ -94,13 +124,15 @@ class Setting extends Model
      */
     public static function getFiscalIssuerData(): array
     {
+        $values = static::allValues();
+
         return [
-            'business_name' => static::getValue(self::KEY_ISSUER_BUSINESS_NAME, 'RESTAURANT PRO GOURMET, C.A.'),
-            'rif' => static::getValue(self::KEY_ISSUER_RIF, 'J-41234567-8'),
-            'address' => static::getValue(self::KEY_ISSUER_ADDRESS, 'Av. Principal de Las Mercedes, Edif. Gourmet, Piso PB, Local 1, Caracas, Distrito Capital - Zona Postal 1060'),
-            'phone' => static::getValue(self::KEY_ISSUER_PHONE, '0212-9910000'),
-            'fiscal_machine_serial' => static::getValue(self::KEY_FISCAL_MACHINE_SERIAL, 'Z1B8094512'),
-            'seniat_providence' => static::getValue(self::KEY_SENIAT_PROVIDENCE, 'Providencia Administrativa SENIAT N° SNAT/2011/00071'),
+            'business_name' => $values[self::KEY_ISSUER_BUSINESS_NAME] ?? 'RESTAURANT PRO GOURMET, C.A.',
+            'rif' => $values[self::KEY_ISSUER_RIF] ?? 'J-41234567-8',
+            'address' => $values[self::KEY_ISSUER_ADDRESS] ?? 'Av. Principal de Las Mercedes, Edif. Gourmet, Piso PB, Local 1, Caracas, Distrito Capital - Zona Postal 1060',
+            'phone' => $values[self::KEY_ISSUER_PHONE] ?? '0212-9910000',
+            'fiscal_machine_serial' => $values[self::KEY_FISCAL_MACHINE_SERIAL] ?? 'Z1B8094512',
+            'seniat_providence' => $values[self::KEY_SENIAT_PROVIDENCE] ?? 'Providencia Administrativa SENIAT N° SNAT/2011/00071',
         ];
     }
 }

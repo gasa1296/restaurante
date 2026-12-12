@@ -34,6 +34,7 @@ class EnsureModuleAccess
             'pos' => $user->can('pos.view-tables'),
             'kds_kitchen' => $user->can('kds.view-kitchen'),
             'kds_bar' => $user->can('kds.view-bar'),
+            'kds_any' => $user->can('kds.update-status') && ($user->can('kds.view-kitchen') || $user->can('kds.view-bar')),
             'cashier' => $user->can('pos.open-close-cash'),
             default => false,
         };

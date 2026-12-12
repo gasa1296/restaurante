@@ -15,6 +15,7 @@ class InvoicesTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['order.diningTable', 'customer']))
             ->columns([
                 TextColumn::make('invoice_number')
                     ->label('N° Factura')
@@ -37,11 +38,11 @@ class InvoicesTable
                 TextColumn::make('customer_name')
                     ->label('Razón Social / Cliente')
                     ->searchable()
-                    ->default(fn (Invoice $record): string => $record->customer?->name ?? 'Consumidor Final'),
+                    ->default(fn (Invoice $record): string => $record->customer !== null ? $record->customer->name : 'Consumidor Final'),
                 TextColumn::make('customer_identification')
                     ->label('RIF / Cédula')
                     ->searchable()
-                    ->default(fn (Invoice $record): string => $record->customer?->identification_number ?? 'V-00000000'),
+                    ->default(fn (Invoice $record): string => ($record->customer !== null && ! empty($record->customer->identification_number)) ? $record->customer->identification_number : 'V-00000000'),
                 TextColumn::make('payment_method')
                     ->label('Método de Pago')
                     ->badge()

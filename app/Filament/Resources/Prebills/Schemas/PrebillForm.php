@@ -6,6 +6,7 @@ use App\Filament\Resources\Invoices\Schemas\InvoiceForm;
 use App\Models\Invoice;
 use App\Models\Prebill;
 use App\Models\Setting;
+use App\Services\Billing\TaxCalculationService;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
@@ -68,22 +69,22 @@ class PrebillForm
                         Grid::make(4)->schema([
                             TextInput::make('customer_name')
                                 ->label('Nombre Completo / Razón Social')
-                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->name ?? $record?->order?->customer?->name ?? 'Consumidor Final')))
+                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->name ?: ($record?->order?->customer?->name ?: 'Consumidor Final'))))
                                 ->columnSpan(2)
                                 ->disabled(),
                             TextInput::make('customer_identification')
                                 ->label('Cédula / RIF / Pasaporte')
-                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->identification_number ?? $record?->order?->customer?->identification_number ?? 'V-00000000')))
+                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->identification_number ?: ($record?->order?->customer?->identification_number ?: 'V-00000000'))))
                                 ->disabled(),
                             TextInput::make('customer_phone')
                                 ->label('Teléfono del Cliente')
-                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->phone ?? $record?->order?->customer?->phone ?? 'N/A')))
+                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->phone ?: ($record?->order?->customer?->phone ?: 'N/A'))))
                                 ->disabled(),
                         ]),
                         Grid::make(3)->schema([
                             TextInput::make('customer_address')
                                 ->label('Domicilio Fiscal / Dirección del Cliente')
-                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->address ?? $record?->order?->customer?->address ?? 'Caracas, Distrito Capital')))
+                                ->formatStateUsing(fn ($state, ?Prebill $record): string => (string) ($state ?: ($record?->customer?->address ?: ($record?->order?->customer?->address ?: 'Caracas, Distrito Capital'))))
                                 ->columnSpan(2)
                                 ->disabled(),
                             TextInput::make('order.diningTable.identifier')
@@ -137,11 +138,11 @@ class PrebillForm
                             ->label('Cuadro Resumen de Alícuotas e Impuestos (Estructura Homologada SENIAT)')
                             ->content(fn (?Prebill $record): HtmlString => InvoiceForm::renderTaxBreakdownTable(
                                 fiscalData: $record?->fiscal_data,
-                                subtotal: (float) ($record?->subtotal ?? 0),
-                                tax: (float) ($record?->tax ?? 0),
-                                total: (float) ($record?->total ?? 0),
-                                igtfAmount: (float) ($record?->igtf_amount ?? 0),
-                                exchangeRate: (float) ($record?->exchange_rate ?? 45.5),
+                                subtotal: (float) ($record !== null ? $record->subtotal : 0),
+                                tax: (float) ($record !== null ? $record->tax : 0),
+                                total: (float) ($record !== null ? $record->total : 0),
+                                igtfAmount: (float) ($record !== null ? $record->igtf_amount : 0),
+                                exchangeRate: (float) ($record !== null && $record->exchange_rate !== null ? $record->exchange_rate : 45.5),
                                 isPrebill: true
                             )),
                     ]),
@@ -164,18 +165,23 @@ class PrebillForm
 
         $items = $record->snapshot ?? ($record->fiscal_data['items_tax_summary'] ?? null);
 
-        if (empty($items) && $record->order) {
+        if (empty($items) && $record->order !== null) {
             $record->order->loadMissing('items.product');
-            $items = $record->order->items->map(fn ($item) => [
-                'sku' => $item->product?->sku ?? 'ITEM',
-                'quantity' => $item->quantity,
-                'name' => $item->product?->name ?? 'Producto',
-                'unit_price' => $item->unit_price,
-                'tax_rate' => $item->tax_rate ?? 16,
-                'tax_code' => Invoice::resolveTaxCode((float) ($item->tax_rate ?? 16)),
-                'tax' => $item->tax ?? round($item->subtotal * (($item->tax_rate ?? 16) / 100), 2),
-                'subtotal' => $item->subtotal,
-            ])->toArray();
+            $items = $record->order->items->map(function ($item): array {
+                $rate = (float) ($item->tax_rate ?? 16.0);
+                $extracted = app(TaxCalculationService::class)->extractIncludedTax((float) $item->subtotal, $rate);
+
+                return [
+                    'sku' => $item->product !== null ? $item->product->sku : 'ITEM',
+                    'quantity' => $item->quantity,
+                    'name' => $item->product !== null ? $item->product->name : 'Producto',
+                    'unit_price' => $item->unit_price,
+                    'tax_rate' => $rate,
+                    'tax_code' => Invoice::resolveTaxCode($rate),
+                    'tax' => $item->tax ?? $extracted['tax'],
+                    'subtotal' => $item->subtotal,
+                ];
+            })->toArray();
         }
 
         return InvoiceForm::renderItemsHtmlTable($items ?? []);

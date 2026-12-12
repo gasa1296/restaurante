@@ -4,8 +4,10 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -19,6 +21,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Area|null $area
+ * @property-read Collection<int, Order> $orders
+ * @property-read Collection<int, Order> $activeOrders
  */
 #[Fillable(['area_id', 'identifier', 'capacity', 'status', 'position_x', 'position_y'])]
 class DiningTable extends Model
@@ -49,6 +53,26 @@ class DiningTable extends Model
     public function area(): BelongsTo
     {
         return $this->belongsTo(Area::class);
+    }
+
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    /**
+     * Active or billed orders currently assigned to this table.
+     *
+     * @return HasMany<Order, $this>
+     */
+    public function activeOrders(): HasMany
+    {
+        return $this->hasMany(Order::class)
+            ->whereIn('status', [Order::STATUS_ACTIVE, Order::STATUS_BILLED])
+            ->latest('id');
     }
 
     /**

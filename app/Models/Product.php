@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use App\Casts\CentIntegerCast;
+use App\Casts\ScaledIntegerCast;
 use App\Contracts\Inventory\CostableInterface;
 use App\Contracts\Inventory\RecipeAwareInterface;
 use App\Contracts\Inventory\StockableInterface;
 use App\Contracts\Orders\SellableInterface;
 use App\Services\Currency\ExchangeRateService;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -22,10 +24,17 @@ use Illuminate\Support\Collection;
  * @property string $sku
  * @property string|null $code
  * @property float $price
+ * @property string $currency
+ * @property float|null $promotional_price
+ * @property Carbon|null $promo_starts_at
+ * @property Carbon|null $promo_ends_at
  * @property float $cost
  * @property float $average_cost
+ * @property float $tax_rate
  * @property string $inventory_type
  * @property string $station
+ * @property string|null $available_from
+ * @property string|null $available_to
  * @property string|null $unit_of_measure
  * @property float $current_stock
  * @property float $minimum_stock
@@ -35,6 +44,7 @@ use Illuminate\Support\Collection;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Category|null $category
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Recipe> $recipes
  */
 #[Fillable([
     'category_id',
@@ -74,60 +84,37 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
 
     protected static function booted(): void
     {
-        static::saving(function (Product $product) {
+        static::saving(function (Product $product): void {
             if (empty($product->code) && ! empty($product->sku)) {
                 $product->code = $product->sku;
             } elseif (empty($product->sku) && ! empty($product->code)) {
                 $product->sku = $product->code;
             }
 
-            if (! isset($product->attributes['average_cost']) || $product->attributes['average_cost'] === null) {
-                $product->average_cost = $product->cost ?? 0;
+            $costDirty = $product->isDirty('cost');
+            $avgDirty = $product->isDirty('average_cost');
+
+            if ($costDirty && ! $avgDirty) {
+                $product->average_cost = $product->cost;
+            } elseif ($avgDirty && ! $costDirty) {
+                $product->cost = $product->average_cost;
+            } else {
+                if (! array_key_exists('average_cost', $product->attributes) || $product->attributes['average_cost'] === null) {
+                    $product->average_cost = (float) ($product->cost ?? 0.0);
+                }
+                if (! array_key_exists('cost', $product->attributes) || $product->attributes['cost'] === null) {
+                    $product->cost = (float) ($product->average_cost ?? 0.0);
+                }
             }
-            if (! isset($product->attributes['cost']) || $product->attributes['cost'] === null) {
-                $product->cost = $product->average_cost ?? 0;
-            }
+
             if (empty($product->currency)) {
                 $product->currency = 'VES';
             }
-            if (! isset($product->attributes['tax_rate']) || $product->attributes['tax_rate'] === null) {
+
+            if (! array_key_exists('tax_rate', $product->attributes) || $product->attributes['tax_rate'] === null) {
                 $product->tax_rate = 16.00;
             }
         });
-    }
-
-    public function setCodeAttribute($value): void
-    {
-        $this->attributes['code'] = $value;
-        if (empty($this->attributes['sku'])) {
-            $this->attributes['sku'] = $value;
-        }
-    }
-
-    public function setSkuAttribute($value): void
-    {
-        $this->attributes['sku'] = $value;
-        if (empty($this->attributes['code'])) {
-            $this->attributes['code'] = $value;
-        }
-    }
-
-    public function setAverageCostAttribute($value): void
-    {
-        $castValue = (new CentIntegerCast)->set($this, 'average_cost', $value, $this->attributes);
-        $this->attributes['average_cost'] = $castValue;
-        if (! isset($this->attributes['cost']) || $this->attributes['cost'] == 0) {
-            $this->attributes['cost'] = $castValue;
-        }
-    }
-
-    public function setCostAttribute($value): void
-    {
-        $castValue = (new CentIntegerCast)->set($this, 'cost', $value, $this->attributes);
-        $this->attributes['cost'] = $castValue;
-        if (! isset($this->attributes['average_cost']) || $this->attributes['average_cost'] == 0) {
-            $this->attributes['average_cost'] = $castValue;
-        }
     }
 
     protected function casts(): array
@@ -138,10 +125,10 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
             'promotional_price' => CentIntegerCast::class,
             'promo_starts_at' => 'datetime',
             'promo_ends_at' => 'datetime',
-            'cost' => CentIntegerCast::class,
-            'average_cost' => CentIntegerCast::class,
-            'current_stock' => CentIntegerCast::class,
-            'minimum_stock' => CentIntegerCast::class,
+            'cost' => ScaledIntegerCast::class,
+            'average_cost' => ScaledIntegerCast::class,
+            'current_stock' => ScaledIntegerCast::class,
+            'minimum_stock' => ScaledIntegerCast::class,
             'is_active' => 'boolean',
             'allow_notes' => 'boolean',
             'currency' => 'string',
@@ -174,7 +161,7 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
         return (string) $this->station;
     }
 
-    public function hasActivePromotion(?Carbon $now = null): bool
+    public function hasActivePromotion(?CarbonInterface $now = null): bool
     {
         if ($this->promotional_price === null) {
             return false;
@@ -193,15 +180,18 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
         return true;
     }
 
-    public function getEffectivePrice(?Carbon $now = null): float
+    public function getEffectivePrice(?CarbonInterface $now = null): float
     {
         return $this->hasActivePromotion($now)
             ? (float) $this->promotional_price
             : (float) $this->price;
     }
 
-    public function getPriceInCurrency(string $targetCurrency = 'VES', ?Carbon $now = null): float
-    {
+    public function getPriceInCurrency(
+        string $targetCurrency = 'VES',
+        ?CarbonInterface $now = null,
+        ?ExchangeRateService $currencyService = null
+    ): float {
         $nominal = $this->getEffectivePrice($now);
         $sourceCurrency = strtoupper($this->currency ?: 'VES');
         $targetCurrency = strtoupper($targetCurrency);
@@ -210,22 +200,24 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
             return round($nominal, 2);
         }
 
-        return app(ExchangeRateService::class)->convert($nominal, $sourceCurrency, $targetCurrency);
+        $service = $currencyService ?? app(ExchangeRateService::class);
+
+        return $service->convert($nominal, $sourceCurrency, $targetCurrency);
     }
 
-    public function getPriceVes(?Carbon $now = null): float
+    public function getPriceVes(?CarbonInterface $now = null, ?ExchangeRateService $currencyService = null): float
     {
-        return $this->getPriceInCurrency('VES', $now);
+        return $this->getPriceInCurrency('VES', $now, $currencyService);
     }
 
-    public function getPriceUsd(?Carbon $now = null): float
+    public function getPriceUsd(?CarbonInterface $now = null, ?ExchangeRateService $currencyService = null): float
     {
-        return $this->getPriceInCurrency('USD', $now);
+        return $this->getPriceInCurrency('USD', $now, $currencyService);
     }
 
-    public function getPriceEur(?Carbon $now = null): float
+    public function getPriceEur(?CarbonInterface $now = null, ?ExchangeRateService $currencyService = null): float
     {
-        return $this->getPriceInCurrency('EUR', $now);
+        return $this->getPriceInCurrency('EUR', $now, $currencyService);
     }
 
     public function getTaxRate(): float
@@ -233,7 +225,7 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
         return (float) ($this->tax_rate ?? 16.00);
     }
 
-    public function isAvailableNow(?Carbon $now = null): bool
+    public function isAvailableNow(?CarbonInterface $now = null): bool
     {
         if (! $this->available_from || ! $this->available_to) {
             return true;
@@ -250,12 +242,13 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
         return $currentTime >= $from || $currentTime <= $to;
     }
 
+    public function isDirectStockManaged(): bool
+    {
+        return $this->inventory_type !== self::TYPE_COMPOUND;
+    }
+
     public function getCurrentStock(): float
     {
-        if ($this->inventory_type === self::TYPE_SIMPLE || $this->inventory_type === self::TYPE_RAW_MATERIAL) {
-            return (float) $this->current_stock;
-        }
-
         if ($this->inventory_type === self::TYPE_COMPOUND) {
             return $this->calculateTheoreticalAvailableStock();
         }
@@ -284,12 +277,12 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
 
     public function calculateWeightedAverageCost(float $incomingQty, float $incomingUnitPrice): float
     {
-        $currentQty = max(0, $this->getCurrentStock());
+        $currentQty = max(0.0, $this->getCurrentStock());
         $currentCost = $this->getAverageCost();
 
         $totalQty = $currentQty + $incomingQty;
-        if ($totalQty <= 0) {
-            return $incomingUnitPrice;
+        if ($totalQty <= 0.0) {
+            return round($incomingUnitPrice, 4);
         }
 
         $totalValue = ($currentQty * $currentCost) + ($incomingQty * $incomingUnitPrice);
@@ -299,9 +292,13 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
 
     public function updateStock(float $quantityDelta, float $newAverageCost): void
     {
-        $this->current_stock += $quantityDelta;
-        $this->cost = $newAverageCost;
-        $this->average_cost = $newAverageCost;
+        if (! $this->isDirectStockManaged()) {
+            throw new \LogicException("No se puede ajustar stock físico directamente en el producto compuesto [{$this->name}]; ajuste sus insumos.");
+        }
+
+        $this->current_stock = round((float) $this->current_stock + $quantityDelta, 4);
+        $this->cost = round($newAverageCost, 4);
+        $this->average_cost = round($newAverageCost, 4);
         $this->save();
     }
 
@@ -318,7 +315,7 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
      */
     public function recipes(): HasMany
     {
-        return $this->hasMany(Recipe::class);
+        return $this->hasMany(Recipe::class, 'product_id');
     }
 
     /**
@@ -326,9 +323,16 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
      */
     public function getIngredients(): Collection
     {
+        if ($this->relationLoaded('recipes')) {
+            return $this->recipes;
+        }
+
         return $this->recipes()->with('ingredient')->get();
     }
 
+    /**
+     * @param  array<int, int>  $visitedIds
+     */
     public function calculateTheoreticalAvailableStock(array $visitedIds = []): float
     {
         if (in_array($this->id, $visitedIds, true)) {
@@ -359,7 +363,7 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
 
             $qtyNeeded = (float) $recipe->quantity;
 
-            if ($qtyNeeded <= 0) {
+            if ($qtyNeeded <= 0.0) {
                 continue;
             }
 
@@ -373,10 +377,55 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
     }
 
     /**
+     * Detect whether adding $candidateIngredientId to this product's BOM creates a cycle.
+     *
+     * @param  array<int, int>  $visitedIds
+     */
+    public function wouldCreateRecipeCycle(int $candidateIngredientId, array $visitedIds = []): bool
+    {
+        if ($candidateIngredientId === $this->id) {
+            return true;
+        }
+
+        $candidate = self::with('recipes')->find($candidateIngredientId);
+        if (! $candidate || $candidate->inventory_type !== self::TYPE_COMPOUND) {
+            return false;
+        }
+
+        $visitedIds[] = $this->id;
+
+        return $this->hasDependencyOn($candidate, $this->id, $visitedIds);
+    }
+
+    /**
+     * @param  array<int, int>  $visitedIds
+     */
+    protected function hasDependencyOn(self $node, int $targetId, array $visitedIds): bool
+    {
+        if (in_array($node->id, $visitedIds, true)) {
+            return false;
+        }
+        $visitedIds[] = $node->id;
+
+        foreach ($node->recipes as $recipe) {
+            if ((int) $recipe->ingredient_id === $targetId) {
+                return true;
+            }
+
+            $child = self::with('recipes')->find($recipe->ingredient_id);
+            if ($child && $child->inventory_type === self::TYPE_COMPOUND && $this->hasDependencyOn($child, $targetId, $visitedIds)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * @return HasMany<OrderItem, $this>
      */
     public function orderItems(): HasMany
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->hasMany(OrderItem::class, 'product_id');
     }
 }

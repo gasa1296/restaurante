@@ -198,5 +198,12 @@ test('shift summary and expected cash correctly account for split payment invoic
     expect($summary['financials']['by_method']['cash']['total'])->toEqual(150.00);
     expect($summary['financials']['by_method'])->toHaveKey('card');
     expect($summary['financials']['by_method']['card']['total'])->toEqual(200.00);
-    expect($summary['financials']['by_method'])->toHaveKey('split');
+    // Split invoices must NOT be double-counted inside by_method
+    expect($summary['financials']['by_method'])->not->toHaveKey('split');
+    $sumByMethod = collect($summary['financials']['by_method'])->sum('total');
+    expect(round($sumByMethod, 2))->toEqual(350.00);
+    expect($summary['financials']['split_summary'])->toEqual([
+        'count' => 1,
+        'total' => 350.00,
+    ]);
 });

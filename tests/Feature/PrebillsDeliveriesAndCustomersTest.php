@@ -32,7 +32,7 @@ test('prebill is stored with unique ID and snapshot, preserves table and order a
     $this->actingAs($this->cajero);
 
     $table = DiningTable::first();
-    $product = Product::first();
+    $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
 
     $order = app(CreateOrderAction::class)->execute($this->mesero, Order::TYPE_DINE_IN, $table);
     app(AddOrderItemAction::class)->execute($order, $product, 2);
@@ -86,7 +86,7 @@ test('charging an order triggers automatic invoice print according to configured
     ]);
 
     $table = DiningTable::first();
-    $product = Product::first();
+    $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
 
     $order = app(CreateOrderAction::class)->execute($this->mesero, Order::TYPE_DINE_IN, $table);
     app(AddOrderItemAction::class)->execute($order, $product, 2);
@@ -217,7 +217,7 @@ test('opening a table allows creating a new customer inline or storing via POS c
 test('filament orders and prebills panels render complete data and calculations without errors', function () {
     $admin = User::where('email', 'admin@restaurant.com')->first();
     $table = DiningTable::first();
-    $product = Product::first();
+    $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
 
     // Create an order with prebill
     $order = app(CreateOrderAction::class)->execute($this->mesero, Order::TYPE_DINE_IN, $table);

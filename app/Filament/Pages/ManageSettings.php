@@ -44,11 +44,11 @@ class ManageSettings extends Page
     {
         $user = auth()->user();
 
-        if (! $user) {
+        if (! $user || ! $user->is_active) {
             return false;
         }
 
-        return $user->hasRole(['admin', 'manager']) || $user->can('settings.manage');
+        return $user->can('settings.manage');
     }
 
     public function mount(): void

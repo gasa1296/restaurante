@@ -87,23 +87,61 @@ class CashShift extends Model
         return $this->hasMany(CashMovement::class);
     }
 
+    /**
+     * Net VES cash sales belonging to this shift (direct VES cash + VES cash portion of split invoices).
+     */
     public function getCashSalesTotal(): float
     {
-        $directCash = round(((float) $this->invoices()
-            ->whereIn('payment_method', ['cash', 'cash_usd', 'cash_eur'])
-            ->sum('received_amount')) / 100, 2);
+        $cashSalesDirect = round(((float) $this->invoices()
+            ->where('payment_method', Invoice::METHOD_CASH)
+            ->sum('total')) / 100, 2);
 
         $splitCash = 0.0;
         $splitInvoices = $this->invoices()->where('payment_method', Invoice::METHOD_SPLIT)->get();
         foreach ($splitInvoices as $inv) {
             foreach ($inv->payment_breakdown['payments'] ?? [] as $sub) {
-                if (in_array($sub['method'] ?? '', ['cash', 'cash_usd', 'cash_eur'], true)) {
-                    $splitCash += (float) ($sub['received_amount'] ?? $sub['amount'] ?? 0);
+                if (($sub['method'] ?? '') === Invoice::METHOD_CASH) {
+                    $splitCash += (float) ($sub['amount'] ?? 0);
                 }
             }
         }
 
-        return round($directCash + $splitCash, 2);
+        return round($cashSalesDirect + $splitCash, 2);
+    }
+
+    /**
+     * Net cash sales per foreign currency (USD / EUR) in VES equivalent.
+     *
+     * @return array{USD: float, EUR: float}
+     */
+    public function getForeignCashSalesTotalVes(): array
+    {
+        $totals = ['USD' => 0.0, 'EUR' => 0.0];
+
+        $totals['USD'] += round(((float) $this->invoices()
+            ->where('payment_method', Invoice::METHOD_CASH_USD)
+            ->sum('total')) / 100, 2);
+
+        $totals['EUR'] += round(((float) $this->invoices()
+            ->where('payment_method', Invoice::METHOD_CASH_EUR)
+            ->sum('total')) / 100, 2);
+
+        $splitInvoices = $this->invoices()->where('payment_method', Invoice::METHOD_SPLIT)->get();
+        foreach ($splitInvoices as $inv) {
+            foreach ($inv->payment_breakdown['payments'] ?? [] as $sub) {
+                $method = (string) ($sub['method'] ?? '');
+                if ($method === Invoice::METHOD_CASH_USD) {
+                    $totals['USD'] += (float) ($sub['amount'] ?? 0);
+                } elseif ($method === Invoice::METHOD_CASH_EUR) {
+                    $totals['EUR'] += (float) ($sub['amount'] ?? 0);
+                }
+            }
+        }
+
+        return [
+            'USD' => round($totals['USD'], 2),
+            'EUR' => round($totals['EUR'], 2),
+        ];
     }
 
     public function getManualInTotal(): float
@@ -122,24 +160,8 @@ class CashShift extends Model
 
     public function calculateExpectedCash(): float
     {
-        // Initial cash + Cash Sales (less change given) + Manual In - Manual Out
-        $cashSalesDirect = round(((float) $this->invoices()
-            ->where('payment_method', 'cash')
-            ->sum('total')) / 100, 2);
-
-        $splitCash = 0.0;
-        $splitInvoices = $this->invoices()->where('payment_method', Invoice::METHOD_SPLIT)->get();
-        foreach ($splitInvoices as $inv) {
-            foreach ($inv->payment_breakdown['payments'] ?? [] as $sub) {
-                if (($sub['method'] ?? '') === 'cash') {
-                    $splitCash += (float) ($sub['amount'] ?? 0);
-                }
-            }
-        }
-
-        $cashSales = round($cashSalesDirect + $splitCash, 2);
-
-        return round($this->initial_amount + $cashSales + $this->getManualInTotal() - $this->getManualOutTotal(), 2);
+        // Initial cash + Net VES Cash Sales + Manual In - Manual Out
+        return round($this->initial_amount + $this->getCashSalesTotal() + $this->getManualInTotal() - $this->getManualOutTotal(), 2);
     }
 
     /**

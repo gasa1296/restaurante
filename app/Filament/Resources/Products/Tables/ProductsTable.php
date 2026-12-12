@@ -20,6 +20,7 @@ class ProductsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['category', 'recipes.ingredient']))
             ->columns([
                 TextColumn::make('category.name')
                     ->label('Categoría')
@@ -135,8 +136,8 @@ class ProductsTable
                     ->label('Actualizar Existencia')
                     ->icon('heroicon-o-cube')
                     ->color('info')
-                    ->visible(fn (Product $record): bool => $record->inventory_type !== Product::TYPE_COMPOUND && (bool) auth()->user()?->hasRole(['admin', 'manager']))
-                    ->authorize(fn (): bool => (bool) auth()->user()?->hasRole(['admin', 'manager']))
+                    ->visible(fn (Product $record): bool => $record->isDirectStockManaged() && (bool) auth()->user()?->can('inventory.adjust-stock'))
+                    ->authorize(fn (Product $record): bool => $record->isDirectStockManaged() && (bool) auth()->user()?->can('inventory.adjust-stock'))
                     ->fillForm(fn (Product $record): array => [
                         'current_stock' => $record->current_stock,
                     ])
@@ -149,7 +150,7 @@ class ProductsTable
                             ->suffix(fn (Product $record): string => $record->getUnitOfMeasure()),
                     ])
                     ->action(function (Product $record, array $data): void {
-                        abort_unless(auth()->user()?->hasRole(['admin', 'manager']), 403);
+                        abort_unless((bool) auth()->user()?->can('inventory.adjust-stock'), 403);
                         $record->update([
                             'current_stock' => (float) $data['current_stock'],
                         ]);

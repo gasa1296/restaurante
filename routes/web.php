@@ -9,9 +9,9 @@ use Illuminate\Support\Facades\Route;
 Route::redirect('/', '/pos')->name('home');
 
 // Authentication Routes
-Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-Route::post('/login', [AuthController::class, 'login'])->name('login.post');
-Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/login', [AuthController::class, 'showLogin'])->middleware('guest')->name('login');
+Route::post('/login', [AuthController::class, 'login'])->middleware(['guest', 'throttle:login'])->name('login.post');
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // POS (Point of Sale) Routes
 Route::prefix('pos')->name('pos.')->middleware(['auth', 'module:pos'])->group(function () {
@@ -26,16 +26,20 @@ Route::prefix('pos')->name('pos.')->middleware(['auth', 'module:pos'])->group(fu
     Route::get('/invoices/{invoice}/print', [PosController::class, 'printInvoice'])->name('invoices.print');
     Route::post('/orders/{order}/items/{item}/deliver', [PosController::class, 'deliverItem'])->name('orders.deliver-item');
     Route::post('/orders/{order}/deliver-ready', [PosController::class, 'deliverAllReadyItems'])->name('orders.deliver-ready');
+    Route::get('/customers/search', [PosController::class, 'searchCustomers'])->name('customers.search');
     Route::post('/customers', [PosController::class, 'storeCustomer'])->name('customers.store');
-    Route::post('/verify-pin', [PosController::class, 'verifyPin'])->name('verify-pin');
+    Route::post('/verify-pin', [PosController::class, 'verifyPin'])->middleware('throttle:pos-pin')->name('verify-pin');
 });
 
 // KDS (Kitchen Display System) Routes
 Route::prefix('kds')->name('kds.')->middleware(['auth'])->group(function () {
     Route::get('/kitchen', [KdsController::class, 'kitchen'])->name('kitchen')->middleware('module:kds_kitchen');
     Route::get('/bar', [KdsController::class, 'bar'])->name('bar')->middleware('module:kds_bar');
-    Route::patch('/items/{item}/status', [KdsController::class, 'updateItemStatus'])->name('items.status');
-    Route::post('/orders/{order}/bump/{station}', [KdsController::class, 'bumpOrder'])->name('orders.bump');
+    Route::patch('/items/{item}/status', [KdsController::class, 'updateItemStatus'])->middleware('module:kds_any')->name('items.status');
+    Route::post('/orders/{order}/bump/{station}', [KdsController::class, 'bumpOrder'])
+        ->whereIn('station', ['kitchen', 'bar'])
+        ->middleware('module:kds_any')
+        ->name('orders.bump');
 });
 
 // Cash Management (Caja) Routes

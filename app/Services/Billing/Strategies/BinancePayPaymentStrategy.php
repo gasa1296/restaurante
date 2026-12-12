@@ -2,35 +2,42 @@
 
 namespace App\Services\Billing\Strategies;
 
-use App\Contracts\Billing\PaymentGatewayStrategyInterface;
-use App\Models\Order;
-use InvalidArgumentException;
+use App\Models\Invoice;
 
-class BinancePayPaymentStrategy implements PaymentGatewayStrategyInterface
+class BinancePayPaymentStrategy extends AbstractReferencePaymentStrategy
 {
     public function getKey(): string
     {
-        return 'binance_pay';
+        return Invoice::METHOD_BINANCE_PAY;
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return array{success: bool, transaction_id: string|null, message: string|null, change: float, reference: string}
-     */
-    public function process(Order $order, float $amount, array $payload = []): array
+    public function getLabel(): string
     {
-        $reference = trim((string) ($payload['reference'] ?? $payload['operation_id'] ?? ''));
+        return 'Binance Pay (USDT)';
+    }
 
-        if (empty($reference)) {
-            throw new InvalidArgumentException('El ID de Orden / Transacción Binance Pay (TXID) es obligatorio.');
-        }
+    public function isForeignCurrency(): bool
+    {
+        return true;
+    }
 
-        return [
-            'success' => true,
-            'transaction_id' => "BINANCE-{$reference}",
-            'reference' => $reference,
-            'message' => "Pago en criptomoneda / USDT procesado mediante Binance Pay con TXID [{$reference}].",
-            'change' => 0.0,
-        ];
+    public function getCurrency(): string
+    {
+        return 'USD';
+    }
+
+    protected function getTransactionPrefix(): string
+    {
+        return 'BINANCE';
+    }
+
+    protected function getMissingReferenceMessage(): string
+    {
+        return 'El ID de Orden / Transacción Binance Pay (TXID) es obligatorio.';
+    }
+
+    protected function getSuccessMessage(string $reference): string
+    {
+        return "Pago en criptomoneda / USDT procesado mediante Binance Pay con TXID [{$reference}].";
     }
 }

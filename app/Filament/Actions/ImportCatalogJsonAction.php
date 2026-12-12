@@ -11,8 +11,9 @@ use Filament\Notifications\Notification;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use InvalidArgumentException;
 use Throwable;
 
 class ImportCatalogJsonAction
@@ -26,6 +27,8 @@ class ImportCatalogJsonAction
             ->label('Subir Catálogo JSON')
             ->icon(Heroicon::OutlinedArrowUpTray)
             ->color('primary')
+            ->visible(fn (): bool => (bool) auth()->user()?->can('catalog.manage'))
+            ->authorize(fn (): bool => (bool) auth()->user()?->can('catalog.manage'))
             ->modalHeading('Subir Catálogo de Productos y Recetas (JSON)')
             ->modalDescription('Carga o actualiza materias primas, productos simples, productos compuestos y sus ingredientes a partir de un archivo JSON o pegando el texto directamente.')
             ->modalWidth(Width::TwoExtraLarge)
@@ -33,7 +36,7 @@ class ImportCatalogJsonAction
             ->schema([
                 FileUpload::make('file')
                     ->label('Archivo JSON del Catálogo')
-                    ->acceptedFileTypes(['application/json', 'text/plain', 'text/json', 'application/octet-stream'])
+                    ->acceptedFileTypes(['application/json', 'text/plain', 'text/json'])
                     ->disk('local')
                     ->directory('json-imports')
                     ->visibility('private')
@@ -71,30 +74,41 @@ class ImportCatalogJsonAction
                     }),
             ])
             ->action(function (array $data, CatalogImportService $importer): void {
+                abort_unless((bool) auth()->user()?->can('catalog.manage'), 403);
+
                 $jsonString = null;
 
                 if (! empty($data['file'])) {
                     $filePath = is_array($data['file']) ? reset($data['file']) : $data['file'];
 
-                    if ($filePath instanceof UploadedFile || $filePath instanceof TemporaryUploadedFile) {
-                        $jsonString = file_get_contents($filePath->getRealPath());
+                    if ($filePath instanceof UploadedFile) {
+                        $realPath = $filePath->getRealPath();
+                        $jsonString = $realPath !== false ? file_get_contents($realPath) : null;
                     } elseif (is_string($filePath)) {
+                        $normalizedPath = ltrim(str_replace('\\', '/', $filePath), '/');
+                        if (! str_starts_with($normalizedPath, 'json-imports/') || str_contains($normalizedPath, '..')) {
+                            Notification::make()
+                                ->title('Archivo inválido')
+                                ->body('La ruta del archivo cargado no es válida.')
+                                ->danger()
+                                ->send();
+
+                            return;
+                        }
+
                         $disk = Storage::disk('local');
-                        if ($disk->exists($filePath)) {
-                            $jsonString = $disk->get($filePath);
-                            $disk->delete($filePath);
-                        } elseif (file_exists($filePath)) {
-                            $jsonString = file_get_contents($filePath);
-                            @unlink($filePath);
+                        if ($disk->exists($normalizedPath)) {
+                            $jsonString = $disk->get($normalizedPath);
+                            $disk->delete($normalizedPath);
                         }
                     }
                 }
 
-                if (empty($jsonString) && ! empty($data['json_text'])) {
+                if (empty($jsonString) && ! empty($data['json_text']) && is_string($data['json_text'])) {
                     $jsonString = trim($data['json_text']);
                 }
 
-                if (empty($jsonString)) {
+                if (! is_string($jsonString) || $jsonString === '') {
                     Notification::make()
                         ->title('Datos requeridos')
                         ->body('Debes seleccionar un archivo JSON válido o pegar el contenido JSON en el campo de texto.')
@@ -131,10 +145,22 @@ class ImportCatalogJsonAction
                             ->success()
                             ->send();
                     }
+                } catch (InvalidArgumentException $e) {
+                    Notification::make()
+                        ->title('Error de validación al importar catálogo JSON')
+                        ->body($e->getMessage())
+                        ->danger()
+                        ->persistent()
+                        ->send();
                 } catch (Throwable $e) {
+                    Log::error('Catalog JSON import failed', [
+                        'user_id' => auth()->id(),
+                        'exception' => $e->getMessage(),
+                    ]);
+
                     Notification::make()
                         ->title('Error al importar catálogo JSON')
-                        ->body($e->getMessage())
+                        ->body('Ocurrió un error interno al procesar el archivo. Verifique el formato y revise los registros del servidor.')
                         ->danger()
                         ->persistent()
                         ->send();

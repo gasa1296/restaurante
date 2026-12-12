@@ -9,8 +9,11 @@ use App\Models\Customer;
 use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\User;
+use App\Services\Billing\FiscalDocumentService;
 use App\Services\Billing\PaymentGatewayRegistry;
+use App\Services\Billing\TaxCalculationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
@@ -19,11 +22,15 @@ class ProcessPaymentAction
 {
     public function __construct(
         protected PaymentGatewayRegistry $gatewayRegistry,
-        protected DeductInventoryForOrderAction $deductInventory
+        protected DeductInventoryForOrderAction $deductInventory,
+        protected CalculateOrderTotalsAction $calculateTotals,
+        protected FiscalDocumentService $fiscalDocumentService,
+        protected TaxCalculationService $taxService
     ) {}
 
     /**
-     * Process order payment, generate invoice, free table, and deduct inventory.
+     * Process order payment atomically with row-level locks, generate SENIAT invoice,
+     * update cash shift, free table, and deduct inventory.
      *
      * @param  array<string, mixed>  $payload
      */
@@ -35,56 +42,77 @@ class ProcessPaymentAction
         array $payload = [],
         ?int $customerId = null
     ): Invoice {
-        if ($order->status === Order::STATUS_PAID) {
-            throw new InvalidArgumentException("La orden #{$order->id} ya ha sido pagada previamente.");
-        }
-
-        if ($order->status === Order::STATUS_CANCELLED) {
-            throw new InvalidArgumentException('No se puede pagar una orden cancelada.');
-        }
-
-        // 1. Fiscal customer verification
-        $customer = $customerId ? Customer::find($customerId) : $order->customer;
-        $customerName = trim((string) ($payload['customer_name'] ?? $customer?->name ?? ''));
-        $customerIdentification = trim((string) ($payload['customer_identification'] ?? $customer?->identification_number ?? ''));
-        $customerAddress = trim((string) ($payload['customer_address'] ?? $customer?->address ?? ''));
-        $customerPhone = trim((string) ($payload['customer_phone'] ?? $customer?->phone ?? ''));
-
-        if (empty($customerName) || empty($customerIdentification)) {
-            throw new InvalidArgumentException('Los datos fiscales del cliente (Nombre y Cédula/RIF) son obligatorios para generar la factura.');
-        }
-
-        if (empty($customerAddress)) {
-            $customerAddress = 'Caracas, Distrito Capital';
-        }
-
-        if (empty($customerPhone)) {
-            $customerPhone = 'N/A';
-        }
-
         // Automatic inference of split method if payments array is supplied
         if (! empty($payload['payments'])) {
             $paymentMethod = Invoice::METHOD_SPLIT;
         }
 
-        // 2. Non-cash payment methods require operation ID / reference
-        $isCashMethod = in_array($paymentMethod, [Invoice::METHOD_CASH, Invoice::METHOD_CASH_USD, Invoice::METHOD_CASH_EUR, Invoice::METHOD_SPLIT], true);
+        $strategy = $this->gatewayRegistry->get($paymentMethod);
         $operationId = trim((string) ($payload['operation_id'] ?? $payload['reference'] ?? $payload['auth_code'] ?? ''));
 
-        if (! $isCashMethod && empty($operationId)) {
+        if ($strategy->requiresReference() && $operationId === '') {
             throw new InvalidArgumentException("El ID de Operación / Folio de Referencia es obligatorio para pagos con {$paymentMethod}.");
         }
 
-        return DB::transaction(function () use ($order, $paymentMethod, $amount, $cashier, $payload, $customer, $customerId, $customerName, $customerIdentification, $customerAddress, $customerPhone, $operationId) {
-            $strategy = $this->gatewayRegistry->get($paymentMethod);
-            $result = $strategy->process($order, $amount, $payload);
+        return DB::transaction(function () use ($order, $paymentMethod, $strategy, $cashier, $payload, $customerId, $operationId): Invoice {
+            /** @var Order $lockedOrder */
+            $lockedOrder = Order::query()
+                ->with(['customer', 'diningTable', 'items.product'])
+                ->whereKey($order->id)
+                ->lockForUpdate()
+                ->firstOrFail();
 
-            if (! ($result['success'] ?? false)) {
-                throw new InvalidArgumentException($result['message'] ?? 'Falló el procesamiento del pago.');
+            if ($lockedOrder->status === Order::STATUS_PAID) {
+                throw new InvalidArgumentException("La orden #{$lockedOrder->id} ya ha sido pagada previamente.");
             }
 
-            // Persist customer fiscal address/phone if customer exists
-            if ($customer) {
+            if ($lockedOrder->status === Order::STATUS_CANCELLED) {
+                throw new InvalidArgumentException('No se puede pagar una orden cancelada.');
+            }
+
+            if ($lockedOrder->items->isEmpty()) {
+                throw new InvalidArgumentException("No se puede facturar la orden #{$lockedOrder->id} porque no contiene productos.");
+            }
+
+            // 1. Fiscal customer verification
+            $customer = $customerId !== null ? Customer::find($customerId) : $lockedOrder->customer;
+            $customerName = trim((string) ($payload['customer_name'] ?? ($customer !== null ? $customer->name : '')));
+            $customerIdentification = trim((string) ($payload['customer_identification'] ?? ($customer !== null ? $customer->identification_number : '')));
+            $customerAddress = trim((string) ($payload['customer_address'] ?? ($customer !== null ? $customer->address : '')));
+            $customerPhone = trim((string) ($payload['customer_phone'] ?? ($customer !== null ? $customer->phone : '')));
+
+            if ($customerName === '' || $customerIdentification === '') {
+                throw new InvalidArgumentException('Los datos fiscales del cliente (Nombre y Cédula/RIF) son obligatorios para generar la factura.');
+            }
+
+            if ($customerAddress === '') {
+                $customerAddress = 'Caracas, Distrito Capital';
+            }
+
+            if ($customerPhone === '') {
+                $customerPhone = 'N/A';
+            }
+
+            // 2. Recompute authoritative order totals BEFORE processing payment (preserving discount & tip)
+            $tip = isset($payload['tip']) ? (float) $payload['tip'] : null;
+            $discount = isset($payload['discount']) ? (float) $payload['discount'] : null;
+            $lockedOrder = $this->calculateTotals->execute($lockedOrder, null, $discount, $tip);
+            $lockedOrder->loadMissing(['diningTable', 'items.product.recipes.ingredient']);
+
+            $chargeAmount = (float) $lockedOrder->total;
+            if ($chargeAmount <= 0.0) {
+                throw new InvalidArgumentException("El total a cobrar de la orden #{$lockedOrder->id} debe ser mayor a cero.");
+            }
+
+            // 3. Process payment via Strategy (returns strictly-typed PaymentResult)
+            $result = $strategy->process($lockedOrder, $chargeAmount, $payload);
+
+            if (! $result->success) {
+                throw new InvalidArgumentException($result->message ?? 'Falló el procesamiento del pago.');
+            }
+
+            // 4. Persist customer fiscal address/phone if customer exists
+            if ($customer !== null) {
                 $updates = [];
                 if (empty($customer->address) && $customerAddress !== 'Caracas, Distrito Capital') {
                     $updates['address'] = $customerAddress;
@@ -97,69 +125,41 @@ class ProcessPaymentAction
                 }
             }
 
-            $changeAmount = (float) ($result['change'] ?? 0.0);
-            $receivedAmount = (float) (
-                $paymentMethod === Invoice::METHOD_SPLIT
-                    ? ($payload['received_amount'] ?? ($amount + $changeAmount))
-                    : ($payload['received_usd']
-                        ?? $payload['received_eur']
-                        ?? $payload['received_amount']
-                        ?? $amount)
-            );
+            $itemsTaxSummary = $this->fiscalDocumentService->buildItemsSummary($lockedOrder);
+            $paymentsList = $result->payments ?? (isset($payload['payments']) && is_array($payload['payments']) ? $payload['payments'] : null);
 
-            // Ensure order totals reflect individual product IVA
-            app(CalculateOrderTotalsAction::class)->execute($order);
-            $order->refresh();
-
-            $itemsTaxSummary = $order->items()->with('product')->get()->map(function ($item) {
-                $rate = (float) ($item->tax_rate ?? $item->product?->tax_rate ?? 16.0);
-
-                return [
-                    'product_id' => $item->product_id,
-                    'sku' => $item->product?->sku ?? 'ITEM',
-                    'name' => $item->product->name,
-                    'quantity' => (int) $item->quantity,
-                    'unit_price' => (float) $item->unit_price,
-                    'subtotal' => (float) $item->subtotal,
-                    'tax_rate' => $rate,
-                    'tax_code' => Invoice::resolveTaxCode($rate),
-                    'tax' => (float) ($item->tax ?? round($item->subtotal * ($rate / 100), 2)),
-                ];
-            })->toArray();
-
-            $paymentsList = $result['payments'] ?? ($payload['payments'] ?? null);
-            $taxBreakdown = Invoice::computeTaxBreakdown(
+            $taxBreakdown = $this->taxService->computeTaxBreakdown(
                 items: $itemsTaxSummary,
-                subtotal: (float) $order->subtotal,
-                tax: (float) $order->tax,
-                discount: (float) ($order->discount ?? 0),
-                tip: (float) ($order->tip ?? 0),
-                total: (float) $order->total,
+                subtotal: (float) $lockedOrder->subtotal,
+                tax: (float) $lockedOrder->tax,
+                discount: (float) ($lockedOrder->discount ?? 0),
+                tip: (float) ($lockedOrder->tip ?? 0),
+                total: $chargeAmount,
                 paymentMethod: $paymentMethod,
-                payments: is_array($paymentsList) ? $paymentsList : null
+                payments: $paymentsList
             );
 
-            // Active cash shift
-            $openShift = CashShift::open()->latest()->first();
-            $nextSeq = Invoice::count() + 1;
+            // 5. Lock active cash shift and generate atomic SENIAT control number
+            $openShift = CashShift::open()->latest('id')->lockForUpdate()->first();
+            $controlNumber = $this->fiscalDocumentService->nextControlNumber();
 
             $invoice = Invoice::create([
-                'order_id' => $order->id,
+                'order_id' => $lockedOrder->id,
                 'cash_shift_id' => $openShift?->id,
-                'customer_id' => $customerId ?? $order->customer_id,
+                'customer_id' => $customerId ?? $lockedOrder->customer_id,
                 'customer_name' => $customerName,
                 'customer_identification' => $customerIdentification,
                 'customer_address' => $customerAddress,
                 'customer_phone' => $customerPhone,
                 'invoice_number' => 'FAC-'.date('Ymd').'-'.strtoupper(Str::random(6)),
-                'control_number' => '00-'.str_pad((string) $nextSeq, 8, '0', STR_PAD_LEFT),
+                'control_number' => $controlNumber,
                 'payment_method' => $paymentMethod,
                 'payment_condition' => Invoice::CONDITION_CASH,
-                'currency' => $result['currency'] ?? $payload['currency'] ?? 'VES',
-                'exchange_rate' => $result['exchange_rate'] ?? $payload['exchange_rate'] ?? null,
-                'operation_id' => ! empty($operationId) ? $operationId : ($result['reference'] ?? $result['transaction_id'] ?? null),
+                'currency' => $result->currency,
+                'exchange_rate' => $result->exchangeRate,
+                'operation_id' => $operationId !== '' ? $operationId : ($result->reference ?? $result->transactionId),
                 'payment_breakdown' => [
-                    'transaction_id' => $result['transaction_id'] ?? null,
+                    'transaction_id' => $result->transactionId,
                     'payments' => $paymentsList,
                     'details' => $payload,
                 ],
@@ -173,61 +173,66 @@ class ProcessPaymentAction
                 ],
                 'exempt_amount' => $taxBreakdown['exempt_amount'],
                 'taxable_base' => $taxBreakdown['taxable_base_total'],
-                'subtotal' => $order->subtotal,
-                'discount' => $order->discount ?? 0,
-                'tax' => $order->tax,
-                'tip' => $order->tip,
+                'subtotal' => $lockedOrder->subtotal,
+                'discount' => $lockedOrder->discount ?? 0,
+                'tax' => $lockedOrder->tax,
+                'tip' => $lockedOrder->tip,
                 'igtf_amount' => $taxBreakdown['igtf_amount'],
-                'total' => $order->total,
-                'received_amount' => $receivedAmount,
-                'change_amount' => $changeAmount,
+                'total' => $chargeAmount,
+                'received_amount' => $result->receivedAmount,
+                'change_amount' => $result->change,
             ]);
 
-            // Update order status
-            $order->update([
+            // 6. Update order status & release dining table
+            $lockedOrder->update([
                 'status' => Order::STATUS_PAID,
                 'closed_at' => now(),
                 'cash_shift_id' => $openShift?->id,
             ]);
 
-            // Free the table
-            if ($order->diningTable) {
-                $order->diningTable->update([
+            if ($lockedOrder->diningTable !== null) {
+                $lockedOrder->diningTable->update([
                     'status' => DiningTable::STATUS_AVAILABLE,
                 ]);
             }
 
-            // Update expected cash on shift if paid in cash
-            if ($openShift) {
-                if ($paymentMethod === Invoice::METHOD_CASH) {
-                    $openShift->update([
-                        'expected_cash' => round($openShift->expected_cash + $amount, 2),
-                    ]);
-                } elseif ($paymentMethod === Invoice::METHOD_SPLIT) {
-                    $cashPortion = 0.0;
-                    foreach ($result['payments'] ?? ($payload['payments'] ?? []) as $subPayment) {
-                        if (($subPayment['method'] ?? '') === Invoice::METHOD_CASH) {
-                            $cashPortion += (float) ($subPayment['amount'] ?? 0);
+            // 7. Atomically update expected cash drawer on shift via Strategy capability (OCP)
+            if ($openShift !== null) {
+                $localCashPortion = 0.0;
+
+                if ($strategy->affectsLocalCashDrawer()) {
+                    $localCashPortion = $chargeAmount;
+                } elseif ($paymentMethod === Invoice::METHOD_SPLIT && is_array($paymentsList)) {
+                    foreach ($paymentsList as $subPayment) {
+                        $subMethod = (string) ($subPayment['method'] ?? '');
+                        if ($this->gatewayRegistry->has($subMethod) && $this->gatewayRegistry->get($subMethod)->affectsLocalCashDrawer()) {
+                            $localCashPortion += (float) ($subPayment['amount'] ?? 0);
                         }
                     }
-                    if ($cashPortion > 0) {
-                        $openShift->update([
-                            'expected_cash' => round($openShift->expected_cash + $cashPortion, 2),
-                        ]);
-                    }
+                }
+
+                if ($localCashPortion > 0.0) {
+                    $openShift->update([
+                        'expected_cash' => round($openShift->expected_cash + $localCashPortion, 2),
+                    ]);
                 }
             }
 
-            // Prepare items for inventory deduction
-            $itemsToDeduct = $order->items()
-                ->with('product.recipes.ingredient')
-                ->get()
-                ->map(fn ($item) => [
-                    'product' => $item->product,
-                    'quantity' => $item->quantity,
-                ]);
+            // 8. Deduct inventory recursively for valid products
+            $itemsToDeduct = $lockedOrder->items
+                ->filter(fn ($item): bool => $item->product instanceof Product)
+                ->map(function ($item): array {
+                    /** @var Product $product */
+                    $product = $item->product;
 
-            $this->deductInventory->execute($itemsToDeduct, $cashier, $order->id);
+                    return [
+                        'product' => $product,
+                        'quantity' => (int) $item->quantity,
+                    ];
+                })
+                ->values();
+
+            $this->deductInventory->execute($itemsToDeduct, $cashier, $lockedOrder->id);
 
             return $invoice;
         });

@@ -27,15 +27,16 @@ class TopProductsTableWidget extends BaseWidget
             ->description('Ranking de platillos y bebidas por unidades vendidas e ingresos en el periodo')
             ->query(
                 Product::query()
-                    ->with(['category'])
-                    ->withSum(['orderItems as sold_units' => function (Builder $q) use ($startDate, $endDate) {
-                        $q->whereHas('order', function (Builder $oq) use ($startDate, $endDate) {
+                    ->where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)
+                    ->with(['category', 'recipes.ingredient'])
+                    ->withSum(['orderItems as sold_units' => function (Builder $q) use ($startDate, $endDate): void {
+                        $q->whereHas('order', function (Builder $oq) use ($startDate, $endDate): void {
                             $oq->where('status', Order::STATUS_PAID)
                                 ->whereBetween('closed_at', [$startDate, $endDate]);
                         });
                     }], 'quantity')
-                    ->withSum(['orderItems as total_revenue' => function (Builder $q) use ($startDate, $endDate) {
-                        $q->whereHas('order', function (Builder $oq) use ($startDate, $endDate) {
+                    ->withSum(['orderItems as total_revenue' => function (Builder $q) use ($startDate, $endDate): void {
+                        $q->whereHas('order', function (Builder $oq) use ($startDate, $endDate): void {
                             $oq->where('status', Order::STATUS_PAID)
                                 ->whereBetween('closed_at', [$startDate, $endDate]);
                         });
@@ -56,8 +57,8 @@ class TopProductsTableWidget extends BaseWidget
                 TextColumn::make('station')
                     ->label('Estación')
                     ->badge()
-                    ->formatStateUsing(fn ($state) => $state === 'kitchen' ? '🍳 Cocina' : '🍸 Bar')
-                    ->color(fn ($state) => $state === 'kitchen' ? 'warning' : 'info'),
+                    ->formatStateUsing(fn ($state): string => $state === 'kitchen' ? '🍳 Cocina' : '🍸 Bar')
+                    ->color(fn ($state): string => $state === 'kitchen' ? 'warning' : 'info'),
 
                 TextColumn::make('price')
                     ->label('Precio Venta')
@@ -72,15 +73,17 @@ class TopProductsTableWidget extends BaseWidget
 
                 TextColumn::make('total_revenue')
                     ->label('Ingresos Generados')
-                    ->formatStateUsing(fn ($state) => 'Bs. '.number_format(((float) $state) / 100, 2))
+                    ->formatStateUsing(fn ($state): string => 'Bs. '.number_format(((float) $state) / 100, 2))
                     ->default('Bs. 0.00')
                     ->alignEnd()
                     ->sortable(),
 
-                TextColumn::make('current_stock')
-                    ->label('Stock Actual')
+                TextColumn::make('available_stock')
+                    ->label('Stock Disponible')
+                    ->state(fn (Product $record): float => $record->getCurrentStock())
+                    ->numeric(2)
                     ->badge()
-                    ->color(fn ($state) => $state <= 5 ? 'danger' : 'success')
+                    ->color(fn ($state): string => (float) $state <= 5.0 ? 'danger' : 'success')
                     ->alignEnd(),
             ])
             ->defaultPaginationPageOption(5);

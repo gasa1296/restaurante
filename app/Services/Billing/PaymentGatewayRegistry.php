@@ -27,6 +27,11 @@ class PaymentGatewayRegistry
         $this->strategies[$strategy->getKey()] = $strategy;
     }
 
+    public function has(string $key): bool
+    {
+        return isset($this->strategies[$key]);
+    }
+
     public function get(string $key): PaymentGatewayStrategyInterface
     {
         if (! isset($this->strategies[$key])) {

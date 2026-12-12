@@ -23,28 +23,30 @@ class StatsOverviewWidget extends BaseWidget
         [$startDate, $endDate] = $this->getPeriodDates();
 
         // Financial Queries for the Period
-        $invoicesQuery = Invoice::where('status', 'paid')
-            ->whereBetween('issued_at', [$startDate, $endDate]);
+        $invoicesQuery = Invoice::query()
+            ->whereBetween('created_at', [$startDate, $endDate]);
 
-        $grossSales = round(((float) $invoicesQuery->sum('total')) / 100, 2);
-        $netSales = round(((float) $invoicesQuery->sum('subtotal')) / 100, 2);
-        $taxes = round(((float) $invoicesQuery->sum('tax')) / 100, 2);
-        $tips = round(((float) $invoicesQuery->sum('tip')) / 100, 2);
+        $grossSales = round(((float) (clone $invoicesQuery)->sum('total')) / 100, 2);
+        $netSales = round(((float) (clone $invoicesQuery)->sum('subtotal')) / 100, 2);
+        $taxes = round(((float) (clone $invoicesQuery)->sum('tax')) / 100, 2);
+        $tips = round(((float) (clone $invoicesQuery)->sum('tip')) / 100, 2);
 
         // Orders Queries for the Period
-        $closedOrdersQuery = Order::where('status', Order::STATUS_PAID)
+        $closedOrdersQuery = Order::query()
+            ->where('status', Order::STATUS_PAID)
             ->whereBetween('closed_at', [$startDate, $endDate]);
 
-        $totalOrders = $closedOrdersQuery->count();
-        $totalDiners = (int) $closedOrdersQuery->sum('diners_count');
+        $totalOrders = (clone $closedOrdersQuery)->count();
+        $totalDiners = (int) (clone $closedOrdersQuery)->sum('diners_count');
 
-        $averageTicket = $totalOrders > 0 ? $grossSales / $totalOrders : 0.0;
+        $averageTicket = $totalOrders > 0 ? round($grossSales / $totalOrders, 2) : 0.0;
 
-        // Current Inventory Valuation (Continuous CPP)
-        $rawMaterialsValuation = round(((float) RawMaterial::sum(DB::raw('(current_stock / 100.0) * (average_cost / 100.0)'))), 2);
-        $productsValuation = round(((float) Product::where('inventory_type', 'simple_product')
-            ->sum(DB::raw('(current_stock / 100.0) * (cost / 100.0)'))), 2);
-        $totalInventoryValuation = $rawMaterialsValuation + $productsValuation;
+        // Current Inventory Valuation (Continuous CPP, 4-decimal scaled integers -> / 10000.0)
+        $rawMaterialsValuation = round((float) RawMaterial::query()->sum(DB::raw('(current_stock / 10000.0) * (average_cost / 10000.0)')), 2);
+        $productsValuation = round((float) Product::query()
+            ->where('inventory_type', Product::TYPE_SIMPLE)
+            ->sum(DB::raw('(current_stock / 10000.0) * (cost / 10000.0)')), 2);
+        $totalInventoryValuation = round($rawMaterialsValuation + $productsValuation, 2);
 
         return [
             Stat::make('Ventas Brutas', 'Bs. '.number_format($grossSales, 2))
@@ -53,7 +55,7 @@ class StatsOverviewWidget extends BaseWidget
                 ->color(Color::Emerald),
 
             Stat::make('Ventas Netas', 'Bs. '.number_format($netSales, 2))
-                ->description('Subtotal antes de impuestos y propinas')
+                ->description('Subtotal facturado (IVA incluido)')
                 ->descriptionIcon('heroicon-m-currency-dollar')
                 ->color(Color::Green),
 

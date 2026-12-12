@@ -14,32 +14,39 @@ class AuthController extends Controller
     public function showLogin(): Response|RedirectResponse
     {
         if (Auth::check()) {
-            return $this->redirectBasedOnRole(Auth::user());
+            /** @var User $user */
+            $user = Auth::user();
+
+            return $this->redirectBasedOnRole($user);
         }
 
-        return Inertia::render('Auth/Login');
+        return Inertia::render('Auth/Login', [
+            'show_demo_accounts' => app()->isLocal() && (bool) config('app.debug'),
+        ]);
     }
 
     public function login(Request $request): RedirectResponse
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
             /** @var User $user */
             $user = Auth::user();
 
             if (! $user->is_active) {
                 Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
 
                 return back()->withErrors([
                     'email' => 'Su cuenta se encuentra desactivada.',
                 ]);
             }
+
+            $request->session()->regenerate();
 
             return $this->redirectBasedOnRole($user);
         }

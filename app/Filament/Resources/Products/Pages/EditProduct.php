@@ -23,7 +23,7 @@ class EditProduct extends EditRecord
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (! auth()->user()?->hasRole(['admin', 'manager'])) {
+        if (! auth()->user()?->can('inventory.adjust-stock')) {
             unset($data['current_stock']);
         }
 

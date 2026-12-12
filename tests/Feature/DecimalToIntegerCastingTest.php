@@ -6,11 +6,13 @@ use App\Models\CashShift;
 use App\Models\Category;
 use App\Models\Customer;
 use App\Models\DiningTable;
+use App\Models\ExchangeRate;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\RawMaterial;
+use App\Models\Recipe;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -38,16 +40,18 @@ test('product prices and stock are stored multiplied by 100 as integers in the d
         'is_active' => true,
     ]);
 
-    // Raw database verification (must be stored as integers multiplied by 100)
+    // Raw database verification:
+    // - price and tax_rate use CentIntegerCast (x100, 2 decimals)
+    // - cost, average_cost, current_stock, minimum_stock use ScaledIntegerCast (x10000, 4 decimals)
     $rawProduct = DB::table('products')->where('id', $product->id)->first();
     expect((int) $rawProduct->price)->toBe(1575)
-        ->and((int) $rawProduct->cost)->toBe(850)
-        ->and((int) $rawProduct->average_cost)->toBe(850)
-        ->and((int) $rawProduct->current_stock)->toBe(5025)
-        ->and((int) $rawProduct->minimum_stock)->toBe(1000)
+        ->and((int) $rawProduct->cost)->toBe(85000)
+        ->and((int) $rawProduct->average_cost)->toBe(85000)
+        ->and((int) $rawProduct->current_stock)->toBe(502500)
+        ->and((int) $rawProduct->minimum_stock)->toBe(100000)
         ->and((int) $rawProduct->tax_rate)->toBe(1600);
 
-    // Eloquent model verification (must be accessed as 2-decimal floats divided by 100)
+    // Eloquent model verification
     $freshProduct = Product::find($product->id);
     expect($freshProduct->price)->toBe(15.75)
         ->and($freshProduct->cost)->toBe(8.50)
@@ -59,16 +63,16 @@ test('product prices and stock are stored multiplied by 100 as integers in the d
     // Update via Eloquent
     $freshProduct->update([
         'price' => 20.99,
-        'current_stock' => 75.50,
+        'current_stock' => 75.5025,
     ]);
 
     $rawUpdated = DB::table('products')->where('id', $product->id)->first();
     expect((int) $rawUpdated->price)->toBe(2099)
-        ->and((int) $rawUpdated->current_stock)->toBe(7550);
+        ->and((int) $rawUpdated->current_stock)->toBe(755025);
 
     $freshUpdated = Product::find($product->id);
     expect($freshUpdated->price)->toBe(20.99)
-        ->and($freshUpdated->current_stock)->toBe(75.50);
+        ->and($freshUpdated->current_stock)->toBe(75.5025);
 });
 
 test('order and order items store currency values multiplied by 100 as integers and return them as floats', function () {
@@ -260,4 +264,48 @@ test('raw material creation assigns raw_material inventory_type automatically', 
     $raw = DB::table('products')->where('id', $rm->id)->first();
     expect($rm->inventory_type)->toBe('raw_material')
         ->and($raw->inventory_type)->toBe('raw_material');
+});
+
+test('recipes and exchange rates preserve 4 decimal precision via ScaledIntegerCast', function () {
+    $spice = RawMaterial::create([
+        'name' => 'Azafrán Premium',
+        'code' => 'RM-SAFFRON',
+        'current_stock' => 1.5000,
+        'cost' => 1200.00,
+    ]);
+
+    $dish = Product::create([
+        'name' => 'Paella Especial',
+        'sku' => 'PROD-PAELLA',
+        'inventory_type' => Product::TYPE_COMPOUND,
+        'price' => 300.00,
+    ]);
+
+    $recipe = Recipe::create([
+        'product_id' => $dish->id,
+        'ingredient_type' => 'raw_material',
+        'ingredient_id' => $spice->id,
+        'quantity' => 0.0040,
+        'yield_factor' => 0.9250,
+    ]);
+
+    $rawRecipe = DB::table('recipes')->where('id', $recipe->id)->first();
+    expect((int) $rawRecipe->quantity)->toBe(40)
+        ->and((int) $rawRecipe->yield_factor)->toBe(9250);
+
+    $freshRecipe = Recipe::find($recipe->id);
+    expect($freshRecipe->quantity)->toBe(0.004)
+        ->and($freshRecipe->yield_factor)->toBe(0.925);
+
+    $rate = ExchangeRate::create([
+        'currency' => 'USD',
+        'rate' => 45.6789,
+        'source' => 'BCV Test',
+        'is_active' => true,
+        'fetched_at' => now(),
+    ]);
+
+    $rawRate = DB::table('exchange_rates')->where('id', $rate->id)->first();
+    expect((int) $rawRate->rate)->toBe(456789)
+        ->and(ExchangeRate::find($rate->id)->rate)->toBe(45.6789);
 });

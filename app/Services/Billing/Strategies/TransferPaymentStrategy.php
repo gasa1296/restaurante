@@ -2,34 +2,32 @@
 
 namespace App\Services\Billing\Strategies;
 
-use App\Contracts\Billing\PaymentGatewayStrategyInterface;
-use App\Models\Order;
+use App\Models\Invoice;
 
-class TransferPaymentStrategy implements PaymentGatewayStrategyInterface
+class TransferPaymentStrategy extends AbstractReferencePaymentStrategy
 {
     public function getKey(): string
     {
-        return 'transfer';
+        return Invoice::METHOD_TRANSFER;
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return array{success: bool, transaction_id: string|null, message: string|null, change: float}
-     */
-    public function process(Order $order, float $amount, array $payload = []): array
+    public function getLabel(): string
     {
-        $reference = trim((string) ($payload['reference'] ?? $payload['operation_id'] ?? ''));
+        return 'Transferencia Bancaria';
+    }
 
-        if (empty($reference)) {
-            throw new \InvalidArgumentException('El ID de Operación / Folio de Referencia es obligatorio para transferencias bancarias.');
-        }
+    protected function getTransactionPrefix(): string
+    {
+        return 'TRF';
+    }
 
-        return [
-            'success' => true,
-            'transaction_id' => "TRF-{$reference}",
-            'reference' => $reference,
-            'message' => 'Transferencia bancaria validada correctamente.',
-            'change' => 0.0,
-        ];
+    protected function getMissingReferenceMessage(): string
+    {
+        return 'El ID de Operación / Folio de Referencia es obligatorio para transferencias bancarias.';
+    }
+
+    protected function getSuccessMessage(string $reference): string
+    {
+        return 'Transferencia bancaria validada correctamente.';
     }
 }

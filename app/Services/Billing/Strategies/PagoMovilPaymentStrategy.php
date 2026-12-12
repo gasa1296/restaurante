@@ -2,35 +2,32 @@
 
 namespace App\Services\Billing\Strategies;
 
-use App\Contracts\Billing\PaymentGatewayStrategyInterface;
-use App\Models\Order;
-use InvalidArgumentException;
+use App\Models\Invoice;
 
-class PagoMovilPaymentStrategy implements PaymentGatewayStrategyInterface
+class PagoMovilPaymentStrategy extends AbstractReferencePaymentStrategy
 {
     public function getKey(): string
     {
-        return 'pago_movil';
+        return Invoice::METHOD_PAGO_MOVIL;
     }
 
-    /**
-     * @param  array<string, mixed>  $payload
-     * @return array{success: bool, transaction_id: string|null, message: string|null, change: float, reference: string}
-     */
-    public function process(Order $order, float $amount, array $payload = []): array
+    public function getLabel(): string
     {
-        $reference = trim((string) ($payload['reference'] ?? $payload['operation_id'] ?? ''));
+        return 'Pago Móvil';
+    }
 
-        if (empty($reference)) {
-            throw new InvalidArgumentException('El ID de Operación / Referencia Bancaria es obligatorio para pagos con Pago Móvil.');
-        }
+    protected function getTransactionPrefix(): string
+    {
+        return 'PM';
+    }
 
-        return [
-            'success' => true,
-            'transaction_id' => "PM-{$reference}",
-            'reference' => $reference,
-            'message' => "Pago Móvil validado exitosamente con referencia [{$reference}].",
-            'change' => 0.0,
-        ];
+    protected function getMissingReferenceMessage(): string
+    {
+        return 'El ID de Operación / Referencia Bancaria es obligatorio para pagos con Pago Móvil.';
+    }
+
+    protected function getSuccessMessage(string $reference): string
+    {
+        return "Pago Móvil validado exitosamente con referencia [{$reference}].";
     }
 }

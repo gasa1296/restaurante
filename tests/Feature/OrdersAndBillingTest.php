@@ -55,17 +55,17 @@ test('adding items recomputes order subtotal, tax and total', function () {
     $addItemAction->execute($order, $burger, 2);
     $order->refresh();
 
-    // 2 * 165 = 330 subtotal (IVA included), 330 * 0.16 = 52.8 tax included, total = 330.0
+    // 2 * 165 = 330 subtotal (IVA 16% included): Base = 330/1.16 = 284.48, IVA = 45.52, total = 330.0
     expect($order->subtotal)->toEqual(330.0);
-    expect($order->tax)->toEqual(52.8);
+    expect($order->tax)->toEqual(45.52);
     expect($order->total)->toEqual(330.0);
 
     $addItemAction->execute($order, $coke, 2);
     $order->refresh();
 
-    // 330 + 70 = 400 subtotal (IVA included), 400 * 0.16 = 64.0 tax included, total = 400.0
+    // 330 + 70 = 400 subtotal (IVA 16% included): IVA = 45.52 + 9.66 = 55.18, total = 400.0
     expect($order->subtotal)->toEqual(400.0);
-    expect($order->tax)->toEqual(64.0);
+    expect($order->tax)->toEqual(55.18);
     expect($order->total)->toEqual(400.0);
     expect($order->items)->toHaveCount(2);
 });
@@ -117,7 +117,7 @@ test('full payment flow with cash shift, invoice generation, table liberation, a
 
     app(AddOrderItemAction::class)->execute($order, $coke, 2);
     $order->refresh();
-    // Subtotal (with IVA): 70.0, Tax included: 11.2, Total: 70.0
+    // Subtotal (with IVA 16% included): 70.0 -> Base = 70/1.16 = 60.34, IVA = 9.66, Total = 70.0
 
     // 3. Process cash payment of 70.0 with 100 cash (change 30.0)
     $paymentAction = app(ProcessPaymentAction::class);
@@ -135,7 +135,7 @@ test('full payment flow with cash shift, invoice generation, table liberation, a
 
     expect($invoice)->toBeInstanceOf(Invoice::class);
     expect($invoice->total)->toEqual(70.0);
-    expect($invoice->tax)->toEqual(11.2);
+    expect($invoice->tax)->toEqual(9.66);
     expect($invoice->change_amount)->toEqual(30.0);
     expect($invoice->payment_method)->toEqual('cash');
 
@@ -170,7 +170,7 @@ test('order can be paid using multiple payment methods (split payment)', functio
     $burger = Product::where('sku', 'PROD-CLSC-BURGER')->first(); // 165.0
     app(AddOrderItemAction::class)->execute($order, $burger, 1);
     $order->refresh();
-    // Subtotal (with IVA): 165.0, Tax included: 26.4, Total: 165.0
+    // Subtotal (with IVA 16% included): 165.0 -> Base = 165/1.16 = 142.24, IVA = 22.76, Total = 165.0
 
     $paymentAction = app(ProcessPaymentAction::class);
 
@@ -202,7 +202,7 @@ test('order can be paid using multiple payment methods (split payment)', functio
     expect($invoice)->toBeInstanceOf(Invoice::class);
     expect($invoice->payment_method)->toEqual('split');
     expect($invoice->total)->toEqual(165.0);
-    expect($invoice->tax)->toEqual(26.4);
+    expect($invoice->tax)->toEqual(22.76);
     expect($invoice->change_amount)->toEqual(35.0);
     expect($invoice->payment_breakdown)->toHaveKey('payments');
     expect($invoice->payment_breakdown['payments'])->toHaveCount(2);

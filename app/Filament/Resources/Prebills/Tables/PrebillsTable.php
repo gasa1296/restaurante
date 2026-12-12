@@ -15,6 +15,7 @@ class PrebillsTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['order.diningTable', 'order.customer', 'customer', 'user']))
             ->columns([
                 TextColumn::make('code')
                     ->label('N° Precuenta')
@@ -32,11 +33,11 @@ class PrebillsTable
                 TextColumn::make('customer_name')
                     ->label('Razón Social / Cliente')
                     ->searchable()
-                    ->default(fn (Prebill $record): string => $record->customer?->name ?? $record->order?->customer?->name ?? 'Consumidor Final'),
+                    ->default(fn (Prebill $record): string => $record->customer !== null ? $record->customer->name : ($record->order !== null && $record->order->customer !== null ? $record->order->customer->name : 'Consumidor Final')),
                 TextColumn::make('customer_identification')
                     ->label('RIF / Cédula')
                     ->searchable()
-                    ->default(fn (Prebill $record): string => $record->customer?->identification_number ?? $record->order?->customer?->identification_number ?? 'V-00000000'),
+                    ->default(fn (Prebill $record): string => ($record->customer !== null && ! empty($record->customer->identification_number)) ? $record->customer->identification_number : (($record->order !== null && $record->order->customer !== null && ! empty($record->order->customer->identification_number)) ? $record->order->customer->identification_number : 'V-00000000')),
                 TextColumn::make('user.name')
                     ->label('Emitido Por')
                     ->default('Sistema')

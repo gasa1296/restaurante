@@ -43,7 +43,7 @@ class CategorySalesChartWidget extends ChartWidget
         return [
             'datasets' => [
                 [
-                    'label' => 'Ventas por Estación ($)',
+                    'label' => 'Ventas por Estación (Bs.)',
                     'data' => [$kitchenTotal, $barTotal],
                     'backgroundColor' => [
                         '#f97316', // Orange for Kitchen

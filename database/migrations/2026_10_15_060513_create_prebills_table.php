@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('prebills', function (Blueprint $table) {
             $table->id();
             $table->string('code')->unique();
-            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
+            $table->foreignId('order_id')->constrained('orders')->restrictOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->bigInteger('subtotal')->default(0);
             $table->bigInteger('tax')->default(0);

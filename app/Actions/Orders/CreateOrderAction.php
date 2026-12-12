@@ -13,7 +13,7 @@ use InvalidArgumentException;
 class CreateOrderAction
 {
     /**
-     * Create a new order and occupy the table if dine_in.
+     * Create a new order and occupy the table atomically (preventing duplicate active orders per table).
      */
     public function execute(
         User $waiter,
@@ -27,11 +27,29 @@ class CreateOrderAction
             throw new InvalidArgumentException('Para pedidos en sala (dine_in) es obligatorio asignar una mesa.');
         }
 
-        return DB::transaction(function () use ($waiter, $type, $table, $dinersCount, $customerId, $notes) {
-            $openShift = CashShift::open()->latest()->first();
+        return DB::transaction(function () use ($waiter, $type, $table, $dinersCount, $customerId, $notes): Order {
+            $lockedTable = null;
+
+            if ($table !== null) {
+                $lockedTable = DiningTable::query()
+                    ->whereKey($table->id)
+                    ->lockForUpdate()
+                    ->firstOrFail();
+
+                $hasExistingActiveOrder = Order::query()
+                    ->where('dining_table_id', $lockedTable->id)
+                    ->whereIn('status', [Order::STATUS_ACTIVE, Order::STATUS_BILLED])
+                    ->exists();
+
+                if ($hasExistingActiveOrder || $lockedTable->status === DiningTable::STATUS_OCCUPIED) {
+                    throw new InvalidArgumentException("La mesa {$lockedTable->identifier} ya se encuentra ocupada con una comanda activa.");
+                }
+            }
+
+            $openShift = CashShift::open()->latest('id')->first();
 
             $order = Order::create([
-                'dining_table_id' => $table?->id,
+                'dining_table_id' => $lockedTable?->id,
                 'user_id' => $waiter->id,
                 'customer_id' => $customerId,
                 'cash_shift_id' => $openShift?->id,
@@ -48,8 +66,8 @@ class CreateOrderAction
                 'opened_at' => now(),
             ]);
 
-            if ($table) {
-                $table->update(['status' => DiningTable::STATUS_OCCUPIED]);
+            if ($lockedTable !== null) {
+                $lockedTable->update(['status' => DiningTable::STATUS_OCCUPIED]);
             }
 
             return $order;

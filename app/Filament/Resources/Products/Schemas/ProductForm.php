@@ -118,12 +118,16 @@ class ProductForm
                     ->required()
                     ->numeric()
                     ->default(0)
-                    ->disabled(fn (): bool => ! auth()->user()?->hasRole(['admin', 'manager']))
-                    ->dehydrated(fn (): bool => (bool) auth()->user()?->hasRole(['admin', 'manager']))
-                    ->helperText('Solo el Administrador y el Encargado pueden actualizar la existencia de cada producto.'),
+                    ->disabled(fn (): bool => ! auth()->user()?->can('inventory.adjust-stock'))
+                    ->dehydrated(fn (): bool => (bool) auth()->user()?->can('inventory.adjust-stock'))
+                    ->helperText('Solo usuarios con permiso de ajuste de inventario (Administrador y Encargado) pueden actualizar la existencia.'),
                 FileUpload::make('image_url')
                     ->label('Foto del Platillo')
-                    ->image(),
+                    ->image()
+                    ->disk('public')
+                    ->directory('products')
+                    ->maxSize(2048)
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp']),
                 Toggle::make('is_active')
                     ->label('Producto Activo en Menú')
                     ->default(true)

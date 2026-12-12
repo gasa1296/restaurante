@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Casts\CentIntegerCast;
+use App\Casts\ScaledIntegerCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,9 +24,13 @@ use Illuminate\Support\Carbon;
 #[Fillable(['product_id', 'ingredient_type', 'ingredient_id', 'quantity', 'yield_factor'])]
 class Recipe extends Model
 {
+    protected $attributes = [
+        'yield_factor' => 10000,
+    ];
+
     protected static function booted(): void
     {
-        static::saving(function (Recipe $recipe) {
+        static::saving(function (Recipe $recipe): void {
             if (! empty($recipe->ingredient_id) && empty($recipe->ingredient_type)) {
                 $ingredient = Product::find($recipe->ingredient_id);
                 $recipe->ingredient_type = ($ingredient && $ingredient->inventory_type === Product::TYPE_RAW_MATERIAL)
@@ -41,10 +45,9 @@ class Recipe extends Model
         return [
             'product_id' => 'integer',
             'ingredient_id' => 'integer',
-            'quantity' => CentIntegerCast::class,
-            'yield_factor' => CentIntegerCast::class,
+            'quantity' => ScaledIntegerCast::class,
+            'yield_factor' => ScaledIntegerCast::class,
         ];
-
     }
 
     /**

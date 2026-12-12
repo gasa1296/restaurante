@@ -6,40 +6,46 @@ use App\Contracts\Inventory\StockableInterface;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class DeductInventoryForOrderAction
 {
-    public function __construct() {}
-
     /**
-     * Deduct inventory based on order items (recipes or direct product stock).
+     * Deduct inventory atomically based on order items (recursive BOM recipes or direct product stock).
      *
      * @param  Collection<int, array{product: Product, quantity: int}>  $items
      */
     public function execute(Collection $items, ?User $user = null, ?int $orderId = null): void
     {
-        foreach ($items as $entry) {
-            /** @var Product $product */
-            $product = $entry['product'];
-            $orderedQty = (float) $entry['quantity'];
+        DB::transaction(function () use ($items, $user, $orderId): void {
+            foreach ($items as $entry) {
+                $product = $entry['product'];
+                $orderedQty = (float) $entry['quantity'];
 
-            $this->deductItem(
-                $product,
-                $orderedQty,
-                $user,
-                $orderId,
-                "Venta orden #{$orderId} ({$product->name})"
-            );
-        }
+                $this->deductItem(
+                    $product,
+                    $orderedQty,
+                    $user,
+                    $orderId,
+                    "Venta orden #{$orderId} ({$product->name})"
+                );
+            }
+        });
     }
 
     /**
-     * Recursively deduct stock for products, raw materials, and nested combos.
+     * Recursively deduct stock for products, raw materials, and nested combos using row locks.
      *
      * @param  array<int, int>  $visitedIds
      */
-    public function deductItem(StockableInterface $item, float $quantity, ?User $user = null, ?int $orderId = null, string $reason = '', array $visitedIds = []): void
-    {
+    public function deductItem(
+        StockableInterface $item,
+        float $quantity,
+        ?User $user = null,
+        ?int $orderId = null,
+        string $reason = '',
+        array $visitedIds = []
+    ): void {
         if ($item instanceof Product) {
             if (in_array($item->id, $visitedIds, true)) {
                 return;
@@ -73,13 +79,20 @@ class DeductInventoryForOrderAction
                 return;
             }
 
-            // Case 3: Simple product
-            $item->updateStock(-$quantity, $item->getAverageCost());
+            // Case 2: Simple product or Raw material — lock row before mutating stock
+            $lockedProduct = Product::query()
+                ->whereKey($item->id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($lockedProduct !== null) {
+                $lockedProduct->updateStock(-$quantity, $lockedProduct->getAverageCost());
+            }
 
             return;
         }
 
-        // Case 4: Raw material
+        // Fallback for non-Product StockableInterface implementations
         $item->updateStock(-$quantity, $item->getAverageCost());
     }
 }

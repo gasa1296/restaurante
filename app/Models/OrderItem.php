@@ -14,7 +14,9 @@ use Illuminate\Support\Carbon;
  * @property int $product_id
  * @property int $quantity
  * @property float $unit_price
+ * @property float|null $tax_rate
  * @property float $subtotal
+ * @property float|null $tax
  * @property array<string, mixed>|null $modifiers
  * @property string $station
  * @property string $kds_status

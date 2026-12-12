@@ -54,8 +54,16 @@ test('admin and manager can update product stock directly in products panel', fu
 
     expect($coke->fresh()->getCurrentStock())->toEqual(210.0);
 
-    // 3. Non-admin / Non-manager (e.g. Cashier) cannot update current_stock in EditProduct
+    // 3. Cashier lacks catalog.manage and is denied access to EditProduct by ProductPolicy
     Livewire::actingAs($cashier)
+        ->test(EditProduct::class, ['record' => $coke->getRouteKey()])
+        ->assertForbidden();
+
+    // 4. A user with catalog.manage (but without inventory.adjust-stock) sees current_stock disabled
+    $catalogEditor = User::factory()->create(['is_active' => true]);
+    $catalogEditor->givePermissionTo('catalog.manage');
+
+    Livewire::actingAs($catalogEditor)
         ->test(EditProduct::class, ['record' => $coke->getRouteKey()])
         ->assertFormFieldIsDisabled('current_stock');
 

@@ -37,9 +37,9 @@ class RawMaterialForm
                     ->required()
                     ->numeric()
                     ->default(0)
-                    ->disabled(fn (): bool => ! auth()->user()?->hasRole(['admin', 'manager']))
-                    ->dehydrated(fn (): bool => (bool) auth()->user()?->hasRole(['admin', 'manager']))
-                    ->helperText('Solo el Administrador y el Encargado pueden actualizar la existencia de cada insumo.'),
+                    ->disabled(fn (): bool => ! auth()->user()?->can('inventory.adjust-stock'))
+                    ->dehydrated(fn (): bool => (bool) auth()->user()?->can('inventory.adjust-stock'))
+                    ->helperText('Solo usuarios con permiso de ajuste de inventario (Administrador y Encargado) pueden actualizar la existencia.'),
                 TextInput::make('minimum_stock')
                     ->required()
                     ->numeric()
@@ -48,7 +48,7 @@ class RawMaterialForm
                     ->required()
                     ->numeric()
                     ->default(0)
-                    ->prefix('$'),
+                    ->prefix('Bs.'),
                 Toggle::make('is_active')
                     ->required(),
             ]);

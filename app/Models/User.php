@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Traits\HasRoles;
 
 /**
@@ -27,7 +28,7 @@ use Spatie\Permission\Traits\HasRoles;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['name', 'email', 'password', 'pin_code', 'is_active'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'pin_code'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
@@ -42,7 +43,19 @@ class User extends Authenticatable implements FilamentUser
             return false;
         }
 
-        return $this->hasRole(['admin', 'manager']) || $this->email === 'admin@restaurant.com';
+        return $this->hasRole(['admin', 'manager']);
+    }
+
+    /**
+     * Verify a raw numeric PIN against the user's stored hash.
+     */
+    public function verifyPin(string $pin): bool
+    {
+        if (! $this->is_active || empty($this->pin_code)) {
+            return false;
+        }
+
+        return Hash::check($pin, $this->pin_code);
     }
 
     /**
@@ -55,6 +68,7 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'pin_code' => 'hashed',
             'is_active' => 'boolean',
         ];
     }

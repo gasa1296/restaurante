@@ -3,14 +3,24 @@
 namespace App\Actions\Orders;
 
 use App\Models\Order;
+use App\Services\Billing\TaxCalculationService;
 
 class CalculateOrderTotalsAction
 {
+    public function __construct(
+        protected TaxCalculationService $taxService
+    ) {}
+
     /**
-     * Recompute and save subtotal, tax (included in product prices), and total on an order.
+     * Recompute and save subtotal, LIVA tax (extracted from tax-inclusive product prices),
+     * and total on an order while preserving existing discount and tip unless explicitly provided.
      */
-    public function execute(Order $order, ?float $fallbackTaxRate = null, float $discount = 0.0, float $tip = 0.0): Order
-    {
+    public function execute(
+        Order $order,
+        ?float $fallbackTaxRate = null,
+        ?float $discount = null,
+        ?float $tip = null
+    ): Order {
         $items = $order->items()->with('product')->get();
         $subtotal = 0.0;
         $totalTax = 0.0;
@@ -19,14 +29,16 @@ class CalculateOrderTotalsAction
             $itemSubtotal = (float) $item->subtotal;
             $subtotal += $itemSubtotal;
 
+            $product = $item->product;
             $itemRate = $item->tax_rate !== null
                 ? (float) $item->tax_rate
-                : (float) ($item->product?->tax_rate ?? ($fallbackTaxRate !== null ? $fallbackTaxRate * 100 : 16.0));
+                : (float) ($product !== null ? $product->tax_rate : ($fallbackTaxRate !== null ? $fallbackTaxRate * 100 : 16.0));
 
-            $itemTax = round($itemSubtotal * ($itemRate / 100), 2);
+            $extracted = $this->taxService->extractIncludedTax($itemSubtotal, $itemRate);
+            $itemTax = $extracted['tax'];
             $totalTax += $itemTax;
 
-            if ($item->tax !== $itemTax || $item->tax_rate !== $itemRate) {
+            if ($item->tax === null || abs((float) $item->tax - $itemTax) > 0.001 || $item->tax_rate === null || abs((float) $item->tax_rate - $itemRate) > 0.001) {
                 $item->update([
                     'tax_rate' => $itemRate,
                     'tax' => $itemTax,
@@ -34,22 +46,25 @@ class CalculateOrderTotalsAction
             }
         }
 
-        if ($items->isEmpty() && $subtotal > 0) {
-            $effectiveRate = $fallbackTaxRate ?? 0.16;
-            $totalTax = round($subtotal * $effectiveRate, 2);
+        $effectiveDiscount = $discount !== null ? max(0.0, round($discount, 2)) : (float) ($order->discount ?? 0.0);
+        $effectiveTip = $tip !== null ? max(0.0, round($tip, 2)) : (float) ($order->tip ?? 0.0);
+
+        if ($effectiveDiscount > 0.0 && $subtotal > 0.0) {
+            $ratio = max(0.0, min(1.0, ($subtotal - $effectiveDiscount) / $subtotal));
+            $totalTax = round($totalTax * $ratio, 2);
         }
 
         // Product prices already include IVA, so IVA is not added on top of subtotal.
-        $total = max(0, round($subtotal - $discount + $tip, 2));
+        $total = max(0.0, round($subtotal - $effectiveDiscount + $effectiveTip, 2));
 
         $order->update([
             'subtotal' => round($subtotal, 2),
             'tax' => round($totalTax, 2),
-            'discount' => $discount,
-            'tip' => $tip,
+            'discount' => $effectiveDiscount,
+            'tip' => $effectiveTip,
             'total' => $total,
         ]);
 
-        return $order->fresh();
+        return $order->fresh() ?? $order;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Invoices\Schemas;
 
 use App\Models\Invoice;
 use App\Models\Setting;
+use App\Services\Billing\TaxCalculationService;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
@@ -80,13 +81,13 @@ class InvoiceForm
                                 ->disabled(),
                             TextInput::make('customer_phone')
                                 ->label('Teléfono del Cliente')
-                                ->formatStateUsing(fn ($state, ?Invoice $record): string => (string) ($state ?: ($record?->customer?->phone ?? 'N/A')))
+                                ->formatStateUsing(fn ($state, ?Invoice $record): string => (string) ($state ?: ($record !== null && $record->customer !== null ? ($record->customer->phone ?? 'N/A') : 'N/A')))
                                 ->disabled(),
                         ]),
                         Grid::make(3)->schema([
                             TextInput::make('customer_address')
                                 ->label('Domicilio Fiscal / Dirección del Cliente')
-                                ->formatStateUsing(fn ($state, ?Invoice $record): string => (string) ($state ?: ($record?->customer?->address ?? 'Caracas, Distrito Capital')))
+                                ->formatStateUsing(fn ($state, ?Invoice $record): string => (string) ($state ?: ($record !== null && $record->customer !== null ? ($record->customer->address ?? 'Caracas, Distrito Capital') : 'Caracas, Distrito Capital')))
                                 ->columnSpan(2)
                                 ->disabled(),
                             TextInput::make('order.diningTable.identifier')
@@ -138,7 +139,14 @@ class InvoiceForm
                         ]),
                         Placeholder::make('tax_summary_breakdown')
                             ->label('Cuadro Resumen de Alícuotas e Impuestos (SENIAT)')
-                            ->content(fn (?Invoice $record): HtmlString => self::renderTaxBreakdownTable($record?->fiscal_data, (float) ($record?->subtotal ?? 0), (float) ($record?->tax ?? 0), (float) ($record?->total ?? 0), (float) ($record?->igtf_amount ?? 0), (float) ($record?->exchange_rate ?? 45.5))),
+                            ->content(fn (?Invoice $record): HtmlString => self::renderTaxBreakdownTable(
+                                fiscalData: $record?->fiscal_data,
+                                subtotal: (float) ($record !== null ? $record->subtotal : 0),
+                                tax: (float) ($record !== null ? $record->tax : 0),
+                                total: (float) ($record !== null ? $record->total : 0),
+                                igtfAmount: (float) ($record !== null ? $record->igtf_amount : 0),
+                                exchangeRate: (float) ($record !== null && $record->exchange_rate !== null ? $record->exchange_rate : 45.5),
+                            )),
                     ]),
 
                 Section::make('Método de Cobro y Conciliación')
@@ -311,16 +319,21 @@ class InvoiceForm
 
         if (empty($items) && $record->order) {
             $record->order->loadMissing('items.product');
-            $items = $record->order->items->map(fn ($item) => [
-                'sku' => $item->product?->sku ?? 'ITEM',
-                'quantity' => $item->quantity,
-                'name' => $item->product?->name ?? 'Producto',
-                'unit_price' => $item->unit_price,
-                'tax_rate' => $item->tax_rate ?? 16,
-                'tax_code' => Invoice::resolveTaxCode((float) ($item->tax_rate ?? 16)),
-                'tax' => $item->tax ?? round($item->subtotal * (($item->tax_rate ?? 16) / 100), 2),
-                'subtotal' => $item->subtotal,
-            ])->toArray();
+            $items = $record->order->items->map(function ($item): array {
+                $rate = (float) ($item->tax_rate ?? 16.0);
+                $extracted = app(TaxCalculationService::class)->extractIncludedTax((float) $item->subtotal, $rate);
+
+                return [
+                    'sku' => $item->product !== null ? $item->product->sku : 'ITEM',
+                    'quantity' => $item->quantity,
+                    'name' => $item->product !== null ? $item->product->name : 'Producto',
+                    'unit_price' => $item->unit_price,
+                    'tax_rate' => $rate,
+                    'tax_code' => Invoice::resolveTaxCode($rate),
+                    'tax' => $item->tax ?? $extracted['tax'],
+                    'subtotal' => $item->subtotal,
+                ];
+            })->toArray();
         }
 
         return self::renderItemsHtmlTable($items ?? []);
@@ -339,15 +352,16 @@ class InvoiceForm
 
         $rows = '';
         foreach ($items as $item) {
-            $qty = htmlspecialchars((string) ($item['quantity'] ?? 1));
-            $sku = htmlspecialchars((string) ($item['sku'] ?? 'ITEM'));
-            $name = htmlspecialchars((string) ($item['name'] ?? 'Producto'));
+            $qty = e((string) ($item['quantity'] ?? 1));
+            $sku = e((string) ($item['sku'] ?? 'ITEM'));
+            $name = e((string) ($item['name'] ?? 'Producto'));
             $unitPrice = number_format((float) ($item['unit_price'] ?? 0), 2, ',', '.');
             $rate = (float) ($item['tax_rate'] ?? 16);
-            $taxCode = htmlspecialchars((string) ($item['tax_code'] ?? Invoice::resolveTaxCode($rate)));
+            $taxCode = e((string) ($item['tax_code'] ?? Invoice::resolveTaxCode($rate)));
             $taxRate = number_format($rate, 0);
             $subVal = (float) ($item['subtotal'] ?? 0);
-            $taxVal = isset($item['tax']) ? (float) $item['tax'] : round($subVal * ($rate / 100), 2);
+            $extracted = app(TaxCalculationService::class)->extractIncludedTax($subVal, $rate);
+            $taxVal = isset($item['tax']) ? (float) $item['tax'] : $extracted['tax'];
             $taxFormatted = number_format($taxVal, 2, ',', '.');
             $subtotal = number_format($subVal, 2, ',', '.');
 
@@ -402,7 +416,7 @@ class InvoiceForm
 
         $rows = '';
         foreach ($payments as $p) {
-            $method = match ($p['method'] ?? '') {
+            $methodLabel = match ($p['method'] ?? '') {
                 'cash' => '💵 Efectivo (Bolívares)',
                 'cash_usd' => '💵 Efectivo ($ USD)',
                 'cash_eur' => '💶 Efectivo (€ EUR)',
@@ -413,8 +427,9 @@ class InvoiceForm
                 'transfer' => '🏦 Transferencia Bancaria',
                 default => strtoupper((string) ($p['method'] ?? 'N/A')),
             };
+            $method = e($methodLabel);
             $amount = number_format((float) ($p['amount'] ?? 0), 2, ',', '.');
-            $ref = htmlspecialchars((string) ($p['reference'] ?? ($p['operation_id'] ?? '-')));
+            $ref = e((string) ($p['reference'] ?? ($p['operation_id'] ?? '-')));
             $change = isset($p['change']) && (float) $p['change'] > 0
                 ? 'Bs. '.number_format((float) $p['change'], 2, ',', '.')
                 : '-';

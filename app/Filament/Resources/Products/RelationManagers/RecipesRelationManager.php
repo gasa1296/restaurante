@@ -42,14 +42,17 @@ class RecipesRelationManager extends RelationManager
                     ->required()
                     ->searchable()
                     ->options(function (RelationManager $livewire, ?Recipe $record) {
-                        $ownerId = $livewire->getOwnerRecord()->id;
+                        /** @var Product $owner */
+                        $owner = $livewire->getOwnerRecord();
 
                         return Product::query()
-                            ->where('id', '!=', $ownerId)
+                            ->with('recipes.ingredient')
+                            ->where('id', '!=', $owner->id)
                             ->where('is_active', true)
                             ->orderBy('name')
                             ->get()
-                            ->mapWithKeys(function (Product $p) {
+                            ->filter(fn (Product $p): bool => ! $owner->wouldCreateRecipeCycle($p->id))
+                            ->mapWithKeys(function (Product $p): array {
                                 $typeLabel = match ($p->inventory_type) {
                                     Product::TYPE_COMPOUND => 'Compuesto / Sub-receta',
                                     Product::TYPE_SIMPLE => 'Producto Directo',
@@ -105,7 +108,7 @@ class RecipesRelationManager extends RelationManager
                     ->label('Tipo de Ítem')
                     ->state(function (Recipe $record): string {
                         $ingredient = $record->ingredient;
-                        if (! $ingredient) {
+                        if (! $ingredient instanceof Product) {
                             return 'Desconocido';
                         }
 
@@ -113,14 +116,17 @@ class RecipesRelationManager extends RelationManager
                             Product::TYPE_COMPOUND => 'Sub-receta / Compuesto',
                             Product::TYPE_SIMPLE => 'Producto Directo',
                             Product::TYPE_RAW_MATERIAL => 'Materia Prima / Insumo',
-                            default => $ingredient->inventory_type ?? 'Insumo',
+                            default => $ingredient->inventory_type,
                         };
                     })
                     ->badge()
                     ->color(function (Recipe $record): string {
                         $ingredient = $record->ingredient;
+                        if (! $ingredient instanceof Product) {
+                            return 'gray';
+                        }
 
-                        return match ($ingredient?->inventory_type) {
+                        return match ($ingredient->inventory_type) {
                             Product::TYPE_COMPOUND => 'purple',
                             Product::TYPE_SIMPLE => 'info',
                             Product::TYPE_RAW_MATERIAL => 'warning',
@@ -169,9 +175,17 @@ class RecipesRelationManager extends RelationManager
             ->headerActions([
                 CreateAction::make()
                     ->label('Agregar Ingrediente')
-                    ->mutateFormDataUsing(function (array $data): array {
-                        $ingredient = Product::find($data['ingredient_id'] ?? null);
-                        if ($ingredient) {
+                    ->mutateFormDataUsing(function (array $data, RelationManager $livewire): array {
+                        /** @var Product $owner */
+                        $owner = $livewire->getOwnerRecord();
+                        $ingredientId = isset($data['ingredient_id']) ? (int) $data['ingredient_id'] : 0;
+                        $ingredient = $ingredientId > 0 ? Product::find($ingredientId) : null;
+
+                        if ($ingredient instanceof Product) {
+                            if ($owner->wouldCreateRecipeCycle($ingredient->id)) {
+                                throw new \InvalidArgumentException("No se puede agregar [{$ingredient->name}] porque generaría una referencia circular en la receta.");
+                            }
+
                             $data['ingredient_type'] = $ingredient->inventory_type === Product::TYPE_RAW_MATERIAL
                                 ? 'raw_material'
                                 : 'product';
@@ -179,7 +193,7 @@ class RecipesRelationManager extends RelationManager
 
                         return $data;
                     })
-                    ->after(function (RelationManager $livewire) {
+                    ->after(function (RelationManager $livewire): void {
                         /** @var Product $product */
                         $product = $livewire->getOwnerRecord();
                         $product->cost = app(RecipeCostCalculator::class)->calculateUnitCost($product);
@@ -189,9 +203,17 @@ class RecipesRelationManager extends RelationManager
             ])
             ->recordActions([
                 EditAction::make()
-                    ->mutateFormDataUsing(function (array $data): array {
-                        $ingredient = Product::find($data['ingredient_id'] ?? null);
-                        if ($ingredient) {
+                    ->mutateFormDataUsing(function (array $data, RelationManager $livewire): array {
+                        /** @var Product $owner */
+                        $owner = $livewire->getOwnerRecord();
+                        $ingredientId = isset($data['ingredient_id']) ? (int) $data['ingredient_id'] : 0;
+                        $ingredient = $ingredientId > 0 ? Product::find($ingredientId) : null;
+
+                        if ($ingredient instanceof Product) {
+                            if ($owner->wouldCreateRecipeCycle($ingredient->id)) {
+                                throw new \InvalidArgumentException("No se puede agregar [{$ingredient->name}] porque generaría una referencia circular en la receta.");
+                            }
+
                             $data['ingredient_type'] = $ingredient->inventory_type === Product::TYPE_RAW_MATERIAL
                                 ? 'raw_material'
                                 : 'product';

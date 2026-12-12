@@ -3,12 +3,23 @@
 namespace App\Services\Currency;
 
 use App\Models\ExchangeRate;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use InvalidArgumentException;
+use Throwable;
 
 class ExchangeRateService
 {
     public const BASE_CURRENCY = 'VES';
+
+    public const CACHE_KEY = 'app.exchange_rates.current';
+
+    public const CACHE_TTL_SECONDS = 300;
+
+    public const FALLBACK_USD_RATE = 45.5000;
+
+    public const FALLBACK_EUR_RATE = 49.5000;
 
     public function getBaseCurrency(): string
     {
@@ -26,20 +37,13 @@ class ExchangeRateService
             return 1.0;
         }
 
-        $latest = ExchangeRate::where('currency', $currency)
-            ->latest('fetched_at')
-            ->first();
+        $rates = $this->getAllCurrentRates();
 
-        if ($latest) {
-            return (float) $latest->rate;
+        if (isset($rates[$currency]) && $rates[$currency] > 0.0) {
+            return $rates[$currency];
         }
 
-        // Default baseline fallback if no record is in database yet
-        return match ($currency) {
-            'USD' => 45.0000,
-            'EUR' => 49.0000,
-            default => 1.0,
-        };
+        return $this->queryLatestRate($currency);
     }
 
     /**
@@ -51,22 +55,20 @@ class ExchangeRateService
         $to = strtoupper($to);
 
         if ($from === $to) {
-            return $amount;
+            return round($amount, 2);
         }
 
-        // Step 1: Convert to base currency (VES)
         $amountInBase = ($from === self::BASE_CURRENCY)
             ? $amount
             : $amount * $this->getRate($from);
 
-        // Step 2: Convert from base currency (VES) to target currency
         if ($to === self::BASE_CURRENCY) {
             return round($amountInBase, 2);
         }
 
         $targetRate = $this->getRate($to);
 
-        return $targetRate > 0 ? round($amountInBase / $targetRate, 2) : $amountInBase;
+        return $targetRate > 0 ? round($amountInBase / $targetRate, 2) : round($amountInBase, 2);
     }
 
     /**
@@ -90,80 +92,146 @@ class ExchangeRateService
      */
     public function updateRate(string $currency, float $rate, string $source = 'Manual'): ExchangeRate
     {
-        return ExchangeRate::create([
+        if ($rate <= 0.0) {
+            throw new InvalidArgumentException("La tasa de cambio para [{$currency}] debe ser mayor a cero.");
+        }
+
+        $record = ExchangeRate::create([
             'currency' => strtoupper($currency),
             'rate' => $rate,
             'source' => $source,
             'fetched_at' => now(),
         ]);
+
+        $this->clearCache();
+
+        return $record;
     }
 
     /**
-     * Get all active rates formatted for frontend/POS consumption.
+     * Get all active rates formatted for frontend/POS consumption (cached).
      *
      * @return array<string, float>
      */
     public function getAllCurrentRates(): array
     {
-        return [
-            'VES' => 1.0,
-            'USD' => $this->getRate('USD'),
-            'EUR' => $this->getRate('EUR'),
-        ];
+        /** @var array<string, float> $rates */
+        $rates = Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, function (): array {
+            return [
+                'VES' => 1.0,
+                'USD' => $this->queryLatestRate('USD'),
+                'EUR' => $this->queryLatestRate('EUR'),
+            ];
+        });
+
+        return $rates;
+    }
+
+    public function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
     }
 
     /**
-     * Sync exchange rates from external API / BCV with reliable fallback.
+     * Sync exchange rates from external BCV API.
+     * NEVER overwrites existing valid database rates with hardcoded fallback values when offline.
      *
-     * @return array<string, float>
+     * @return array{USD: float, EUR: float}
      */
     public function syncRates(): array
     {
-        $usdRate = 45.5000;
-        $eurRate = 49.5000;
-        $source = 'BCV (Simulado/Oráculo)';
+        $fetchedUsd = null;
+        $fetchedEur = null;
 
         try {
-            // Attempt to fetch from official or public exchange rate API if online
             $response = Http::timeout(3)->get('https://ve.dolarapi.com/v1/dolares/oficial');
             if ($response->successful()) {
-                $data = $response->json();
-                if (isset($data['promedio'])) {
-                    $usdRate = (float) $data['promedio'];
-                    $source = 'BCV API';
+                $promedio = (float) ($response->json('promedio') ?? 0);
+                if ($promedio > 0.0) {
+                    $fetchedUsd = $promedio;
                 }
             }
-
-            $eurResponse = Http::timeout(3)->get('https://ve.dolarapi.com/v1/euros/oficial');
-            if ($eurResponse->successful()) {
-                $eurData = $eurResponse->json();
-                if (isset($eurData['promedio'])) {
-                    $eurRate = (float) $eurData['promedio'];
-                }
-            }
-        } catch (\Throwable $e) {
-            Log::info('ExchangeRateService: Usando oráculo local de contingencia para tasas de cambio.', ['error' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            Log::warning('ExchangeRateService: No se pudo obtener tasa USD desde BCV API; se conserva la última tasa vigente.', [
+                'error' => $e->getMessage(),
+            ]);
         }
 
-        // Store USD
-        ExchangeRate::create([
-            'currency' => 'USD',
-            'rate' => $usdRate,
-            'source' => $source,
-            'fetched_at' => now(),
-        ]);
+        try {
+            $eurResponse = Http::timeout(3)->get('https://ve.dolarapi.com/v1/euros/oficial');
+            if ($eurResponse->successful()) {
+                $promedio = (float) ($eurResponse->json('promedio') ?? 0);
+                if ($promedio > 0.0) {
+                    $fetchedEur = $promedio;
+                }
+            }
+        } catch (Throwable $e) {
+            Log::warning('ExchangeRateService: No se pudo obtener tasa EUR desde BCV API; se conserva la última tasa vigente.', [
+                'error' => $e->getMessage(),
+            ]);
+        }
 
-        // Store EUR
-        ExchangeRate::create([
-            'currency' => 'EUR',
-            'rate' => $eurRate,
-            'source' => $source,
-            'fetched_at' => now(),
-        ]);
+        $usdRate = $this->persistSyncedOrPreserve('USD', $fetchedUsd, self::FALLBACK_USD_RATE);
+        $eurRate = $this->persistSyncedOrPreserve('EUR', $fetchedEur, self::FALLBACK_EUR_RATE);
+
+        $this->clearCache();
 
         return [
             'USD' => $usdRate,
             'EUR' => $eurRate,
         ];
+    }
+
+    protected function persistSyncedOrPreserve(string $currency, ?float $fetchedRate, float $bootstrapFallback): float
+    {
+        if ($fetchedRate !== null && $fetchedRate > 0.0) {
+            ExchangeRate::create([
+                'currency' => $currency,
+                'rate' => $fetchedRate,
+                'source' => 'BCV API',
+                'fetched_at' => now(),
+            ]);
+
+            return $fetchedRate;
+        }
+
+        $existing = ExchangeRate::query()
+            ->where('currency', $currency)
+            ->latest('fetched_at')
+            ->latest('id')
+            ->first();
+
+        if ($existing && (float) $existing->rate > 0.0) {
+            return (float) $existing->rate;
+        }
+
+        // Bootstrap initial seed rate only when the database has zero records for this currency
+        ExchangeRate::create([
+            'currency' => $currency,
+            'rate' => $bootstrapFallback,
+            'source' => 'BCV (Contingencia Inicial)',
+            'fetched_at' => now(),
+        ]);
+
+        return $bootstrapFallback;
+    }
+
+    protected function queryLatestRate(string $currency): float
+    {
+        $latest = ExchangeRate::query()
+            ->where('currency', $currency)
+            ->latest('fetched_at')
+            ->latest('id')
+            ->first();
+
+        if ($latest && (float) $latest->rate > 0.0) {
+            return (float) $latest->rate;
+        }
+
+        return match ($currency) {
+            'USD' => self::FALLBACK_USD_RATE,
+            'EUR' => self::FALLBACK_EUR_RATE,
+            default => 1.0,
+        };
     }
 }

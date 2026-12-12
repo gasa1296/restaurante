@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Casts\CentIntegerCast;
+use App\Casts\ScaledIntegerCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
@@ -33,9 +33,8 @@ class ExchangeRate extends Model
     protected function casts(): array
     {
         return [
-            'rate' => CentIntegerCast::class,
+            'rate' => ScaledIntegerCast::class,
             'fetched_at' => 'datetime',
         ];
-
     }
 }
