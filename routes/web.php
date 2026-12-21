@@ -50,3 +50,5 @@ Route::prefix('cashier')->name('cashier.')->middleware(['auth', 'module:cashier'
     Route::post('/shift/close', [CashShiftController::class, 'close'])->name('shift.close');
     Route::get('/shift/{shift}/summary', [CashShiftController::class, 'summary'])->name('shift.summary');
 });
+
+require __DIR__.'/admin.php';

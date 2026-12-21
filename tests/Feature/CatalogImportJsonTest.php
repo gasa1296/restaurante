@@ -1,13 +1,11 @@
 <?php
 
-use App\Filament\Resources\Products\Pages\ListProducts;
-use App\Filament\Resources\RawMaterials\Pages\ListRawMaterials;
 use App\Models\Product;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Services\Catalog\CatalogImportService;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->seed(RolesAndPermissionsSeeder::class);
@@ -210,24 +208,55 @@ test('generates sample template and exports catalog as valid json', function () 
     expect($export)->toHaveKeys(['categorias', 'materias_primas', 'productos_simples', 'productos_compuestos']);
 });
 
-test('import and export actions exist on filament product list page', function () {
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+test('import, export and template catalog json endpoints work on admin panel', function () {
+    $this->seed(RolesAndPermissionsSeeder::class);
+    $admin = User::where('email', 'admin@restaurant.com')->first();
+    $waiter = User::where('email', 'mesero@restaurant.com')->first();
 
-    Livewire::actingAs($admin)
-        ->test(ListProducts::class)
-        ->assertActionExists('import_json')
-        ->assertActionExists('export_json')
-        ->assertActionExists('download_template');
-});
+    $this->actingAs($admin)
+        ->get('/admin/products')
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Products/Index')
+            ->where('can_manage_catalog', true)
+        );
 
-test('import and export actions exist on filament raw materials list page', function () {
-    $admin = User::factory()->create();
-    $admin->assignRole('admin');
+    $this->actingAs($admin)
+        ->get('/admin/raw-materials')
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/RawMaterials/Index')
+            ->where('can_manage_catalog', true)
+        );
 
-    Livewire::actingAs($admin)
-        ->test(ListRawMaterials::class)
-        ->assertActionExists('import_json')
-        ->assertActionExists('export_json')
-        ->assertActionExists('download_template');
+    $templateResp = $this->actingAs($admin)->get('/admin/catalog/template');
+    $templateResp->assertSuccessful();
+    expect($templateResp->streamedContent())->toContain('productos_compuestos');
+
+    $exportResp = $this->actingAs($admin)->get('/admin/catalog/export');
+    $exportResp->assertSuccessful();
+    expect($exportResp->streamedContent())->toContain('categorias');
+
+    $jsonPayload = json_encode([
+        'materias_primas' => [
+            ['nombre' => 'Queso Llanero HTTP', 'codigo' => 'RM-QUESO-HTTP', 'unidad' => 'kg', 'costo' => 90.0, 'stock' => 10.0],
+        ],
+        'productos_simples' => [
+            ['nombre' => 'Malta HTTP', 'sku' => 'PROD-MALTA-HTTP', 'precio' => 35.0, 'costo' => 15.0, 'stock' => 24.0],
+        ],
+    ]);
+
+    $this->actingAs($admin)
+        ->post('/admin/catalog/import', [
+            'json_text' => $jsonPayload,
+            'update_existing' => true,
+        ])
+        ->assertRedirect();
+
+    expect(Product::where('sku', 'RM-QUESO-HTTP')->exists())->toBeTrue()
+        ->and(Product::where('sku', 'PROD-MALTA-HTTP')->exists())->toBeTrue();
+
+    $this->actingAs($waiter)
+        ->post('/admin/catalog/import', ['json_text' => $jsonPayload])
+        ->assertForbidden();
 });

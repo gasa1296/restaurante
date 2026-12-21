@@ -97,17 +97,15 @@ const showMobileMenu = ref(false);
                         <span class="hidden xl:inline">KDS</span>
                         <span>Barra</span>
                     </Link>
-                    <a
+                    <Link
                         v-if="authUser.can_access_admin"
                         href="/admin"
-                        target="_blank"
-                        rel="noopener noreferrer"
                         class="flex items-center gap-1.5 rounded-xl border border-slate-700/70 bg-slate-800/90 px-2.5 py-1.5 text-xs font-semibold text-slate-300 transition hover:bg-slate-700"
                     >
                         <span>⚙️</span>
                         <span class="hidden xl:inline">Panel</span>
                         <span>Admin</span>
-                    </a>
+                    </Link>
                 </div>
 
                 <button
@@ -204,15 +202,13 @@ const showMobileMenu = ref(false);
                 >
                     🍸 Barra
                 </Link>
-                <a
+                <Link
                     v-if="authUser.can_access_admin"
                     href="/admin"
-                    target="_blank"
-                    rel="noopener noreferrer"
                     class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 py-2 text-xs font-bold text-slate-200"
                 >
                     ⚙️ Admin
-                </a>
+                </Link>
             </div>
         </div>
     </header>

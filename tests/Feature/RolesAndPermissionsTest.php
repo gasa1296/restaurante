@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Panel;
 use Spatie\Permission\Models\Role;
 
 beforeEach(function () {
@@ -49,17 +48,15 @@ test('roles and permissions are seeded properly', function () {
         ->and($bartender->can('kds.view-kitchen'))->toBeFalse();
 });
 
-test('only admin and manager can access filament panel', function () {
-    $panel = new Panel;
-
+test('only admin and manager can access admin panel', function () {
     $admin = User::where('email', 'admin@restaurant.com')->first();
     $manager = User::where('email', 'encargado@restaurant.com')->first();
     $waiter = User::where('email', 'mesero@restaurant.com')->first();
 
-    expect($admin->canAccessPanel($panel))->toBeTrue()
-        ->and($manager->canAccessPanel($panel))->toBeTrue()
-        ->and($waiter->canAccessPanel($panel))->toBeFalse();
+    expect($admin->canAccessAdminPanel())->toBeTrue()
+        ->and($manager->canAccessAdminPanel())->toBeTrue()
+        ->and($waiter->canAccessAdminPanel())->toBeFalse();
 
     $admin->is_active = false;
-    expect($admin->canAccessPanel($panel))->toBeFalse();
+    expect($admin->canAccessAdminPanel())->toBeFalse();
 });

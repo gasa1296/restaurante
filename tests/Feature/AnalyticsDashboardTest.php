@@ -1,9 +1,5 @@
 <?php
 
-use App\Filament\Widgets\CategorySalesChartWidget;
-use App\Filament\Widgets\SalesTrendChartWidget;
-use App\Filament\Widgets\StatsOverviewWidget;
-use App\Filament\Widgets\TopProductsTableWidget;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
@@ -12,8 +8,7 @@ use App\Models\User;
 use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Filament\Facades\Filament;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->seed([
@@ -23,17 +18,40 @@ beforeEach(function () {
     ]);
 
     $this->admin = User::where('email', 'admin@restaurant.com')->first();
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
 });
 
-test('admin can access filament dashboard with analytics filters', function () {
+test('admin can access inertia dashboard with analytics filters', function () {
     $this->actingAs($this->admin);
 
-    $response = $this->get('/admin');
-    $response->assertSuccessful();
+    $this->get('/admin')
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->where('filters.preset', 'this_month')
+            ->has('stats')
+            ->has('salesTrend')
+            ->has('stationSales')
+            ->has('topProducts')
+        );
+
+    $this->get('/admin?preset=today')
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->where('filters.preset', 'today')
+        );
+
+    $this->get('/admin?preset=custom&startDate=2026-12-01&endDate=2026-12-15')
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->where('filters.preset', 'custom')
+            ->where('filters.startDate', '2026-12-01')
+            ->where('filters.endDate', '2026-12-15')
+        );
 });
 
-test('stats overview widget computes gross revenue, orders, and inventory valuation accurately', function () {
+test('analytics dashboard computes gross revenue, orders, and inventory valuation accurately', function () {
     $this->actingAs($this->admin);
 
     $order = Order::create([
@@ -63,15 +81,21 @@ test('stats overview widget computes gross revenue, orders, and inventory valuat
         'customer_identification' => 'V-12345678',
     ]);
 
-    Livewire::test(StatsOverviewWidget::class, ['lazy' => false])
+    $this->get('/admin')
         ->assertSuccessful()
-        ->assertSee('Ventas Brutas')
-        ->assertSee('Bs. 126.00')
-        ->assertSee('1 órdenes cerradas en el periodo')
-        ->assertSee('Valoración Inventario (CPP)');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->where('stats.gross_sales', 126)
+            ->where('stats.net_sales', 116)
+            ->where('stats.taxes', 16)
+            ->where('stats.tips', 10)
+            ->where('stats.total_orders', 1)
+            ->where('stats.total_diners', 4)
+            ->where('stats.inventory_valuation', fn ($val) => is_numeric($val) && $val > 0)
+        );
 });
 
-test('chart widgets and top products table widget render real data without SQL or lazy loading errors', function () {
+test('analytics dashboard returns chart series and top products table data cleanly', function () {
     $this->actingAs($this->admin);
 
     $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
@@ -112,13 +136,14 @@ test('chart widgets and top products table widget render real data without SQL o
         'customer_identification' => 'V-87654321',
     ]);
 
-    Livewire::test(SalesTrendChartWidget::class, ['lazy' => false])
-        ->assertSuccessful();
-
-    Livewire::test(CategorySalesChartWidget::class, ['lazy' => false])
-        ->assertSuccessful();
-
-    Livewire::test(TopProductsTableWidget::class, ['lazy' => false])
+    $this->get('/admin')
         ->assertSuccessful()
-        ->assertSee($product->name);
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Dashboard')
+            ->has('salesTrend.labels')
+            ->has('salesTrend.data')
+            ->has('stationSales.data', 2)
+            ->where('topProducts.data.0.name', $product->name)
+            ->where('topProducts.data.0.sold_units', 3)
+        );
 });

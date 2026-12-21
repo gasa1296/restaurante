@@ -15,6 +15,7 @@ use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
     $this->seed([
@@ -214,7 +215,7 @@ test('opening a table allows creating a new customer inline or storing via POS c
         ->and($order2->customer->identification_number)->toEqual('J-40506070-1');
 });
 
-test('filament orders and prebills panels render complete data and calculations without errors', function () {
+test('admin orders and prebills panels render complete data and calculations without errors', function () {
     $admin = User::where('email', 'admin@restaurant.com')->first();
     $table = DiningTable::first();
     $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
@@ -226,9 +227,11 @@ test('filament orders and prebills panels render complete data and calculations 
 
     // Test Orders resource panel
     $responseOrders = $this->actingAs($admin)->get('/admin/orders');
-    $responseOrders->assertSuccessful();
+    $responseOrders->assertSuccessful()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/Orders/Index'));
 
     // Test Prebills resource panel
     $responsePrebills = $this->actingAs($admin)->get('/admin/prebills');
-    $responsePrebills->assertSuccessful();
+    $responsePrebills->assertSuccessful()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/Prebills/Index'));
 });

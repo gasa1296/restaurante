@@ -25,6 +25,14 @@ class EnsureModuleAccess
             abort(403, 'Su cuenta está inactiva.');
         }
 
+        if ($module === 'admin') {
+            if (! $user->canAccessAdminPanel()) {
+                abort(403, 'Acceso no autorizado al panel administrativo.');
+            }
+
+            return $next($request);
+        }
+
         // Administrators and Managers have full operational access
         if ($user->hasRole(['admin', 'manager'])) {
             return $next($request);

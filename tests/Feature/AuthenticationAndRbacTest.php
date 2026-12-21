@@ -27,6 +27,7 @@ test('unauthenticated users are redirected to login', function () {
     $this->get('/kds/kitchen')->assertRedirect('/login');
     $this->get('/kds/bar')->assertRedirect('/login');
     $this->get('/cashier/shift/current')->assertRedirect('/login');
+    $this->get('/admin')->assertRedirect('/login');
 });
 
 test('waiter can access POS but is forbidden from KDS, cashier module and admin', function () {
@@ -41,6 +42,9 @@ test('waiter can access POS but is forbidden from KDS, cashier module and admin'
 
     // Forbidden from Cashier API
     $this->get('/cashier/shift/current')->assertForbidden();
+
+    // Forbidden from Admin panel
+    $this->get('/admin')->assertForbidden();
 });
 
 test('waiter cannot prebill or charge orders', function () {
@@ -66,6 +70,7 @@ test('cook can only access kitchen KDS and bartender can only access bar KDS', f
     $this->get('/kds/bar')->assertForbidden();
     $this->get('/pos')->assertForbidden();
     $this->get('/cashier/shift/current')->assertForbidden();
+    $this->get('/admin')->assertForbidden();
 
     // Bartender
     $this->actingAs($this->bartender);
@@ -73,12 +78,14 @@ test('cook can only access kitchen KDS and bartender can only access bar KDS', f
     $this->get('/kds/kitchen')->assertForbidden();
     $this->get('/pos')->assertForbidden();
     $this->get('/cashier/shift/current')->assertForbidden();
+    $this->get('/admin')->assertForbidden();
 });
 
-test('cashier can access POS and cashier endpoints', function () {
+test('cashier can access POS and cashier endpoints but not admin', function () {
     $this->actingAs($this->cashier);
     $this->get('/pos')->assertSuccessful();
     $this->getJson('/cashier/shift/current')->assertSuccessful();
+    $this->get('/admin')->assertForbidden();
 });
 
 test('admin has full access across all stations and modules', function () {
@@ -87,6 +94,7 @@ test('admin has full access across all stations and modules', function () {
     $this->get('/kds/kitchen')->assertSuccessful();
     $this->get('/kds/bar')->assertSuccessful();
     $this->getJson('/cashier/shift/current')->assertSuccessful();
+    $this->get('/admin')->assertSuccessful();
 });
 
 test('PIN verification validates user PIN code correctly', function () {

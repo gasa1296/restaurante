@@ -4,17 +4,17 @@ use App\Actions\Billing\ProcessPaymentAction;
 use App\Actions\Orders\AddOrderItemAction;
 use App\Actions\Orders\CreateOrderAction;
 use App\Actions\Shifts\OpenCashShiftAction;
-use App\Filament\Resources\Products\RelationManagers\RecipesRelationManager;
 use App\Models\DiningTable;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\RawMaterial;
 use App\Models\Recipe;
 use App\Models\User;
 use App\Services\Inventory\RecipeCostCalculator;
 use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->seed([
@@ -155,23 +155,66 @@ test('a compound product can be composed of multiple products: compound product,
     expect((float) $sauce->fresh()->current_stock)->toEqual($initialSauceStock - 4.0);
 });
 
-test('filament recipes relation manager lists ingredients and updates cost on save', function () {
+test('admin product edit manages BOM recipes and recalculates compound cost', function () {
     $burger = Product::where('sku', 'PROD-CLSC-BURGER')->first();
-
-    // Verify canViewForRecord
-    expect(RecipesRelationManager::canViewForRecord($burger, ''))
-        ->toBeTrue();
-
     $simpleProduct = Product::where('sku', 'PROD-COCA')->first();
-    expect(RecipesRelationManager::canViewForRecord($simpleProduct, ''))
-        ->toBeFalse();
 
-    // Test livewire mount
-    Livewire::actingAs($this->admin)
-        ->test(RecipesRelationManager::class, [
-            'ownerRecord' => $burger,
-            'pageClass' => 'App\Filament\Resources\Products\Pages\EditProduct',
-        ])
+    $this->actingAs($this->admin)
+        ->get("/admin/products/{$simpleProduct->id}/edit")
         ->assertSuccessful()
-        ->assertCanSeeTableRecords($burger->recipes);
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Products/Form')
+            ->where('product.is_compound', false)
+            ->has('recipes', 0)
+        );
+
+    $this->actingAs($this->admin)
+        ->get("/admin/products/{$burger->id}/edit")
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Products/Form')
+            ->where('product.is_compound', true)
+            ->has('recipes', $burger->recipes()->count())
+            ->has('recipe_candidates')
+        );
+
+    $extraCheese = RawMaterial::create([
+        'name' => 'Queso Cheddar Extra',
+        'code' => 'RM-CHEDDAR-EXTRA',
+        'unit_of_measure' => 'kg',
+        'current_stock' => 10,
+        'average_cost' => 100.0,
+        'is_active' => true,
+    ]);
+
+    $costBefore = (float) $burger->fresh()->cost;
+
+    $this->actingAs($this->admin)
+        ->post("/admin/products/{$burger->id}/recipes", [
+            'ingredient_id' => $extraCheese->id,
+            'quantity' => 0.1,
+            'yield_factor' => 1.0,
+        ])
+        ->assertRedirect();
+
+    $burger->refresh();
+    expect((float) $burger->cost)->toBeGreaterThan($costBefore);
+
+    $this->actingAs($this->admin)
+        ->post("/admin/products/{$burger->id}/recipes", [
+            'ingredient_id' => $burger->id,
+            'quantity' => 1.0,
+            'yield_factor' => 1.0,
+        ])
+        ->assertSessionHasErrors('ingredient_id');
+
+    $addedRecipe = Recipe::where('product_id', $burger->id)
+        ->where('ingredient_id', $extraCheese->id)
+        ->firstOrFail();
+
+    $this->actingAs($this->admin)
+        ->delete("/admin/products/{$burger->id}/recipes/{$addedRecipe->id}")
+        ->assertRedirect();
+
+    expect(round((float) $burger->fresh()->cost, 2))->toEqual(round($costBefore, 2));
 });

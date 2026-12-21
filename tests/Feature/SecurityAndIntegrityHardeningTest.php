@@ -5,7 +5,6 @@ use App\Actions\Orders\AddOrderItemAction;
 use App\Actions\Orders\CalculateOrderTotalsAction;
 use App\Actions\Orders\CreateOrderAction;
 use App\Actions\Shifts\OpenCashShiftAction;
-use App\Filament\Pages\ManageSettings;
 use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
@@ -21,11 +20,9 @@ use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
-use Filament\Facades\Filament;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Livewire\Livewire;
 
 beforeEach(function () {
     $this->seed([
@@ -96,23 +93,24 @@ test('login and verify-pin endpoints enforce rate limiting (HTTP 429)', function
 
 test('admin panel access denies demoted admin email without admin or manager role', function () {
     $this->admin->syncRoles(['waiter']);
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-    expect($this->admin->fresh()->canAccessPanel(Filament::getPanel('admin')))->toBeFalse();
+    expect($this->admin->fresh()->canAccessAdminPanel())->toBeFalse();
 
     $this->actingAs($this->admin->fresh())
         ->get('/admin')
         ->assertForbidden();
 });
 
-test('ManageSettings page is strictly restricted to users with settings.manage permission', function () {
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
-
+test('settings page is strictly restricted to users with settings.manage permission', function () {
     expect($this->admin->can('settings.manage'))->toBeTrue()
         ->and($this->manager->can('settings.manage'))->toBeFalse();
 
-    Livewire::actingAs($this->manager)
-        ->test(ManageSettings::class)
+    $this->actingAs($this->manager)
+        ->get('/admin/settings')
+        ->assertForbidden();
+
+    $this->actingAs($this->manager)
+        ->put('/admin/settings', [])
         ->assertForbidden();
 });
 

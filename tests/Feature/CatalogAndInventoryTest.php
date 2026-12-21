@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Inventory\RecipeCostCalculator;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
     $this->seed([
@@ -103,11 +104,31 @@ test('direct stock adjustment updates current stock directly', function () {
     expect($lettuce->getCurrentStock())->toEqual(25.0);
 });
 
-test('filament products table renders successfully with all columns and calculations', function () {
+test('admin products table renders successfully with all columns and calculations', function () {
     $admin = User::where('email', 'admin@restaurant.com')->first();
     $response = $this->actingAs($admin)->get('/admin/products');
 
-    $response->assertSuccessful();
+    $response->assertSuccessful()
+        ->assertInertia(fn (AssertableInertia $page) => $page
+            ->component('Admin/Products/Index')
+            ->has('products.data')
+            ->has('products.data.0', fn ($row) => $row
+                ->hasAll([
+                    'id',
+                    'name',
+                    'sku',
+                    'price',
+                    'price_ves',
+                    'price_usd',
+                    'price_eur',
+                    'calculated_cost',
+                    'gross_profit',
+                    'gross_margin',
+                    'available_stock',
+                ])
+                ->etc()
+            )
+        );
 });
 
 test('raw material creation with code automatically populates sku and creates unified product', function () {

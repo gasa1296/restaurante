@@ -4,8 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Filament\Models\Contracts\FilamentUser;
-use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,15 +27,15 @@ use Spatie\Permission\Traits\HasRoles;
  */
 #[Fillable(['name', 'email', 'password', 'pin_code', 'is_active'])]
 #[Hidden(['password', 'remember_token', 'pin_code'])]
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, HasRoles, Notifiable;
 
     /**
-     * Determine if user can access the given Filament panel.
+     * Determine if user can access the admin panel.
      */
-    public function canAccessPanel(Panel $panel): bool
+    public function canAccessAdminPanel(): bool
     {
         if (! $this->is_active) {
             return false;
