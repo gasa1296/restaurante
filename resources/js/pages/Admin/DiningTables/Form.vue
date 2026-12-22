@@ -7,7 +7,6 @@ interface DiningTableFormModel {
     id: number;
     area_id: number;
     identifier: string;
-    capacity: number;
     status: string;
     position_x: number;
     position_y: number;
@@ -23,7 +22,6 @@ const isEditing = props.table !== null;
 const form = useForm({
     area_id: props.table?.area_id ?? props.areas[0]?.id ?? '',
     identifier: props.table?.identifier ?? '',
-    capacity: props.table?.capacity ?? 4,
     status: props.table?.status ?? 'available',
     position_x: props.table?.position_x ?? 0,
     position_y: props.table?.position_y ?? 0,
@@ -96,26 +94,6 @@ const submit = () => {
                         class="mt-1 text-xs text-rose-400"
                     >
                         {{ form.errors.identifier }}
-                    </p>
-                </div>
-
-                <div>
-                    <label
-                        class="mb-1.5 block text-xs font-semibold text-slate-300"
-                        >Capacidad (Comensales) *</label
-                    >
-                    <input
-                        v-model.number="form.capacity"
-                        type="number"
-                        min="1"
-                        required
-                        class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
-                    />
-                    <p
-                        v-if="form.errors.capacity"
-                        class="mt-1 text-xs text-rose-400"
-                    >
-                        {{ form.errors.capacity }}
                     </p>
                 </div>
 

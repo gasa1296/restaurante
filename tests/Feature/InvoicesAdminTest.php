@@ -6,12 +6,13 @@ use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Prebill;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Billing\FiscalDocumentService;
 use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -69,22 +70,6 @@ beforeEach(function () {
         'subtotal' => 300.00,
         'tax_rate' => 16.00,
         'tax' => 48.00,
-    ]);
-
-    $this->prebill = Prebill::create([
-        'order_id' => $this->order->id,
-        'user_id' => $this->admin->id,
-        'customer_id' => $this->customer->id,
-        'customer_name' => 'Empresa Test, C.A.',
-        'customer_identification' => 'J-12345678-9',
-        'customer_address' => 'Av. Francisco de Miranda, Chacao, Caracas',
-        'customer_phone' => '0212-9998877',
-        'code' => 'PRE-TEST-0001',
-        'subtotal' => 300.00,
-        'tax' => 48.00,
-        'tip' => 20.00,
-        'total' => 320.00,
-        'items_count' => 2,
     ]);
 
     $this->invoice = Invoice::create([
@@ -197,52 +182,23 @@ test('admin can view invoice detail with full venezuelan fiscal fields', functio
         );
 });
 
-test('prebill mirrors venezuelan invoice structure and is immutable in admin panel', function () {
-    expect($this->prebill->issuer_rif)->toEqual($this->invoice->issuer_rif)
-        ->and($this->prebill->issuer_business_name)->toEqual($this->invoice->issuer_business_name)
-        ->and($this->prebill->customer_name)->toEqual('Empresa Test, C.A.')
-        ->and($this->prebill->customer_identification)->toEqual('J-12345678-9')
-        ->and($this->prebill->customer_address)->toEqual('Av. Francisco de Miranda, Chacao, Caracas')
-        ->and((float) $this->prebill->taxable_base)->toEqual(252.00)
-        ->and((float) $this->prebill->exempt_amount)->toEqual(0.00)
-        ->and((float) $this->prebill->igtf_amount)->toEqual(9.60)
-        ->and($this->prebill->fiscal_data['is_non_fiscal'])->toBeTrue();
-
-    expect($this->admin->can('create', Prebill::class))->toBeFalse()
-        ->and($this->admin->can('update', $this->prebill))->toBeFalse()
-        ->and($this->admin->can('delete', $this->prebill))->toBeFalse()
-        ->and($this->admin->can('deleteAny', Prebill::class))->toBeFalse();
-
-    $this->actingAs($this->admin)
-        ->get('/admin/prebills/create')
-        ->assertNotFound();
-
-    $this->actingAs($this->admin)
-        ->get("/admin/prebills/{$this->prebill->id}/edit")
-        ->assertNotFound();
+test('prebill mirrors venezuelan invoice structure in memory and cannot be stored in database', function () {
+    expect(Schema::hasTable('prebills'))->toBeFalse()
+        ->and(class_exists('App\\Models\\Prebill'))->toBeFalse();
 
     $this->actingAs($this->admin)
         ->get('/admin/prebills')
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Prebills/Index')
-            ->has('prebills.data', 1)
-            ->where('prebills.data.0.code', 'PRE-TEST-0001')
-            ->where('prebills.data.0.igtf_amount', 9.6)
-        );
+        ->assertNotFound();
 
-    $this->actingAs($this->admin)
-        ->get("/admin/prebills/{$this->prebill->id}")
-        ->assertSuccessful()
-        ->assertInertia(fn (Assert $page) => $page
-            ->component('Admin/Prebills/Show')
-            ->where('document.kind', 'prebill')
-            ->where('document.document_number', 'PRE-TEST-0001')
-            ->where('document.customer.name', 'Empresa Test, C.A.')
-            ->where('document.amounts.taxable_base', 252)
-            ->where('document.amounts.igtf_amount', 9.6)
-            ->where('document.amounts.total', 320)
-            ->where('document.items.0.name', 'Pabellón Criollo Especial')
-            ->where('document.items.0.tax_code', 'G')
-        );
+    $prebill = app(FiscalDocumentService::class)->buildPrebillData($this->order, $this->admin);
+
+    expect($prebill['issuer']['rif'])->toEqual($this->invoice->issuer_rif)
+        ->and($prebill['issuer']['business_name'])->toEqual($this->invoice->issuer_business_name)
+        ->and($prebill['customer']['name'])->toEqual('Empresa Test, C.A.')
+        ->and($prebill['customer']['identification'])->toEqual('J-12345678-9')
+        ->and($prebill['customer']['address'])->toEqual('Av. Francisco de Miranda, Chacao, Caracas')
+        ->and((float) $prebill['taxable_base'])->toEqual(252.00)
+        ->and((float) $prebill['exempt_amount'])->toEqual(0.00)
+        ->and((float) $prebill['igtf_amount'])->toEqual(9.60)
+        ->and($prebill['is_non_fiscal'])->toBeTrue();
 });

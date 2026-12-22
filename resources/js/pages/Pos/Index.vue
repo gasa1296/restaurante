@@ -370,12 +370,8 @@ function deliverAllReadyItems() {
                 :usd-rate="usdRate"
                 :eur-rate="eurRate"
                 :auth-user="auth_user"
-                :invoice-print-method="
-                    print_settings?.invoice_print_method || 'pdf'
-                "
                 :mobile-active-section="mobileActiveSection"
                 @switch-to-tables="mobileActiveSection = 'tables'"
-                @reprint-prebill="triggerDocumentPrint"
                 @deliver-item="deliverItem"
                 @deliver-all-ready="deliverAllReadyItems"
                 @remove-item="removeItem"

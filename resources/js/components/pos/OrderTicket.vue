@@ -5,7 +5,6 @@ import {
     type ActiveOrder,
     type DiningTable,
     type PosAuthUser,
-    type PrintDocument,
     type TableItem,
 } from '@/types/pos';
 
@@ -15,13 +14,11 @@ const props = defineProps<{
     usdRate: number;
     eurRate: number;
     authUser: PosAuthUser;
-    invoicePrintMethod: string;
     mobileActiveSection: 'tables' | 'catalog' | 'order';
 }>();
 
 const emit = defineEmits<{
     switchToTables: [];
-    reprintPrebill: [doc: PrintDocument];
     deliverItem: [item: TableItem];
     deliverAllReady: [];
     removeItem: [item: TableItem];
@@ -115,28 +112,6 @@ function requestRemove(item: TableItem) {
                     </span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                    <button
-                        v-if="
-                            activeOrder?.has_prebill &&
-                            activeOrder.latest_prebill
-                        "
-                        type="button"
-                        @click="
-                            emit('reprintPrebill', {
-                                type: 'prebill',
-                                id: activeOrder.latest_prebill.id,
-                                code: activeOrder.latest_prebill.code,
-                                method: invoicePrintMethod || 'pdf',
-                                url:
-                                    activeOrder.latest_prebill.print_url ||
-                                    `/pos/prebills/${activeOrder.latest_prebill.id}/print`,
-                            })
-                        "
-                        class="cursor-pointer rounded-lg border border-blue-700 bg-blue-900/80 px-2.5 py-1 text-[11px] font-bold text-blue-200 transition hover:bg-blue-800"
-                        :title="`Ver / Reimprimir Precuenta #${activeOrder.latest_prebill.id}: ${activeOrder.latest_prebill.code}`"
-                    >
-                        🧾 Precuenta #{{ activeOrder.latest_prebill.id }}
-                    </button>
                     <span
                         v-if="activeOrder"
                         class="rounded-lg border border-amber-700/50 bg-amber-900/80 px-2 py-0.5 text-[11px] font-bold text-amber-300 uppercase"

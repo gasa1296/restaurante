@@ -8,10 +8,12 @@ use App\Models\DiningTable;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\Billing\FiscalDocumentService;
 use App\Services\Currency\ExchangeRateService;
 use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->seed([
@@ -168,21 +170,29 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
         ->and($order->tax)->toEqual(31.29)
         ->and($order->total)->toEqual(290.00);
 
-    // Test Prebill generation preserves per-product IVA
-    $this->actingAs($this->cashier)
-        ->post("/pos/orders/{$order->id}/prebill")
-        ->assertRedirect();
+    // Test ephemeral Prebill generation preserves per-product IVA without DB storage
+    expect(Schema::hasTable('prebills'))->toBeFalse();
 
-    $prebill = $order->prebills()->latest()->first();
-    expect($prebill)->not->toBeNull()
-        ->and((float) $prebill->subtotal)->toEqual(290.00)
-        ->and((float) $prebill->tax)->toEqual(31.29)
-        ->and((float) $prebill->taxable_base)->toEqual(218.71)
-        ->and((float) $prebill->exempt_amount)->toEqual(40.00)
-        ->and((float) $prebill->total)->toEqual(290.00);
+    $prebillResponse = $this->actingAs($this->cashier)
+        ->post("/pos/orders/{$order->id}/prebill");
+    $prebillResponse->assertRedirect()
+        ->assertSessionHas('print_document');
 
-    // Verify snapshot contains individual tax rates and extracted LIVA taxes
-    $snapshot = collect($prebill->snapshot);
+    $printDoc = session('print_document');
+    $pdfResponse = $this->actingAs($this->cashier)->get($printDoc['url']);
+    $pdfResponse->assertSuccessful();
+    expect($pdfResponse->headers->get('Content-Type'))->toContain('application/pdf');
+
+    $prebill = app(FiscalDocumentService::class)->buildPrebillData($order, $this->cashier);
+    expect($prebill)->toBeArray()
+        ->and((float) $prebill['subtotal'])->toEqual(290.00)
+        ->and((float) $prebill['tax'])->toEqual(31.29)
+        ->and((float) $prebill['taxable_base'])->toEqual(218.71)
+        ->and((float) $prebill['exempt_amount'])->toEqual(40.00)
+        ->and((float) $prebill['total'])->toEqual(290.00);
+
+    // Verify in-memory items contain individual tax rates and extracted LIVA taxes
+    $snapshot = collect($prebill['items']);
     $itemGenSnapshot = $snapshot->firstWhere('name', 'Plato Principal General');
     expect($itemGenSnapshot['tax_rate'])->toEqual(16.0)
         ->and($itemGenSnapshot['tax'])->toEqual(27.59);

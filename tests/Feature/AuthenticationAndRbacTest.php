@@ -54,6 +54,7 @@ test('waiter cannot prebill or charge orders', function () {
 
     // Prebill attempt by waiter returns 403
     $this->post("/pos/orders/{$order->id}/prebill")->assertForbidden();
+    $this->get("/pos/orders/{$order->id}/prebill/print")->assertForbidden();
 
     // Charge attempt by waiter returns 403
     $this->post("/pos/orders/{$order->id}/charge", [

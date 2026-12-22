@@ -79,8 +79,6 @@ const inventoryLabel = (type: string) => {
             return 'Receta / Compuesto';
         case 'simple_product':
             return 'Producto Directo';
-        case 'raw_material':
-            return 'Insumo / Materia Prima';
         default:
             return type;
     }
@@ -230,7 +228,6 @@ const columns: AdminColumnDef[] = [
                     <option value="">Todos los tipos</option>
                     <option value="compound_product">Receta / Compuesto</option>
                     <option value="simple_product">Producto Directo</option>
-                    <option value="raw_material">Insumo / Materia Prima</option>
                 </select>
                 <select
                     v-model="state.station"

@@ -12,7 +12,15 @@ class UpdateProductStockRequest extends FormRequest
         /** @var Product|null $product */
         $product = $this->route('product');
 
-        return $product !== null && (bool) $this->user()?->can('updateStock', $product);
+        if (! $product instanceof Product || ! (bool) $this->user()?->can('updateStock', $product)) {
+            return false;
+        }
+
+        if (! $product->isCatalogProduct()) {
+            abort(404);
+        }
+
+        return true;
     }
 
     /**

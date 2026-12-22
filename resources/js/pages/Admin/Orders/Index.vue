@@ -94,7 +94,6 @@ const columns: AdminColumnDef[] = [
     { key: 'type', label: 'Tipo de Servicio' },
     { key: 'status', label: 'Estado' },
     { key: 'items_count', label: 'Ítems', sortable: true, align: 'center' },
-    { key: 'prebills_count', label: 'Precuentas', align: 'center' },
     { key: 'total', label: 'Total', sortable: true, align: 'right' },
     { key: 'opened_at', label: 'Apertura', sortable: true },
     {
@@ -217,18 +216,6 @@ const columns: AdminColumnDef[] = [
                     :class="statusBadge(row.status).cls"
                 >
                     {{ statusBadge(row.status).label }}
-                </span>
-            </template>
-            <template #cell-prebills_count="{ row }">
-                <span
-                    class="inline-flex rounded-full border px-2 py-0.5 font-mono text-[11px] font-bold"
-                    :class="
-                        row.prebills_count > 0
-                            ? 'border-sky-500/40 bg-sky-500/15 text-sky-300'
-                            : 'border-slate-700 bg-slate-800 text-slate-400'
-                    "
-                >
-                    {{ row.prebills_count }}
                 </span>
             </template>
             <template #cell-total="{ row }">

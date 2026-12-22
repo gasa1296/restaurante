@@ -78,6 +78,14 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
 
     public const TYPE_COMPOUND = 'compound_product';
 
+    /**
+     * @var list<string>
+     */
+    public const CATALOG_TYPES = [
+        self::TYPE_SIMPLE,
+        self::TYPE_COMPOUND,
+    ];
+
     public const STATION_KITCHEN = 'kitchen';
 
     public const STATION_BAR = 'bar';
@@ -240,6 +248,11 @@ class Product extends Model implements CostableInterface, RecipeAwareInterface, 
         }
 
         return $currentTime >= $from || $currentTime <= $to;
+    }
+
+    public function isCatalogProduct(): bool
+    {
+        return in_array($this->inventory_type, self::CATALOG_TYPES, true);
     }
 
     public function isDirectStockManaged(): bool

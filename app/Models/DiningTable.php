@@ -14,7 +14,6 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $area_id
  * @property string $identifier
- * @property int $capacity
  * @property string $status
  * @property int $position_x
  * @property int $position_y
@@ -24,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Order> $orders
  * @property-read Collection<int, Order> $activeOrders
  */
-#[Fillable(['area_id', 'identifier', 'capacity', 'status', 'position_x', 'position_y'])]
+#[Fillable(['area_id', 'identifier', 'status', 'position_x', 'position_y'])]
 class DiningTable extends Model
 {
     public const STATUS_AVAILABLE = 'available';
@@ -41,7 +40,6 @@ class DiningTable extends Model
     {
         return [
             'area_id' => 'integer',
-            'capacity' => 'integer',
             'position_x' => 'integer',
             'position_y' => 'integer',
         ];

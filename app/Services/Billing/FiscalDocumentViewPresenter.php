@@ -4,7 +4,6 @@ namespace App\Services\Billing;
 
 use App\Models\Invoice;
 use App\Models\OrderItem;
-use App\Models\Prebill;
 use App\Models\Setting;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -145,87 +144,6 @@ class FiscalDocumentViewPresenter
             ],
             'show_split_payments' => $invoice->payment_method === Invoice::METHOD_SPLIT || $splitPayments !== [],
             'split_payments' => $splitPayments,
-            'items' => $this->normalizeItems($rawItems ?? []),
-        ];
-    }
-
-    /**
-     * Present a Prebill model with homologated non-fiscal SENIAT structure.
-     *
-     * @return array<string, mixed>
-     */
-    public function presentPrebill(Prebill $prebill): array
-    {
-        $prebill->loadMissing(['order.diningTable', 'order.customer', 'order.items.product', 'customer', 'user']);
-        $issuerDefaults = Setting::getFiscalIssuerData();
-        $exchangeRate = (float) ($prebill->exchange_rate ?? 45.5);
-
-        $customerName = $prebill->customer_name
-            ?: ($prebill->customer?->name
-                ?: ($prebill->order?->customer?->name ?: 'Consumidor Final'));
-        $customerIdentification = $prebill->customer_identification
-            ?: ($prebill->customer?->identification_number
-                ?: ($prebill->order?->customer?->identification_number ?: 'V-00000000'));
-        $customerPhone = $prebill->customer_phone
-            ?: ($prebill->customer?->phone
-                ?: ($prebill->order?->customer?->phone ?: 'N/A'));
-        $customerAddress = $prebill->customer_address
-            ?: ($prebill->customer?->address
-                ?: ($prebill->order?->customer?->address ?: 'Caracas, Distrito Capital'));
-
-        /** @var array<int, array<string, mixed>>|null $rawItems */
-        $rawItems = $prebill->snapshot ?? ($prebill->fiscal_data['items_tax_summary'] ?? null);
-        if (empty($rawItems) && $prebill->order !== null) {
-            $rawItems = $this->mapOrderItems($prebill->order->items);
-        }
-
-        return [
-            'kind' => 'prebill',
-            'id' => $prebill->id,
-            'document_number' => $prebill->code,
-            'control_number' => null,
-            'created_at' => $prebill->created_at?->toIso8601String(),
-            'created_at_formatted' => $prebill->created_at?->format('d/m/Y H:i') ?? '-',
-            'order_code' => $prebill->order->code ?? 'N/A',
-            'table_identifier' => $prebill->order->diningTable->identifier ?? 'Barra / Para Llevar',
-            'emitted_by' => $prebill->user->name ?? 'Caja',
-            'items_count' => $prebill->items_count,
-            'print_url' => route('pos.prebills.print', ['prebill' => $prebill->id, 'format' => 'pdf']),
-            'issuer' => [
-                'business_name' => $prebill->issuer_business_name ?: $issuerDefaults['business_name'],
-                'rif' => $prebill->issuer_rif ?: $issuerDefaults['rif'],
-                'address' => $prebill->issuer_address ?: $issuerDefaults['address'],
-                'fiscal_machine_serial' => $issuerDefaults['fiscal_machine_serial'],
-                'seniat_providence' => $issuerDefaults['seniat_providence'],
-            ],
-            'customer' => [
-                'name' => $customerName,
-                'identification' => $customerIdentification,
-                'phone' => $customerPhone,
-                'address' => $customerAddress,
-            ],
-            'amounts' => [
-                'exempt_amount' => round((float) $prebill->exempt_amount, 2),
-                'taxable_base' => round((float) $prebill->taxable_base, 2),
-                'subtotal' => round((float) $prebill->subtotal, 2),
-                'tax' => round((float) $prebill->tax, 2),
-                'discount' => round((float) $prebill->discount, 2),
-                'tip' => round((float) $prebill->tip, 2),
-                'igtf_amount' => round((float) $prebill->igtf_amount, 2),
-                'total' => round((float) $prebill->total, 2),
-            ],
-            'tax_breakdown' => $this->normalizeTaxBreakdown(
-                fiscalData: $prebill->fiscal_data,
-                subtotal: (float) $prebill->subtotal,
-                tax: (float) $prebill->tax,
-                total: (float) $prebill->total,
-                igtfAmount: (float) $prebill->igtf_amount,
-                exchangeRate: $exchangeRate,
-                isPrebill: true
-            ),
-            'payment' => null,
-            'show_split_payments' => false,
-            'split_payments' => [],
             'items' => $this->normalizeItems($rawItems ?? []),
         ];
     }

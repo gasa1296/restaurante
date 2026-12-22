@@ -73,7 +73,6 @@ export interface DiningTableItem {
     area_id: number;
     area_name: string;
     identifier: string;
-    capacity: number;
     status: string;
     position_x: number;
     position_y: number;
@@ -213,30 +212,10 @@ export interface OrderItemRow {
     type: string;
     status: string;
     items_count: number;
-    prebills_count: number;
     total: number;
     opened_at: string | null;
     closed_at: string | null;
     can_edit: boolean;
-}
-
-export interface PrebillRow {
-    id: number;
-    code: string;
-    order_code: string;
-    table_identifier: string;
-    customer_name: string;
-    customer_identification: string;
-    emitted_by: string;
-    items_count: number;
-    exempt_amount: number;
-    taxable_base: number;
-    subtotal: number;
-    tax: number;
-    igtf_amount: number;
-    total: number;
-    created_at: string | null;
-    print_url: string;
 }
 
 export interface InvoiceRow {

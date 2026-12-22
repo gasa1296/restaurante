@@ -71,7 +71,6 @@ test('dining tables CRUD and active order delete protection work in admin panel'
         ->post('/admin/dining-tables', [
             'area_id' => $area->id,
             'identifier' => 'VIP-99',
-            'capacity' => 6,
             'status' => DiningTable::STATUS_AVAILABLE,
             'position_x' => 10,
             'position_y' => 20,

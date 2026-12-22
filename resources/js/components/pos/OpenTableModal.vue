@@ -40,7 +40,7 @@ watch(
     () => props.show,
     (isOpen) => {
         if (isOpen && props.table) {
-            diners.value = Math.min(props.table.capacity, 2);
+            diners.value = 2;
             selectedCustomerId.value = null;
             customerSearchQuery.value = '';
             remoteCustomers.value = [];
@@ -209,7 +209,8 @@ function submit() {
                 Abrir {{ table.identifier }}
             </h2>
             <p class="mt-1 text-xs text-slate-400">
-                Capacidad máxima: {{ table.capacity }} personas.
+                Registra la cantidad de personas que llegan a la mesa y asigna
+                un cliente opcional.
             </p>
 
             <div class="mt-4 space-y-4">
@@ -221,7 +222,6 @@ function submit() {
                         v-model.number="diners"
                         type="number"
                         min="1"
-                        :max="table.capacity || 10"
                         class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-amber-500 focus:outline-none"
                     />
                 </div>

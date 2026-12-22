@@ -20,7 +20,7 @@ class CreateOrderRequest extends FormRequest
     {
         return [
             'table_id' => ['required', 'integer', 'exists:dining_tables,id'],
-            'diners_count' => ['required', 'integer', 'min:1', 'max:50'],
+            'diners_count' => ['required', 'integer', 'min:1'],
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'new_customer_name' => ['nullable', 'string', 'max:255'],
             'new_customer_identification' => ['nullable', 'string', 'max:50'],

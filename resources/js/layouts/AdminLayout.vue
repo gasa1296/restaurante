@@ -134,13 +134,6 @@ const navGroups = computed<NavGroup[]>(() => [
                 visible: true,
             },
             {
-                label: 'Precuentas',
-                href: '/admin/prebills',
-                icon: '🧾',
-                matchPrefix: '/admin/prebills',
-                visible: true,
-            },
-            {
                 label: 'Facturas / Tickets',
                 href: '/admin/invoices',
                 icon: '💵',

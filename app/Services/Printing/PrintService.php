@@ -4,7 +4,7 @@ namespace App\Services\Printing;
 
 use App\Contracts\Printing\PrintDriverInterface;
 use App\Models\Invoice;
-use App\Models\Prebill;
+use App\Models\Order;
 use App\Models\Setting;
 use App\Services\Billing\PaymentGatewayRegistry;
 use App\Services\Billing\TaxCalculationService;
@@ -21,20 +21,33 @@ class PrintService
     ) {}
 
     /**
-     * Get print metadata for a newly generated Prebill according to configured print method.
+     * Get print metadata for an ephemeral Prebill generated on-the-fly from an Order.
      *
+     * @param  array<string, mixed>  $customerOverrides
      * @return array{type: string, id: int, code: string, method: string, url: string}
      */
-    public function getPrebillPrintData(Prebill $prebill): array
+    public function getPrebillPrintData(Order $order, string $code, array $customerOverrides = []): array
     {
         $method = Setting::getInvoicePrintMethod();
 
+        $params = [
+            'order' => $order->id,
+            'format' => $method,
+            'code' => $code,
+        ];
+
+        foreach (['customer_name', 'customer_identification', 'customer_address', 'customer_phone'] as $key) {
+            if (isset($customerOverrides[$key]) && is_string($customerOverrides[$key]) && trim($customerOverrides[$key]) !== '') {
+                $params[$key] = trim($customerOverrides[$key]);
+            }
+        }
+
         return [
             'type' => 'prebill',
-            'id' => $prebill->id,
-            'code' => $prebill->code,
+            'id' => $order->id,
+            'code' => $code,
             'method' => $method,
-            'url' => route('pos.prebills.print', ['prebill' => $prebill->id, 'format' => $method]),
+            'url' => route('pos.orders.prebill.print', $params),
         ];
     }
 
@@ -57,64 +70,81 @@ class PrintService
     }
 
     /**
-     * Render a Prebill document according to the configured print driver,
+     * Render an ephemeral Prebill document according to the configured print driver,
      * following the same Venezuelan structure as the fiscal invoice.
+     *
+     * @param  array<string, mixed>  $prebill
      */
-    public function renderPrebill(Prebill $prebill): Response
+    public function renderPrebill(array $prebill): Response
     {
-        $prebill->loadMissing(['order.diningTable', 'order.customer', 'order.items.product', 'user', 'customer']);
-        $issuer = Setting::getFiscalIssuerData();
-        $rates = $this->resolveDocumentRates($prebill->fiscal_data, $prebill->exchange_rate, 'VES');
+        $issuerDefaults = Setting::getFiscalIssuerData();
+        /** @var array<string, mixed> $issuer */
+        $issuer = is_array($prebill['issuer'] ?? null) ? $prebill['issuer'] : [];
+        /** @var array<string, mixed> $customer */
+        $customer = is_array($prebill['customer'] ?? null) ? $prebill['customer'] : [];
+        /** @var array<string, mixed> $exchangeRates */
+        $exchangeRates = is_array($prebill['exchange_rates'] ?? null) ? $prebill['exchange_rates'] : [];
+        $rates = $this->resolveDocumentRates(['exchange_rates' => $exchangeRates], null, 'VES');
 
-        $order = $prebill->order;
-        $customer = $prebill->customer ?? ($order ? $order->customer : null);
+        $code = (string) ($prebill['code'] ?? 'PRE-TEMP');
+        $orderCode = (string) ($prebill['order_code'] ?? 'N/A');
+        $tableIdentifier = (string) ($prebill['table_identifier'] ?? 'Barra / Llevar');
+        $emittedBy = (string) ($prebill['emitted_by'] ?? 'Caja');
+        $generatedAt = (string) ($prebill['generated_at'] ?? now()->format('d/m/Y H:i:s'));
 
         $lines = $this->buildIssuerHeaderLines(
             topBanner: '              DOCUMENTO NO FISCAL               ',
             docTitle: '            PRECUENTA - NO FISCAL               ',
-            businessName: $prebill->issuer_business_name ?: $issuer['business_name'],
-            issuerRif: $prebill->issuer_rif ?: $issuer['rif'],
-            issuerAddress: $prebill->issuer_address ?: $issuer['address'],
-            issuerPhone: $issuer['phone'],
+            businessName: (string) ($issuer['business_name'] ?? $issuerDefaults['business_name']),
+            issuerRif: (string) ($issuer['rif'] ?? $issuerDefaults['rif']),
+            issuerAddress: (string) ($issuer['address'] ?? $issuerDefaults['address']),
+            issuerPhone: (string) ($issuer['phone'] ?? $issuerDefaults['phone']),
         );
 
-        $lines[] = 'Precuenta Nro    : '.$prebill->code;
-        $lines[] = 'Comanda Nro      : '.($order !== null ? $order->code : 'N/A');
-        $lines[] = 'Mesa / Ubicacion : '.($order !== null && $order->diningTable !== null ? $order->diningTable->identifier : 'Barra / Llevar');
-        $lines[] = 'Atendido por     : '.($prebill->user !== null ? $prebill->user->name : 'Caja');
-        $lines[] = 'Fecha / Hora     : '.($prebill->created_at?->format('d/m/Y H:i:s') ?? now()->format('d/m/Y H:i:s'));
+        $lines[] = 'Precuenta Nro    : '.$code;
+        $lines[] = 'Comanda Nro      : '.$orderCode;
+        $lines[] = 'Mesa / Ubicacion : '.$tableIdentifier;
+        $lines[] = 'Atendido por     : '.$emittedBy;
+        $lines[] = 'Fecha / Hora     : '.$generatedAt;
 
         $lines = array_merge($lines, $this->buildCustomerBlockLines(
             header: 'DATOS DEL CLIENTE / ADQUIRIENTE:',
-            name: $prebill->customer_name ?: ($customer !== null ? $customer->name : 'Consumidor Final'),
-            identification: $prebill->customer_identification ?: (($customer !== null && ! empty($customer->identification_number)) ? $customer->identification_number : 'V-00000000'),
-            address: $prebill->customer_address ?: (($customer !== null && ! empty($customer->address)) ? $customer->address : 'Caracas, Distrito Capital'),
-            phone: $prebill->customer_phone ?: (($customer !== null && ! empty($customer->phone)) ? $customer->phone : 'N/A'),
+            name: (string) ($customer['name'] ?? 'Consumidor Final'),
+            identification: (string) ($customer['identification'] ?? 'V-00000000'),
+            address: (string) ($customer['address'] ?? 'Caracas, Distrito Capital'),
+            phone: (string) ($customer['phone'] ?? 'N/A'),
         ));
 
-        $snapshot = is_array($prebill->snapshot) ? $prebill->snapshot : [];
-        $lines = array_merge($lines, $this->buildItemsLines($snapshot));
+        /** @var array<int, array<string, mixed>> $items */
+        $items = is_array($prebill['items'] ?? null) ? $prebill['items'] : [];
+        $lines = array_merge($lines, $this->buildItemsLines($items));
 
-        $breakdown = is_array($prebill->fiscal_data) && isset($prebill->fiscal_data['tax_breakdown']) && is_array($prebill->fiscal_data['tax_breakdown'])
-            ? $prebill->fiscal_data['tax_breakdown']
+        $subtotal = (float) ($prebill['subtotal'] ?? 0);
+        $discount = (float) ($prebill['discount'] ?? 0);
+        $tax = (float) ($prebill['tax'] ?? 0);
+        $tip = (float) ($prebill['tip'] ?? 0);
+        $totalVes = (float) ($prebill['total'] ?? 0);
+
+        /** @var array<string, mixed> $breakdown */
+        $breakdown = is_array($prebill['tax_breakdown'] ?? null)
+            ? $prebill['tax_breakdown']
             : $this->taxService->computeTaxBreakdown(
-                items: $snapshot,
-                subtotal: (float) $prebill->subtotal,
-                tax: (float) $prebill->tax,
-                discount: (float) ($prebill->discount ?? 0),
-                tip: (float) ($prebill->tip ?? 0),
-                total: (float) $prebill->total
+                items: $items,
+                subtotal: $subtotal,
+                tax: $tax,
+                discount: $discount,
+                tip: $tip,
+                total: $totalVes
             );
 
-        $totalVes = (float) $prebill->total;
-        $igtfRef = round($totalVes * (TaxCalculationService::IGTF_RATE / 100), 2);
+        $igtfRef = (float) ($prebill['igtf_amount'] ?? round($totalVes * (TaxCalculationService::IGTF_RATE / 100), 2));
 
         $lines = array_merge($lines, $this->buildTaxTotalsLines(
             breakdown: $breakdown,
-            subtotal: (float) $prebill->subtotal,
-            discount: (float) ($prebill->discount ?? 0),
-            tip: (float) ($prebill->tip ?? 0),
-            tax: (float) $prebill->tax,
+            subtotal: $subtotal,
+            discount: $discount,
+            tip: $tip,
+            tax: $tax,
             totalVes: $totalVes,
         ));
 
@@ -124,7 +154,7 @@ class PrintService
         $lines[] = '   ESTE DOCUMENTO NO TIENE VALIDEZ FISCAL       ';
         $lines[] = '  SIN DERECHO A CREDITO FISCAL - EXIJA FACTURA  ';
 
-        return $this->driver->render("Precuenta {$prebill->code}", "Precuenta-{$prebill->code}.pdf", $lines);
+        return $this->driver->render("Precuenta {$code}", "Precuenta-{$code}.pdf", $lines);
     }
 
     /**

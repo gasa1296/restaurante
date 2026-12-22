@@ -14,6 +14,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -24,7 +25,8 @@ class ProductController extends Controller
         Gate::authorize('viewAny', Product::class);
 
         $search = trim((string) $request->string('search', ''));
-        $inventoryType = (string) $request->string('inventory_type', '');
+        $rawInventoryType = (string) $request->string('inventory_type', '');
+        $inventoryType = in_array($rawInventoryType, Product::CATALOG_TYPES, true) ? $rawInventoryType : '';
         $station = (string) $request->string('station', '');
         $sort = (string) $request->string('sort', 'name');
         $direction = strtolower((string) $request->string('direction', 'asc')) === 'desc' ? 'desc' : 'asc';
@@ -35,6 +37,7 @@ class ProductController extends Controller
         $sortColumn = in_array($sort, $allowedSorts, true) ? $sort : 'name';
 
         $query = Product::query()
+            ->whereIn('inventory_type', Product::CATALOG_TYPES)
             ->with(['category', 'recipes.ingredient'])
             ->withCount(['recipes', 'orderItems']);
 
@@ -162,6 +165,7 @@ class ProductController extends Controller
     public function edit(Request $request, Product $product, RecipeCostCalculator $costCalculator): Response
     {
         Gate::authorize('update', $product);
+        $this->ensureCatalogProduct($product);
 
         $recipes = [];
         $recipeCandidates = [];
@@ -262,6 +266,7 @@ class ProductController extends Controller
     public function update(SaveProductRequest $request, Product $product): RedirectResponse
     {
         Gate::authorize('update', $product);
+        $this->ensureCatalogProduct($product);
 
         $data = $request->validated();
         $removeImage = (bool) ($data['remove_image'] ?? false);
@@ -299,6 +304,7 @@ class ProductController extends Controller
     public function updateStock(UpdateProductStockRequest $request, Product $product): RedirectResponse
     {
         Gate::authorize('updateStock', $product);
+        $this->ensureCatalogProduct($product);
 
         $validated = $request->validated();
         $product->update([
@@ -311,6 +317,7 @@ class ProductController extends Controller
     public function destroy(Product $product): RedirectResponse
     {
         Gate::authorize('delete', $product);
+        $this->ensureCatalogProduct($product);
 
         if ($product->image_url) {
             Storage::disk('public')->delete($product->image_url);
@@ -329,7 +336,7 @@ class ProductController extends Controller
 
         $validated = $request->validate([
             'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'exists:products,id'],
+            'ids.*' => ['integer', Rule::exists('products', 'id')->whereIn('inventory_type', Product::CATALOG_TYPES)],
         ]);
 
         /** @var list<int> $ids */
@@ -337,7 +344,7 @@ class ProductController extends Controller
         $deleted = 0;
         $skipped = 0;
 
-        foreach (Product::whereIn('id', $ids)->get() as $product) {
+        foreach (Product::whereIn('inventory_type', Product::CATALOG_TYPES)->whereIn('id', $ids)->get() as $product) {
             if ($request->user()?->can('delete', $product)) {
                 if ($product->image_url) {
                     Storage::disk('public')->delete($product->image_url);
@@ -357,5 +364,10 @@ class ProductController extends Controller
         return redirect()
             ->route('admin.products.index')
             ->with($deleted > 0 ? 'success' : 'warning', $message);
+    }
+
+    protected function ensureCatalogProduct(Product $product): void
+    {
+        abort_unless($product->isCatalogProduct(), 404);
     }
 }

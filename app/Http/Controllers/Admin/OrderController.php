@@ -36,7 +36,7 @@ class OrderController extends Controller
 
         $query = Order::query()
             ->with(['diningTable', 'user', 'customer'])
-            ->withCount(['items', 'prebills']);
+            ->withCount(['items']);
 
         if ($status !== '') {
             $query->where('status', $status);
@@ -74,7 +74,6 @@ class OrderController extends Controller
                 'type' => $order->type,
                 'status' => $order->status,
                 'items_count' => (int) ($order->getAttribute('items_count') ?? 0),
-                'prebills_count' => (int) ($order->getAttribute('prebills_count') ?? 0),
                 'total' => round((float) $order->total, 2),
                 'opened_at' => $order->opened_at->format('d/m/Y H:i'),
                 'closed_at' => $order->closed_at?->format('d/m/Y H:i'),

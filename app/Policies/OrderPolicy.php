@@ -42,8 +42,8 @@ class OrderPolicy
             return false;
         }
 
-        // Never allow deleting orders that already have a fiscal invoice or prebill
-        if ($order->status === Order::STATUS_PAID || $order->invoice()->exists() || $order->prebills()->exists()) {
+        // Never allow deleting orders that already have a fiscal invoice
+        if ($order->status === Order::STATUS_PAID || $order->invoice()->exists()) {
             return false;
         }
 

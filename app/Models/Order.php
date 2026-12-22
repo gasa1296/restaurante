@@ -139,14 +139,6 @@ class Order extends Model
     }
 
     /**
-     * @return HasMany<Prebill, $this>
-     */
-    public function prebills(): HasMany
-    {
-        return $this->hasMany(Prebill::class);
-    }
-
-    /**
      * @param  Builder<Order>  $query
      */
     public function scopeActive(Builder $query): void

@@ -11,6 +11,7 @@ use App\Models\User;
 use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->seed([
@@ -104,13 +105,17 @@ test('cashier can prebill and charge order via POS', function () {
 
     $table->update(['status' => DiningTable::STATUS_OCCUPIED]);
 
-    // Prebill creates persistent Prebill with ID and does NOT change table or order status
-    $this->post("/pos/orders/{$order->id}/prebill");
+    // Prebill is strictly ephemeral and does NOT change table or order status
+    $prebillResponse = $this->post("/pos/orders/{$order->id}/prebill");
+    $prebillResponse->assertRedirect()
+        ->assertSessionHas('print_document');
+
+    $printDoc = session('print_document');
     expect($table->fresh()->status)->toEqual(DiningTable::STATUS_OCCUPIED)
         ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
-        ->and($order->fresh()->prebills)->toHaveCount(1)
-        ->and($order->fresh()->prebills->first()->id)->not->toBeNull()
-        ->and($order->fresh()->prebills->first()->code)->toContain('PRE-');
+        ->and(Schema::hasTable('prebills'))->toBeFalse()
+        ->and($printDoc['type'])->toEqual('prebill')
+        ->and($printDoc['code'])->toStartWith('PRE-');
 
     // Charge with cash
     $total = (float) $order->fresh()->total;
@@ -231,4 +236,22 @@ test('kitchen and bar staff can view KDS stations, update item status and bump t
 
     $this->post("/kds/orders/{$order->id}/bump/bar");
     expect($barItem->fresh()->kds_status)->toEqual(OrderItem::STATUS_READY);
+});
+
+test('opening a table allows any positive diners count without table capacity limit', function () {
+    $this->actingAs($this->mesero);
+    $table = DiningTable::first();
+
+    $this->post('/pos/orders', [
+        'table_id' => $table->id,
+        'diners_count' => 0,
+    ])->assertSessionHasErrors('diners_count');
+
+    $this->post('/pos/orders', [
+        'table_id' => $table->id,
+        'diners_count' => 75,
+    ])->assertRedirect();
+
+    $order = Order::where('dining_table_id', $table->id)->latest('id')->firstOrFail();
+    expect($order->diners_count)->toBe(75);
 });

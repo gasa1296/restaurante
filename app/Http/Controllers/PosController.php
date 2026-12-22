@@ -21,7 +21,6 @@ use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Prebill;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
@@ -34,7 +33,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -60,7 +58,7 @@ class PosController extends Controller
             'diningTables' => function ($query): void {
                 $query->orderBy('identifier')->with([
                     'activeOrders' => function ($orderQuery): void {
-                        $orderQuery->with(['items.product', 'user', 'customer', 'prebills']);
+                        $orderQuery->with(['items.product', 'user', 'customer']);
                     },
                 ]);
             },
@@ -78,12 +76,9 @@ class PosController extends Controller
                         ? $activeOrder->items->where('kds_status', OrderItem::STATUS_READY)->count()
                         : 0;
 
-                    $latestPrebill = $activeOrder?->prebills->last();
-
                     return [
                         'id' => $table->id,
                         'identifier' => $table->identifier,
-                        'capacity' => $table->capacity,
                         'status' => $table->status,
                         'position_x' => $table->position_x,
                         'position_y' => $table->position_y,
@@ -104,21 +99,6 @@ class PosController extends Controller
                             'customer_address' => $activeOrder->customer?->address,
                             'customer_phone' => $activeOrder->customer?->phone,
                             'opened_at' => $activeOrder->opened_at->toIso8601String(),
-                            'prebills' => $activeOrder->prebills->map(fn (Prebill $pb): array => [
-                                'id' => $pb->id,
-                                'code' => $pb->code,
-                                'total' => (float) $pb->total,
-                                'items_count' => (int) $pb->items_count,
-                                'created_at' => $pb->created_at?->format('H:i') ?? '',
-                                'print_url' => route('pos.prebills.print', ['prebill' => $pb->id]),
-                            ])->values()->all(),
-                            'has_prebill' => $activeOrder->prebills->isNotEmpty(),
-                            'latest_prebill' => $latestPrebill !== null ? [
-                                'id' => $latestPrebill->id,
-                                'code' => $latestPrebill->code,
-                                'total' => (float) $latestPrebill->total,
-                                'print_url' => route('pos.prebills.print', ['prebill' => $latestPrebill->id]),
-                            ] : null,
                             'items' => $activeOrder->items->map(function (OrderItem $item): array {
                                 $product = $item->product;
                                 $rate = (float) ($item->tax_rate ?? ($product !== null ? $product->tax_rate : 16.0));
@@ -342,43 +322,26 @@ class PosController extends Controller
         }
 
         $order = $this->calculateOrderTotals->execute($order);
-        $order->loadMissing(['customer', 'items.product']);
 
-        // Prebills are persisted with an ID and do NOT alter the order or dining table status.
-        $itemsSnapshot = $this->fiscalDocumentService->buildItemsSummary($order);
-        $customer = $order->customer;
+        // Prebills are strictly ephemeral: built in memory for printing and NEVER stored in the database.
+        $customerOverrides = [];
+        foreach (['customer_name', 'customer_identification', 'customer_address', 'customer_phone'] as $key) {
+            $value = trim((string) $request->input($key, ''));
+            if ($value !== '') {
+                $customerOverrides[$key] = $value;
+            }
+        }
 
-        $customerName = trim((string) ($request->input('customer_name') ?? ($customer !== null ? $customer->name : null) ?? 'Consumidor Final'));
-        $customerIdentification = trim((string) ($request->input('customer_identification') ?? ($customer !== null ? $customer->identification_number : null) ?? 'V-00000000'));
-        $customerAddress = trim((string) ($request->input('customer_address') ?? ($customer !== null ? $customer->address : null) ?? 'Caracas, Distrito Capital'));
-        $customerPhone = trim((string) ($request->input('customer_phone') ?? ($customer !== null ? $customer->phone : null) ?? 'N/A'));
-
-        $prebill = Prebill::create([
-            'code' => 'PRE-'.date('Ymd').'-'.strtoupper(Str::random(6)),
-            'order_id' => $order->id,
-            'user_id' => $user->id,
-            'customer_id' => $order->customer_id,
-            'customer_name' => $customerName,
-            'customer_identification' => $customerIdentification,
-            'customer_address' => $customerAddress,
-            'customer_phone' => $customerPhone,
-            'subtotal' => (float) $order->subtotal,
-            'discount' => (float) ($order->discount ?? 0),
-            'tax' => (float) $order->tax,
-            'tip' => (float) ($order->tip ?? 0),
-            'total' => (float) $order->total,
-            'items_count' => (int) $order->items->sum('quantity'),
-            'snapshot' => $itemsSnapshot,
-        ]);
-
-        $printData = $this->printService->getPrebillPrintData($prebill);
+        $prebill = $this->fiscalDocumentService->buildPrebillData($order, $user, $customerOverrides);
+        $code = (string) $prebill['code'];
+        $printData = $this->printService->getPrebillPrintData($order, $code, $customerOverrides);
 
         return back()
-            ->with('success', "Precuenta #{$prebill->id} ({$prebill->code}) generada exitosamente.")
+            ->with('success', "Precuenta ({$code}) generada para impresión.")
             ->with('print_document', $printData);
     }
 
-    public function printPrebill(Request $request, Prebill $prebill): HttpResponse
+    public function printPrebill(Request $request, Order $order): HttpResponse
     {
         $user = $request->user();
         abort_unless(
@@ -386,6 +349,24 @@ class PosController extends Controller
             403,
             'No autorizado para imprimir precuentas.'
         );
+
+        if (! in_array($order->status, [Order::STATUS_ACTIVE, Order::STATUS_BILLED], true)) {
+            abort(403, 'No se puede imprimir una precuenta de una orden cerrada o cancelada.');
+        }
+
+        abort_unless($order->items()->exists(), 422, 'No se puede imprimir una precuenta de una orden sin productos.');
+
+        $order = $this->calculateOrderTotals->execute($order);
+
+        $overrides = [];
+        foreach (['code', 'customer_name', 'customer_identification', 'customer_address', 'customer_phone'] as $key) {
+            $value = trim((string) $request->query($key, ''));
+            if ($value !== '') {
+                $overrides[$key] = $value;
+            }
+        }
+
+        $prebill = $this->fiscalDocumentService->buildPrebillData($order, $user, $overrides);
 
         return $this->printService->renderPrebill($prebill);
     }

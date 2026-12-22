@@ -87,7 +87,6 @@ test('order and order items store currency values multiplied by 100 as integers 
         'area_id' => $area->id,
         'identifier' => 'M10',
         'status' => DiningTable::STATUS_AVAILABLE,
-        'capacity' => 4,
     ]);
     $product = Product::create([
         'category_id' => $category->id,
@@ -170,7 +169,6 @@ test('invoices and cash shifts store cent integers in DB and display floats', fu
         'area_id' => $area->id,
         'identifier' => 'M1',
         'status' => DiningTable::STATUS_AVAILABLE,
-        'capacity' => 2,
     ]);
     $order = Order::create([
         'dining_table_id' => $table->id,

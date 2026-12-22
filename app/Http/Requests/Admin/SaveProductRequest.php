@@ -10,7 +10,18 @@ class SaveProductRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->can('catalog.manage');
+        if (! (bool) $this->user()?->can('catalog.manage')) {
+            return false;
+        }
+
+        /** @var Product|null $product */
+        $product = $this->route('product');
+
+        if ($product instanceof Product && ! $product->isCatalogProduct()) {
+            abort(404);
+        }
+
+        return true;
     }
 
     /**
@@ -39,7 +50,7 @@ class SaveProductRequest extends FormRequest
             'tax_rate' => ['required', 'numeric', 'min:0', 'max:100'],
             'inventory_type' => [
                 'required',
-                Rule::in([Product::TYPE_SIMPLE, Product::TYPE_COMPOUND, Product::TYPE_RAW_MATERIAL]),
+                Rule::in(Product::CATALOG_TYPES),
             ],
             'station' => ['required', Rule::in([Product::STATION_KITCHEN, Product::STATION_BAR])],
             'available_from' => ['nullable', 'string', 'max:10'],

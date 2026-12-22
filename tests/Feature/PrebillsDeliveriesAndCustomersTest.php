@@ -7,7 +7,6 @@ use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\OrderItem;
-use App\Models\Prebill;
 use App\Models\Product;
 use App\Models\Setting;
 use App\Models\User;
@@ -15,6 +14,7 @@ use Database\Seeders\AreasAndTablesSeeder;
 use Database\Seeders\CatalogAndInventorySeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\SettingsSeeder;
+use Illuminate\Support\Facades\Schema;
 use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->mesero = User::where('email', 'mesero@restaurant.com')->first();
 });
 
-test('prebill is stored with unique ID and snapshot, preserves table and order active status, and triggers print according to configured print method', function () {
+test('prebill is generated on the fly without persisting to database, preserves table and order active status, and renders valid PDF', function () {
     $this->actingAs($this->cajero);
 
     $table = DiningTable::first();
@@ -39,42 +39,36 @@ test('prebill is stored with unique ID and snapshot, preserves table and order a
     app(AddOrderItemAction::class)->execute($order, $product, 2);
 
     expect($table->fresh()->status)->toEqual(DiningTable::STATUS_OCCUPIED)
-        ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE);
+        ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
+        ->and(Schema::hasTable('prebills'))->toBeFalse();
 
     // Issue prebill
     $response = $this->post("/pos/orders/{$order->id}/prebill");
     $response->assertRedirect();
     $response->assertSessionHas('print_document');
 
-    // Verify table and order status remain UNCHANGED
+    // Verify table and order status remain UNCHANGED and no prebills table exists
     expect($table->fresh()->status)->toEqual(DiningTable::STATUS_OCCUPIED)
-        ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE);
-
-    // Verify Prebill record is stored with unique ID and code
-    $prebill = Prebill::where('order_id', $order->id)->first();
-    expect($prebill)->not->toBeNull()
-        ->and($prebill->id)->toBeGreaterThan(0)
-        ->and($prebill->code)->toStartWith('PRE-')
-        ->and((float) $prebill->total)->toEqual((float) $order->fresh()->total)
-        ->and($prebill->items_count)->toEqual(2)
-        ->and($prebill->snapshot)->toBeArray()
-        ->and($prebill->snapshot)->toHaveCount(1);
+        ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
+        ->and(Schema::hasTable('prebills'))->toBeFalse();
 
     // Verify automatic print payload matches configured print method (pdf)
     $printDoc = session('print_document');
     expect($printDoc)->toBeArray()
         ->and($printDoc['type'])->toEqual('prebill')
-        ->and($printDoc['id'])->toEqual($prebill->id)
-        ->and($printDoc['code'])->toEqual($prebill->code)
+        ->and($printDoc['id'])->toEqual($order->id)
+        ->and($printDoc['code'])->toStartWith('PRE-')
         ->and($printDoc['method'])->toEqual(Setting::getInvoicePrintMethod())
-        ->and($printDoc['method'])->toEqual('pdf');
+        ->and($printDoc['method'])->toEqual('pdf')
+        ->and($printDoc['url'])->toContain("/pos/orders/{$order->id}/prebill/print");
 
-    // Verify PDF endpoint renders valid PDF binary
-    $pdfResponse = $this->get("/pos/prebills/{$prebill->id}/print");
+    // Verify PDF endpoint renders valid PDF binary on the fly
+    $pdfResponse = $this->get($printDoc['url']);
     $pdfResponse->assertSuccessful();
     expect($pdfResponse->headers->get('Content-Type'))->toContain('application/pdf')
         ->and($pdfResponse->getContent())->toStartWith('%PDF-1.4')
-        ->and($pdfResponse->getContent())->toContain($prebill->code);
+        ->and($pdfResponse->getContent())->toContain('DOCUMENTO NO FISCAL')
+        ->and($pdfResponse->getContent())->toContain($printDoc['code']);
 });
 
 test('charging an order triggers automatic invoice print according to configured print method and renders valid PDF document', function () {
@@ -215,23 +209,21 @@ test('opening a table allows creating a new customer inline or storing via POS c
         ->and($order2->customer->identification_number)->toEqual('J-40506070-1');
 });
 
-test('admin orders and prebills panels render complete data and calculations without errors', function () {
+test('admin orders panel renders without prebills persistence and admin prebills route is removed', function () {
     $admin = User::where('email', 'admin@restaurant.com')->first();
     $table = DiningTable::first();
     $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
 
-    // Create an order with prebill
+    // Create an order and trigger ephemeral prebill
     $order = app(CreateOrderAction::class)->execute($this->mesero, Order::TYPE_DINE_IN, $table);
     app(AddOrderItemAction::class)->execute($order, $product, 3);
-    $this->actingAs($this->cajero)->post("/pos/orders/{$order->id}/prebill");
+    $this->actingAs($this->cajero)->post("/pos/orders/{$order->id}/prebill")->assertRedirect();
 
     // Test Orders resource panel
     $responseOrders = $this->actingAs($admin)->get('/admin/orders');
     $responseOrders->assertSuccessful()
         ->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/Orders/Index'));
 
-    // Test Prebills resource panel
-    $responsePrebills = $this->actingAs($admin)->get('/admin/prebills');
-    $responsePrebills->assertSuccessful()
-        ->assertInertia(fn (AssertableInertia $page) => $page->component('Admin/Prebills/Index'));
+    // Prebills admin listing must not exist
+    $this->actingAs($admin)->get('/admin/prebills')->assertNotFound();
 });

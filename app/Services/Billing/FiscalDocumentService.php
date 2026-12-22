@@ -6,10 +6,11 @@ use App\Models\Customer;
 use App\Models\FiscalSequence;
 use App\Models\Invoice;
 use App\Models\Order;
-use App\Models\Prebill;
 use App\Models\Setting;
+use App\Models\User;
 use App\Services\Currency\ExchangeRateService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class FiscalDocumentService
 {
@@ -217,138 +218,107 @@ class FiscalDocumentService
     }
 
     /**
-     * Enrich a Prebill before persistence mirroring the SENIAT fiscal layout (non-fiscal document).
+     * Build an ephemeral non-fiscal Prebill payload in memory from an Order.
+     * Prebills are strictly transient and are never persisted to the database.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
      */
-    public function enrichPrebill(Prebill $prebill): void
+    public function buildPrebillData(Order $order, ?User $user = null, array $overrides = []): array
     {
+        $order->loadMissing(['diningTable', 'customer', 'items.product']);
+
+        $rawCode = isset($overrides['code']) && is_string($overrides['code']) ? trim($overrides['code']) : '';
+        $code = $rawCode !== '' && preg_match('/^[A-Z0-9\-]{4,40}$/', $rawCode) === 1
+            ? $rawCode
+            : 'PRE-'.date('Ymd').'-'.strtoupper(Str::random(6));
+
         $issuer = Setting::getFiscalIssuerData();
+        $customer = $order->customer;
 
-        if (empty($prebill->issuer_business_name)) {
-            $prebill->issuer_business_name = $issuer['business_name'];
-        }
+        $pick = function (string $key, ?string $customerValue, string $fallback) use ($overrides): string {
+            $override = isset($overrides[$key]) && is_string($overrides[$key]) ? trim($overrides[$key]) : '';
+            if ($override !== '') {
+                return $override;
+            }
 
-        if (empty($prebill->issuer_rif)) {
-            $prebill->issuer_rif = $issuer['rif'];
-        }
+            if ($customerValue !== null && trim($customerValue) !== '') {
+                return trim($customerValue);
+            }
 
-        if (empty($prebill->issuer_address)) {
-            $prebill->issuer_address = $issuer['address'];
-        }
+            return $fallback;
+        };
 
-        $order = $prebill->order_id ? Order::with(['customer', 'items.product'])->find($prebill->order_id) : null;
-        $customer = $prebill->customer_id ? Customer::find($prebill->customer_id) : ($order ? $order->customer : null);
+        $customerName = $pick('customer_name', $customer?->name, 'Consumidor Final');
+        $customerIdentification = $pick('customer_identification', $customer?->identification_number, 'V-00000000');
+        $customerAddress = $pick('customer_address', $customer?->address, 'Caracas, Distrito Capital');
+        $customerPhone = $pick('customer_phone', $customer?->phone, 'N/A');
 
-        if (empty($prebill->customer_id) && $customer) {
-            $prebill->customer_id = $customer->id;
-        }
-
-        if (empty($prebill->customer_name)) {
-            $prebill->customer_name = $customer !== null ? $customer->name : 'Consumidor Final';
-        }
-
-        if (empty($prebill->customer_identification)) {
-            $prebill->customer_identification = ($customer !== null && ! empty($customer->identification_number))
-                ? $customer->identification_number
-                : 'V-00000000';
-        }
-
-        if (empty($prebill->customer_address)) {
-            $prebill->customer_address = ($customer !== null && ! empty($customer->address))
-                ? $customer->address
-                : 'Caracas, Distrito Capital';
-        }
-
-        if (empty($prebill->customer_phone)) {
-            $prebill->customer_phone = ($customer !== null && ! empty($customer->phone))
-                ? $customer->phone
-                : 'N/A';
-        }
-
-        $snapshot = is_array($prebill->snapshot) ? $prebill->snapshot : [];
-
-        if (empty($snapshot) && $order && $order->items->isNotEmpty()) {
-            $snapshot = $this->buildItemsSummary($order);
-        } else {
-            $snapshot = $this->normalizeItemsSummary($snapshot);
-        }
-
-        $prebill->snapshot = $snapshot;
-
-        $rawAttributes = $prebill->getAttributes();
-
-        if (! isset($rawAttributes['discount']) && $order) {
-            $prebill->discount = (float) ($order->discount ?? 0);
-        }
-
-        if (! isset($rawAttributes['tip']) && $order) {
-            $prebill->tip = (float) ($order->tip ?? 0);
-        }
+        $items = $this->buildItemsSummary($order);
+        $subtotal = (float) ($order->subtotal ?? 0);
+        $discount = (float) ($order->discount ?? 0);
+        $tax = (float) ($order->tax ?? 0);
+        $tip = (float) ($order->tip ?? 0);
+        $total = (float) ($order->total ?? 0);
+        $itemsCount = (int) $order->items->sum('quantity');
 
         $breakdown = $this->taxService->computeTaxBreakdown(
-            items: $snapshot,
-            subtotal: (float) ($prebill->subtotal ?? 0),
-            tax: (float) ($prebill->tax ?? 0),
-            discount: (float) ($prebill->discount ?? 0),
-            tip: (float) ($prebill->tip ?? 0),
-            total: (float) ($prebill->total ?? 0),
+            items: $items,
+            subtotal: $subtotal,
+            tax: $tax,
+            discount: $discount,
+            tip: $tip,
+            total: $total,
             paymentMethod: Invoice::METHOD_CASH
         );
 
-        $totalVes = (float) ($prebill->total ?? 0);
-        $breakdown['igtf_referential_base'] = $totalVes;
-        $breakdown['igtf_referential_amount'] = round($totalVes * (TaxCalculationService::IGTF_RATE / 100), 2);
-
-        if (! isset($rawAttributes['exempt_amount']) || (int) $rawAttributes['exempt_amount'] === 0) {
-            $prebill->exempt_amount = $breakdown['exempt_amount'];
-        }
-
-        if (! isset($rawAttributes['taxable_base']) || (int) $rawAttributes['taxable_base'] === 0) {
-            $prebill->taxable_base = $breakdown['taxable_base_total'];
-        }
-
-        if (! isset($rawAttributes['igtf_amount']) || (int) $rawAttributes['igtf_amount'] === 0) {
-            $prebill->igtf_amount = $breakdown['igtf_referential_amount'];
-        }
+        $igtfRef = round($total * (TaxCalculationService::IGTF_RATE / 100), 2);
+        $breakdown['igtf_referential_base'] = $total;
+        $breakdown['igtf_referential_amount'] = $igtfRef;
 
         $rates = $this->currencyService->getAllCurrentRates();
-        $usdRate = (float) ($prebill->exchange_rate ?: ($rates['USD'] ?? 45.5));
+        $usdRate = (float) ($rates['USD'] ?? 45.5);
         $eurRate = (float) ($rates['EUR'] ?? 49.5);
 
-        if (empty($prebill->exchange_rate)) {
-            $prebill->exchange_rate = $usdRate;
-        }
-
-        $fiscalData = is_array($prebill->fiscal_data) ? $prebill->fiscal_data : [];
-
-        $prebill->fiscal_data = array_merge($fiscalData, [
+        return [
             'document_type' => 'PRECUENTA - DOCUMENTO NO FISCAL',
             'is_non_fiscal' => true,
-            'seniat_providence' => $issuer['seniat_providence'],
+            'code' => $code,
+            'order_code' => $order->code,
+            'table_identifier' => $order->diningTable !== null ? $order->diningTable->identifier : 'Barra / Llevar',
+            'emitted_by' => $user !== null ? $user->name : 'Caja',
+            'generated_at' => now()->format('d/m/Y H:i:s'),
             'issuer' => [
-                'business_name' => $prebill->issuer_business_name,
-                'rif' => $prebill->issuer_rif,
-                'address' => $prebill->issuer_address,
+                'business_name' => $issuer['business_name'],
+                'rif' => $issuer['rif'],
+                'address' => $issuer['address'],
                 'phone' => $issuer['phone'],
+                'seniat_providence' => $issuer['seniat_providence'],
             ],
             'customer' => [
-                'name' => $prebill->customer_name,
-                'identification' => $prebill->customer_identification,
-                'address' => $prebill->customer_address,
-                'phone' => $prebill->customer_phone,
+                'name' => $customerName,
+                'identification' => $customerIdentification,
+                'address' => $customerAddress,
+                'phone' => $customerPhone,
             ],
-            'customer_name' => $prebill->customer_name,
-            'customer_identification' => $prebill->customer_identification,
-            'customer_address' => $prebill->customer_address,
-            'customer_phone' => $prebill->customer_phone,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'tax' => $tax,
+            'tip' => $tip,
+            'exempt_amount' => (float) $breakdown['exempt_amount'],
+            'taxable_base' => (float) $breakdown['taxable_base_total'],
+            'igtf_amount' => $igtfRef,
+            'total' => $total,
+            'items_count' => $itemsCount,
+            'items' => $items,
             'tax_breakdown' => $breakdown,
             'exchange_rates' => [
                 'USD' => $usdRate,
                 'EUR' => $eurRate,
-                'total_usd' => $usdRate > 0 ? round($totalVes / $usdRate, 2) : 0.0,
-                'total_eur' => $eurRate > 0 ? round($totalVes / $eurRate, 2) : 0.0,
+                'total_usd' => $usdRate > 0 ? round($total / $usdRate, 2) : 0.0,
+                'total_eur' => $eurRate > 0 ? round($total / $eurRate, 2) : 0.0,
             ],
-            'items_tax_summary' => $snapshot,
-        ]);
+        ];
     }
 
     /**

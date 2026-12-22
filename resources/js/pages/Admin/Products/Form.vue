@@ -317,10 +317,13 @@ const confirmDelete = () => {
                         <option value="compound_product">
                             Producto compuesto / Receta / Combo
                         </option>
-                        <option value="raw_material">
-                            Materia prima / Insumo base
-                        </option>
                     </select>
+                    <p
+                        v-if="form.errors.inventory_type"
+                        class="mt-1 text-xs text-rose-400"
+                    >
+                        {{ form.errors.inventory_type }}
+                    </p>
                 </div>
 
                 <div>

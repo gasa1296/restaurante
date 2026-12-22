@@ -3,6 +3,7 @@
 use App\Models\Area;
 use App\Models\DiningTable;
 use Database\Seeders\AreasAndTablesSeeder;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->seed(AreasAndTablesSeeder::class);
@@ -11,6 +12,7 @@ beforeEach(function () {
 test('areas and dining tables are seeded correctly', function () {
     expect(Area::count())->toBe(4);
     expect(DiningTable::count())->toBe(28);
+    expect(Schema::hasColumn('dining_tables', 'capacity'))->toBeFalse();
 
     $mainRoom = Area::where('name', 'Salón Principal')->first();
     expect($mainRoom)->not->toBeNull()

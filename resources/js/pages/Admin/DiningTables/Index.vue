@@ -109,7 +109,6 @@ const confirmBulkDelete = () => {
 const columns: AdminColumnDef[] = [
     { key: 'area_name', label: 'Área' },
     { key: 'identifier', label: 'Identificador', sortable: true },
-    { key: 'capacity', label: 'Capacidad', sortable: true, align: 'right' },
     { key: 'status', label: 'Estado', sortable: true },
     { key: 'position_x', label: 'Pos. X', sortable: true, align: 'right' },
     { key: 'position_y', label: 'Pos. Y', sortable: true, align: 'right' },
@@ -132,7 +131,7 @@ const columns: AdminColumnDef[] = [
     <AdminLayout title="Mesas">
         <AdminPageHeader
             title="Mesas"
-            subtitle="Configuración de mesas, capacidad y ubicación por área."
+            subtitle="Configuración de mesas y ubicación por área."
         >
             <template v-if="can_manage" #actions>
                 <Link

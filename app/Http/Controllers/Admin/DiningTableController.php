@@ -26,7 +26,7 @@ class DiningTableController extends Controller
         $perPage = (int) $request->integer('per_page', 15);
         $safePerPage = in_array($perPage, [10, 15, 25, 50], true) ? $perPage : 15;
 
-        $allowedSorts = ['identifier', 'capacity', 'status', 'position_x', 'position_y', 'created_at', 'updated_at'];
+        $allowedSorts = ['identifier', 'status', 'position_x', 'position_y', 'created_at', 'updated_at'];
         $sortColumn = in_array($sort, $allowedSorts, true) ? $sort : 'identifier';
 
         $query = DiningTable::query()->with('area')->withCount('activeOrders');
@@ -52,7 +52,6 @@ class DiningTableController extends Controller
                 'area_id' => $table->area_id,
                 'area_name' => $table->area->name ?? 'Sin área',
                 'identifier' => $table->identifier,
-                'capacity' => $table->capacity,
                 'status' => $table->status,
                 'position_x' => $table->position_x,
                 'position_y' => $table->position_y,
@@ -105,7 +104,6 @@ class DiningTableController extends Controller
                 'id' => $diningTable->id,
                 'area_id' => $diningTable->area_id,
                 'identifier' => $diningTable->identifier,
-                'capacity' => $diningTable->capacity,
                 'status' => $diningTable->status,
                 'position_x' => $diningTable->position_x,
                 'position_y' => $diningTable->position_y,

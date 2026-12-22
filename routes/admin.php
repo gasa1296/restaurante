@@ -9,7 +9,6 @@ use App\Http\Controllers\Admin\DiningTableController;
 use App\Http\Controllers\Admin\ExchangeRateController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\Admin\PrebillController;
 use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProductRecipeController;
 use App\Http\Controllers\Admin\RawMaterialController;
@@ -52,10 +51,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'module:admin'])->gr
     // Ventas & Operaciones
     Route::resource('orders', OrderController::class)->except(['show']);
 
-    // Immutable Fiscal / Prebill Documents
-    Route::get('/prebills', [PrebillController::class, 'index'])->name('prebills.index');
-    Route::get('/prebills/{prebill}', [PrebillController::class, 'show'])->whereNumber('prebill')->name('prebills.show');
-
+    // Immutable Fiscal Documents
     Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
     Route::get('/invoices/{invoice}', [InvoiceController::class, 'show'])->whereNumber('invoice')->name('invoices.show');
 

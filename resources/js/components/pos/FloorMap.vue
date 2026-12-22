@@ -187,7 +187,7 @@ const emit = defineEmits<{
                             </span>
                         </div>
                         <span v-else class="block text-xs text-slate-400">
-                            👥 Cap: {{ table.capacity }} pers.
+                            Toca para abrir mesa
                         </span>
                     </div>
 

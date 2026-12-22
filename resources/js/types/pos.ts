@@ -12,15 +12,6 @@ export interface TableItem {
     modifiers: Record<string, string | null | undefined> | null;
 }
 
-export interface PrebillInfo {
-    id: number;
-    code: string;
-    total: number;
-    items_count: number;
-    created_at: string;
-    print_url?: string;
-}
-
 export interface PrintDocument {
     type: string;
     id: number;
@@ -44,21 +35,12 @@ export interface ActiveOrder {
     customer_address?: string | null;
     customer_phone?: string | null;
     opened_at: string;
-    has_prebill?: boolean;
-    latest_prebill?: {
-        id: number;
-        code: string;
-        total: number;
-        print_url?: string;
-    } | null;
-    prebills?: PrebillInfo[];
     items: TableItem[];
 }
 
 export interface DiningTable {
     id: number;
     identifier: string;
-    capacity: number;
     status: string;
     position_x: number;
     position_y: number;

@@ -21,7 +21,6 @@ class SaveDiningTableRequest extends FormRequest
         return [
             'area_id' => ['required', 'integer', 'exists:areas,id'],
             'identifier' => ['required', 'string', 'max:100'],
-            'capacity' => ['required', 'integer', 'min:1'],
             'status' => [
                 'required',
                 Rule::in([
