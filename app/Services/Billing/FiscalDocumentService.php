@@ -10,7 +10,6 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\Currency\ExchangeRateService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class FiscalDocumentService
 {
@@ -218,20 +217,15 @@ class FiscalDocumentService
     }
 
     /**
-     * Build an ephemeral non-fiscal Prebill payload in memory from an Order.
-     * Prebills are strictly transient and are never persisted to the database.
+     * Build an ephemeral, strictly non-printable consumption review summary for on-screen verification.
+     * Complies with Art. 49 Prov. SNAT/2011/00071 and Art. 47 Prov. SNAT/2026/00093 (no printable prebill with amounts).
      *
      * @param  array<string, mixed>  $overrides
      * @return array<string, mixed>
      */
-    public function buildPrebillData(Order $order, ?User $user = null, array $overrides = []): array
+    public function buildScreenPrebillSummary(Order $order, ?User $user = null, array $overrides = []): array
     {
         $order->loadMissing(['diningTable', 'customer', 'items.product']);
-
-        $rawCode = isset($overrides['code']) && is_string($overrides['code']) ? trim($overrides['code']) : '';
-        $code = $rawCode !== '' && preg_match('/^[A-Z0-9\-]{4,40}$/', $rawCode) === 1
-            ? $rawCode
-            : 'PRE-'.date('Ymd').'-'.strtoupper(Str::random(6));
 
         $issuer = Setting::getFiscalIssuerData();
         $customer = $order->customer;
@@ -281,9 +275,12 @@ class FiscalDocumentService
         $eurRate = (float) ($rates['EUR'] ?? 49.5);
 
         return [
-            'document_type' => 'PRECUENTA - DOCUMENTO NO FISCAL',
+            'document_type' => 'REVISION DE CONSUMO EN PANTALLA - NO IMPRIMIBLE',
             'is_non_fiscal' => true,
-            'code' => $code,
+            'printable' => false,
+            'compliance_reference' => 'Art. 49 Providencia Administrativa SENIAT N° SNAT/2011/00071 / Art. 47 Providencia N° SNAT/2026/00093',
+            'legal_notice' => 'Consulta interna solo en pantalla. Prohibida su impresión o entrega al cliente como documento de cobro (Art. 49 SNAT/2011/00071 y Art. 47 SNAT/2026/00093). El único comprobante válido con montos es la Factura Fiscal.',
+            'order_id' => $order->id,
             'order_code' => $order->code,
             'table_identifier' => $order->diningTable !== null ? $order->diningTable->identifier : 'Barra / Llevar',
             'emitted_by' => $user !== null ? $user->name : 'Caja',

@@ -57,7 +57,7 @@ class SettingsSeeder extends Seeder
             value: '0212-9910000',
             label: 'Teléfono del Emisor',
             group: 'fiscal',
-            description: 'Número telefónico de contacto impreso en facturas y precuentas.'
+            description: 'Número telefónico de contacto impreso en facturas fiscales.'
         );
 
         Setting::setValue(

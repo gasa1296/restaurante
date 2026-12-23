@@ -19,18 +19,12 @@ const fmt = (value: number): string =>
             class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl"
         >
             <h2 class="text-sm font-black text-white">
-                {{
-                    document.kind === 'invoice'
-                        ? 'Identificación del Documento Fiscal y Datos del Emisor (SENIAT - Venezuela)'
-                        : 'Identificación de Precuenta (Documento No Fiscal) y Datos del Emisor'
-                }}
+                Identificación del Documento Fiscal y Datos del Emisor (SENIAT -
+                Venezuela)
             </h2>
             <p class="mt-0.5 text-xs text-slate-400">
-                {{
-                    document.kind === 'invoice'
-                        ? `${document.issuer.seniat_providence} — Datos del contribuyente emisor y numeración de control`
-                        : 'Estructura homologada con la factura fiscal venezolana — Este documento no tiene validez fiscal'
-                }}
+                {{ document.issuer.seniat_providence }} — Datos del
+                contribuyente emisor y numeración de control
             </p>
 
             <div
@@ -42,11 +36,7 @@ const fmt = (value: number): string =>
                     <span
                         class="block text-[11px] font-semibold text-slate-400"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? 'N° de Factura'
-                                : 'N° de Precuenta'
-                        }}
+                        N° de Factura
                     </span>
                     <span
                         class="mt-1 block font-mono text-sm font-bold text-amber-300"
@@ -56,7 +46,6 @@ const fmt = (value: number): string =>
                 </div>
 
                 <div
-                    v-if="document.kind === 'invoice'"
                     class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
                 >
                     <span class="block text-[11px] font-semibold text-slate-400"
@@ -70,39 +59,17 @@ const fmt = (value: number): string =>
                 </div>
 
                 <div
-                    v-else
-                    class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
-                >
-                    <span class="block text-[11px] font-semibold text-slate-400"
-                        >Comanda Asociada</span
-                    >
-                    <span
-                        class="mt-1 block font-mono text-sm font-bold text-white"
-                    >
-                        {{ document.order_code }}
-                    </span>
-                </div>
-
-                <div
                     class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
                 >
                     <span
                         class="block text-[11px] font-semibold text-slate-400"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? 'Serial Máquina Fiscal / Imprenta'
-                                : 'Atendido / Emitido Por'
-                        }}
+                        Serial Máquina Fiscal / Imprenta
                     </span>
                     <span
                         class="mt-1 block text-sm font-semibold text-slate-200"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? document.issuer.fiscal_machine_serial
-                                : document.emitted_by
-                        }}
+                        {{ document.issuer.fiscal_machine_serial }}
                     </span>
                 </div>
 
@@ -149,18 +116,10 @@ const fmt = (value: number): string =>
                     <span
                         class="block text-[11px] font-semibold text-slate-400"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? 'Condición de Operación'
-                                : 'Cantidad Total de Ítems'
-                        }}
+                        Condición de Operación
                     </span>
                     <span class="mt-1 block text-sm font-bold text-slate-200">
-                        {{
-                            document.kind === 'invoice'
-                                ? document.payment_condition
-                                : document.items_count
-                        }}
+                        {{ document.payment_condition }}
                     </span>
                 </div>
 
@@ -181,20 +140,12 @@ const fmt = (value: number): string =>
                     <span
                         class="block text-[11px] font-semibold text-slate-400"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? 'Comanda Asociada'
-                                : 'Mesa / Ubicación'
-                        }}
+                        Comanda Asociada
                     </span>
                     <span
                         class="mt-1 block font-mono text-sm font-bold text-slate-200"
                     >
-                        {{
-                            document.kind === 'invoice'
-                                ? document.order_code
-                                : document.table_identifier
-                        }}
+                        {{ document.order_code }}
                     </span>
                 </div>
             </div>
@@ -368,11 +319,7 @@ const fmt = (value: number): string =>
                     class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
                 >
                     <span class="block text-[11px] text-slate-400">
-                        {{
-                            document.kind === 'invoice'
-                                ? 'IGTF (3% Pagos en Divisas)'
-                                : 'IGTF Ref. (3% si paga en Divisas)'
-                        }}
+                        IGTF (3% Pagos en Divisas)
                     </span>
                     <span
                         class="mt-1 block font-mono text-sm font-bold text-amber-300"
@@ -384,11 +331,7 @@ const fmt = (value: number): string =>
                     class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3"
                 >
                     <span class="block text-[11px] font-bold text-amber-300">
-                        {{
-                            document.kind === 'invoice'
-                                ? 'Total Factura Fiscal'
-                                : 'Monto Total a Pagar'
-                        }}
+                        Total Factura Fiscal
                     </span>
                     <span
                         class="mt-1 block font-mono text-base font-black text-white"
@@ -532,11 +475,7 @@ const fmt = (value: number): string =>
                         </tr>
                         <tr class="bg-amber-950/30">
                             <td class="px-3 py-2 font-medium text-amber-300">
-                                {{
-                                    document.tax_breakdown.is_prebill
-                                        ? 'IGTF Referencial (3% si paga en Divisas)'
-                                        : 'IGTF Percibido (3% Pagos en Divisas)'
-                                }}
+                                IGTF Percibido (3% Pagos en Divisas)
                             </td>
                             <td
                                 class="px-3 py-2 text-center font-mono text-amber-400"
@@ -756,11 +695,7 @@ const fmt = (value: number): string =>
             class="rounded-2xl border border-slate-800 bg-slate-900/90 p-5 shadow-xl"
         >
             <h2 class="text-sm font-black text-white">
-                {{
-                    document.kind === 'invoice'
-                        ? 'Detalle de Renglones Facturados (Platillos y Bebidas)'
-                        : 'Detalle de Renglones en la Precuenta (Platillos y Bebidas)'
-                }}
+                Detalle de Renglones Facturados (Platillos y Bebidas)
             </h2>
             <p class="mt-0.5 text-xs text-slate-400">
                 Listado de ítems con indicador de alícuota fiscal venezolana:

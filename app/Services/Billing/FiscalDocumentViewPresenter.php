@@ -129,8 +129,7 @@ class FiscalDocumentViewPresenter
                 tax: (float) $invoice->tax,
                 total: (float) $invoice->total,
                 igtfAmount: (float) $invoice->igtf_amount,
-                exchangeRate: $exchangeRate,
-                isPrebill: false
+                exchangeRate: $exchangeRate
             ),
             'payment' => [
                 'method' => $invoice->payment_method,
@@ -158,8 +157,7 @@ class FiscalDocumentViewPresenter
         float $tax,
         float $total,
         float $igtfAmount,
-        float $exchangeRate,
-        bool $isPrebill
+        float $exchangeRate
     ): array {
         /** @var array<string, mixed> $tb */
         $tb = is_array($fiscalData) && is_array($fiscalData['tax_breakdown'] ?? null) ? $fiscalData['tax_breakdown'] : [];
@@ -171,7 +169,7 @@ class FiscalDocumentViewPresenter
 
         $computedIgtf = $igtfAmount > 0
             ? $igtfAmount
-            : (float) ($tb['igtf_amount'] ?? ($isPrebill ? round($total * 0.03, 2) : 0.0));
+            : (float) ($tb['igtf_amount'] ?? 0.0);
 
         return [
             'exempt_amount' => round((float) ($tb['exempt_amount'] ?? ($tax <= 0 ? $subtotal : 0)), 2),
@@ -182,13 +180,12 @@ class FiscalDocumentViewPresenter
             'subtotal_without_tax' => round((float) ($tb['subtotal_without_tax'] ?? max(0, $subtotal - $tax)), 2),
             'total_iva' => round($tax, 2),
             'total' => round($total, 2),
-            'igtf_base' => round((float) ($tb['igtf_base'] ?? ($isPrebill ? $total : 0)), 2),
+            'igtf_base' => round((float) ($tb['igtf_base'] ?? 0), 2),
             'igtf_amount' => round($computedIgtf, 2),
             'usd_rate' => round($usdRate, 2),
             'eur_rate' => round($eurRate, 2),
             'total_usd' => $usdRate > 0 ? round($total / $usdRate, 2) : 0.0,
             'total_eur' => $eurRate > 0 ? round($total / $eurRate, 2) : 0.0,
-            'is_prebill' => $isPrebill,
         ];
     }
 

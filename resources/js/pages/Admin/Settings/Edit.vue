@@ -44,8 +44,9 @@ const submit = () => {
                 </h2>
                 <p class="mt-0.5 text-xs text-slate-400">
                     Identificación tributaria oficial del restaurante impresa en
-                    todas las facturas y precuentas conforme a la Providencia
-                    Administrativa SENIAT SNAT/2011/00071.
+                    todas las facturas fiscales conforme a la Providencia
+                    Administrativa SENIAT SNAT/2011/00071 (hasta la entrada en
+                    vigencia plena de la Providencia SNAT/2026/00093).
                 </p>
 
                 <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -87,8 +87,8 @@ const submit = () => {
                         class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
                     />
                     <p class="mt-1 text-[11px] text-slate-400">
-                        Identificador fiscal obligatorio para emitir facturas y
-                        precuentas.
+                        Identificador fiscal obligatorio para emitir facturas
+                        fiscales.
                     </p>
                     <p
                         v-if="form.errors.identification_number"

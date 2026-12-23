@@ -25,12 +25,7 @@ const emit = defineEmits<{
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="text-base font-bold text-white sm:text-lg">
-                            🖨️
-                            {{
-                                document.type === 'invoice'
-                                    ? 'Factura Fiscal Emitida'
-                                    : 'Precuenta Generada'
-                            }}
+                            🖨️ Factura Fiscal Emitida
                         </span>
                         <span
                             class="rounded border border-amber-500/50 bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300 uppercase"

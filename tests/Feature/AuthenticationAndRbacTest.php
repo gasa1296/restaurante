@@ -52,9 +52,11 @@ test('waiter cannot prebill or charge orders', function () {
     $table = DiningTable::first();
     $order = app(CreateOrderAction::class)->execute($this->waiter, Order::TYPE_DINE_IN, $table);
 
-    // Prebill attempt by waiter returns 403
-    $this->post("/pos/orders/{$order->id}/prebill")->assertForbidden();
-    $this->get("/pos/orders/{$order->id}/prebill/print")->assertForbidden();
+    // Screen-only prebill review attempt by waiter returns 403
+    $this->getJson("/pos/orders/{$order->id}/prebill-review")->assertForbidden();
+
+    // Printable prebill route is removed (SENIAT Prov. 0071 / 00093)
+    $this->get("/pos/orders/{$order->id}/prebill/print")->assertNotFound();
 
     // Charge attempt by waiter returns 403
     $this->post("/pos/orders/{$order->id}/charge", [

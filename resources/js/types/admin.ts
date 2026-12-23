@@ -240,7 +240,7 @@ export interface InvoiceRow {
 }
 
 export interface FiscalDocumentDetail {
-    kind: 'invoice' | 'prebill';
+    kind: 'invoice';
     id: number;
     document_number: string;
     control_number: string | null;
@@ -290,7 +290,6 @@ export interface FiscalDocumentDetail {
         eur_rate: number;
         total_usd: number;
         total_eur: number;
-        is_prebill: boolean;
     };
     payment: {
         method: string;

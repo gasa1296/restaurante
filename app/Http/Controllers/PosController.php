@@ -304,71 +304,36 @@ class PosController extends Controller
         return back();
     }
 
-    public function prebill(Request $request, Order $order): RedirectResponse
+    /**
+     * Strictly non-printable, ephemeral on-screen consumption review (Art. 49 Prov. 0071 / Art. 47 Prov. 00093).
+     * Never persists to the database and never generates a printable PDF.
+     */
+    public function prebillReview(Request $request, Order $order): JsonResponse
     {
         $user = $request->user();
         abort_unless(
             $user instanceof User && $user->is_active && $user->can('pos.print-prebill'),
             403,
-            'No autorizado para emitir precuentas. Acción reservada al cajero y administradores.'
+            'No autorizado para revisar la cuenta. Acción reservada al cajero y administradores.'
         );
 
         if (! in_array($order->status, [Order::STATUS_ACTIVE, Order::STATUS_BILLED], true)) {
-            abort(403, 'No se puede emitir una precuenta de una orden cerrada o cancelada.');
+            abort(403, 'No se puede revisar la cuenta de una orden cerrada o cancelada.');
         }
 
-        if (! $order->items()->exists()) {
-            return back()->withErrors(['prebill' => 'No se puede emitir una precuenta de una orden sin productos.']);
-        }
-
-        $order = $this->calculateOrderTotals->execute($order);
-
-        // Prebills are strictly ephemeral: built in memory for printing and NEVER stored in the database.
-        $customerOverrides = [];
-        foreach (['customer_name', 'customer_identification', 'customer_address', 'customer_phone'] as $key) {
-            $value = trim((string) $request->input($key, ''));
-            if ($value !== '') {
-                $customerOverrides[$key] = $value;
-            }
-        }
-
-        $prebill = $this->fiscalDocumentService->buildPrebillData($order, $user, $customerOverrides);
-        $code = (string) $prebill['code'];
-        $printData = $this->printService->getPrebillPrintData($order, $code, $customerOverrides);
-
-        return back()
-            ->with('success', "Precuenta ({$code}) generada para impresión.")
-            ->with('print_document', $printData);
-    }
-
-    public function printPrebill(Request $request, Order $order): HttpResponse
-    {
-        $user = $request->user();
         abort_unless(
-            $user instanceof User && $user->is_active && $user->can('pos.print-prebill'),
-            403,
-            'No autorizado para imprimir precuentas.'
+            $order->items()->exists(),
+            422,
+            'No se puede revisar la cuenta de una orden sin productos.'
         );
-
-        if (! in_array($order->status, [Order::STATUS_ACTIVE, Order::STATUS_BILLED], true)) {
-            abort(403, 'No se puede imprimir una precuenta de una orden cerrada o cancelada.');
-        }
-
-        abort_unless($order->items()->exists(), 422, 'No se puede imprimir una precuenta de una orden sin productos.');
 
         $order = $this->calculateOrderTotals->execute($order);
 
-        $overrides = [];
-        foreach (['code', 'customer_name', 'customer_identification', 'customer_address', 'customer_phone'] as $key) {
-            $value = trim((string) $request->query($key, ''));
-            if ($value !== '') {
-                $overrides[$key] = $value;
-            }
-        }
+        $summary = $this->fiscalDocumentService->buildScreenPrebillSummary($order, $user);
 
-        $prebill = $this->fiscalDocumentService->buildPrebillData($order, $user, $overrides);
-
-        return $this->printService->renderPrebill($prebill);
+        return response()
+            ->json(['summary' => $summary])
+            ->header('Cache-Control', 'no-store');
     }
 
     public function deliverItem(Request $request, Order $order, OrderItem $item): RedirectResponse

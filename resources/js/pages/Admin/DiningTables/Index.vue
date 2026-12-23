@@ -58,7 +58,7 @@ const statusBadge = (status: string) => {
             };
         case 'billed':
             return {
-                label: 'Precuenta',
+                label: 'Por cobrar',
                 cls: 'border-sky-500/40 bg-sky-500/15 text-sky-300',
             };
         case 'dirty':

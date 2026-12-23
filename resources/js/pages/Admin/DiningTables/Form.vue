@@ -109,7 +109,7 @@ const submit = () => {
                     >
                         <option value="available">Disponible</option>
                         <option value="occupied">Ocupada</option>
-                        <option value="billed">Precuenta emitida</option>
+                        <option value="billed">Por cobrar</option>
                         <option value="dirty">Sucia / En limpieza</option>
                         <option value="reserved">Reservada</option>
                     </select>

@@ -65,7 +65,7 @@ const statusBadge = (status: string) => {
             };
         case 'billed':
             return {
-                label: 'Precuenta Emitida',
+                label: 'Por cobrar',
                 cls: 'border-sky-500/40 bg-sky-500/15 text-sky-300',
             };
         case 'paid':
@@ -166,7 +166,7 @@ const columns: AdminColumnDef[] = [
                 >
                     <option value="">Todos los estados</option>
                     <option value="active">Abiertas / En Curso</option>
-                    <option value="billed">Precuenta Emitida</option>
+                    <option value="billed">Por cobrar</option>
                     <option value="paid">Cobradas / Cerradas</option>
                     <option value="cancelled">Canceladas</option>
                 </select>

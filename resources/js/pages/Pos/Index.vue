@@ -9,6 +9,7 @@ import OrderTicket from '@/components/pos/OrderTicket.vue';
 import PaymentModal from '@/components/pos/PaymentModal.vue';
 import PinModal from '@/components/pos/PinModal.vue';
 import PosHeader from '@/components/pos/PosHeader.vue';
+import PrebillReviewModal from '@/components/pos/PrebillReviewModal.vue';
 import PrintPreviewModal from '@/components/pos/PrintPreviewModal.vue';
 import ProductCatalog from '@/components/pos/ProductCatalog.vue';
 import ToastContainer from '@/components/pos/ToastContainer.vue';
@@ -23,6 +24,7 @@ import type {
     PosAuthUser,
     PrintDocument,
     Product,
+    ScreenPrebillSummary,
     TableItem,
 } from '@/types/pos';
 
@@ -91,11 +93,13 @@ const showPaymentModal = ref(false);
 const showItemModifierModal = ref(false);
 const showPinModal = ref(false);
 const showCashModal = ref(false);
+const showPrebillReviewModal = ref(false);
 const showPrintModal = ref(false);
 
 const selectedProductToAdd = ref<Product | null>(null);
 const pendingTableToUnlock = ref<DiningTable | null>(null);
 const unlockedTableIds = ref<number[]>([]);
+const activePrebillSummary = ref<ScreenPrebillSummary | null>(null);
 const activePrintDocument = ref<PrintDocument | null>(null);
 const lastPrintedDocKey = ref<string | null>(null);
 
@@ -287,13 +291,43 @@ function dispatchToKitchen() {
     );
 }
 
-function printPrebill() {
+async function openPrebillReview() {
     if (!activeOrder.value) return;
-    router.post(
-        `/pos/orders/${activeOrder.value.id}/prebill`,
-        {},
-        { preserveScroll: true },
-    );
+
+    try {
+        const response = await fetch(
+            `/pos/orders/${activeOrder.value.id}/prebill-review`,
+            {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+            },
+        );
+
+        const data = (await response.json()) as {
+            summary?: ScreenPrebillSummary;
+            message?: string;
+        };
+
+        if (!response.ok || !data.summary) {
+            toast.error(
+                data.message ||
+                    'No se pudo cargar la revisión de consumo en pantalla.',
+            );
+            return;
+        }
+
+        activePrebillSummary.value = data.summary;
+        showPrebillReviewModal.value = true;
+    } catch {
+        toast.error('Error de conexión al consultar la revisión de consumo.');
+    }
+}
+
+function proceedFromReviewToPayment() {
+    showPrebillReviewModal.value = false;
+    showPaymentModal.value = true;
 }
 
 function deliverItem(item: TableItem) {
@@ -376,7 +410,7 @@ function deliverAllReadyItems() {
                 @deliver-all-ready="deliverAllReadyItems"
                 @remove-item="removeItem"
                 @dispatch-to-kitchen="dispatchToKitchen"
-                @print-prebill="printPrebill"
+                @review-account="openPrebillReview"
                 @open-payment="showPaymentModal = true"
             />
 
@@ -500,6 +534,14 @@ function deliverAllReadyItems() {
             :eur-rate="eurRate"
             :payment-methods="payment_methods"
             @close="showPaymentModal = false"
+        />
+
+        <PrebillReviewModal
+            :show="showPrebillReviewModal"
+            :summary="activePrebillSummary"
+            :can-charge="Boolean(auth_user.can_charge)"
+            @close="showPrebillReviewModal = false"
+            @proceed-to-payment="proceedFromReviewToPayment"
         />
 
         <PrintPreviewModal

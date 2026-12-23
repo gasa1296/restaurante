@@ -29,7 +29,7 @@ beforeEach(function () {
     $this->mesero = User::where('email', 'mesero@restaurant.com')->first();
 });
 
-test('prebill is generated on the fly without persisting to database, preserves table and order active status, and renders valid PDF', function () {
+test('printable prebills are disabled per SENIAT Prov. 0071/00093 and screen-only review returns non-printable summary without persisting', function () {
     $this->actingAs($this->cajero);
 
     $table = DiningTable::first();
@@ -42,33 +42,29 @@ test('prebill is generated on the fly without persisting to database, preserves 
         ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
         ->and(Schema::hasTable('prebills'))->toBeFalse();
 
-    // Issue prebill
-    $response = $this->post("/pos/orders/{$order->id}/prebill");
-    $response->assertRedirect();
-    $response->assertSessionHas('print_document');
+    // Printable prebill routes must not exist (Art. 49 Prov. SNAT/2011/00071 / Art. 47 Prov. SNAT/2026/00093)
+    $this->post("/pos/orders/{$order->id}/prebill")->assertNotFound();
+    $this->get("/pos/orders/{$order->id}/prebill/print")->assertNotFound();
+
+    // Screen-only review returns non-printable JSON summary with explicit SENIAT notice
+    $reviewResponse = $this->getJson("/pos/orders/{$order->id}/prebill-review");
+    $reviewResponse->assertSuccessful();
+    expect($reviewResponse->headers->get('Cache-Control'))->toContain('no-store');
+
+    $summary = $reviewResponse->json('summary');
+    expect($summary)->toBeArray()
+        ->and($summary['is_non_fiscal'])->toBeTrue()
+        ->and($summary['printable'])->toBeFalse()
+        ->and($summary['compliance_reference'])->toContain('SNAT/2011/00071')
+        ->and($summary['compliance_reference'])->toContain('SNAT/2026/00093')
+        ->and($summary['order_code'])->toEqual($order->code)
+        ->and($summary['items'])->not->toBeEmpty()
+        ->and((float) $summary['total'])->toEqual((float) $order->fresh()->total);
 
     // Verify table and order status remain UNCHANGED and no prebills table exists
     expect($table->fresh()->status)->toEqual(DiningTable::STATUS_OCCUPIED)
         ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
         ->and(Schema::hasTable('prebills'))->toBeFalse();
-
-    // Verify automatic print payload matches configured print method (pdf)
-    $printDoc = session('print_document');
-    expect($printDoc)->toBeArray()
-        ->and($printDoc['type'])->toEqual('prebill')
-        ->and($printDoc['id'])->toEqual($order->id)
-        ->and($printDoc['code'])->toStartWith('PRE-')
-        ->and($printDoc['method'])->toEqual(Setting::getInvoicePrintMethod())
-        ->and($printDoc['method'])->toEqual('pdf')
-        ->and($printDoc['url'])->toContain("/pos/orders/{$order->id}/prebill/print");
-
-    // Verify PDF endpoint renders valid PDF binary on the fly
-    $pdfResponse = $this->get($printDoc['url']);
-    $pdfResponse->assertSuccessful();
-    expect($pdfResponse->headers->get('Content-Type'))->toContain('application/pdf')
-        ->and($pdfResponse->getContent())->toStartWith('%PDF-1.4')
-        ->and($pdfResponse->getContent())->toContain('DOCUMENTO NO FISCAL')
-        ->and($pdfResponse->getContent())->toContain($printDoc['code']);
 });
 
 test('charging an order triggers automatic invoice print according to configured print method and renders valid PDF document', function () {
@@ -214,10 +210,10 @@ test('admin orders panel renders without prebills persistence and admin prebills
     $table = DiningTable::first();
     $product = Product::where('inventory_type', '!=', Product::TYPE_RAW_MATERIAL)->first();
 
-    // Create an order and trigger ephemeral prebill
+    // Create an order and trigger screen-only review
     $order = app(CreateOrderAction::class)->execute($this->mesero, Order::TYPE_DINE_IN, $table);
     app(AddOrderItemAction::class)->execute($order, $product, 3);
-    $this->actingAs($this->cajero)->post("/pos/orders/{$order->id}/prebill")->assertRedirect();
+    $this->actingAs($this->cajero)->getJson("/pos/orders/{$order->id}/prebill-review")->assertSuccessful();
 
     // Test Orders resource panel
     $responseOrders = $this->actingAs($admin)->get('/admin/orders');

@@ -170,26 +170,26 @@ test('per-product IVA is applied accurately to orders, prebills, and invoices', 
         ->and($order->tax)->toEqual(31.29)
         ->and($order->total)->toEqual(290.00);
 
-    // Test ephemeral Prebill generation preserves per-product IVA without DB storage
+    // Test screen-only consumption review preserves per-product IVA without DB storage or PDF printing
     expect(Schema::hasTable('prebills'))->toBeFalse();
 
-    $prebillResponse = $this->actingAs($this->cashier)
-        ->post("/pos/orders/{$order->id}/prebill");
-    $prebillResponse->assertRedirect()
-        ->assertSessionHas('print_document');
+    $reviewResponse = $this->actingAs($this->cashier)
+        ->getJson("/pos/orders/{$order->id}/prebill-review");
+    $reviewResponse->assertSuccessful();
 
-    $printDoc = session('print_document');
-    $pdfResponse = $this->actingAs($this->cashier)->get($printDoc['url']);
-    $pdfResponse->assertSuccessful();
-    expect($pdfResponse->headers->get('Content-Type'))->toContain('application/pdf');
-
-    $prebill = app(FiscalDocumentService::class)->buildPrebillData($order, $this->cashier);
+    $prebill = $reviewResponse->json('summary');
     expect($prebill)->toBeArray()
+        ->and($prebill['printable'])->toBeFalse()
+        ->and($prebill['is_non_fiscal'])->toBeTrue()
         ->and((float) $prebill['subtotal'])->toEqual(290.00)
         ->and((float) $prebill['tax'])->toEqual(31.29)
         ->and((float) $prebill['taxable_base'])->toEqual(218.71)
         ->and((float) $prebill['exempt_amount'])->toEqual(40.00)
         ->and((float) $prebill['total'])->toEqual(290.00);
+
+    $serviceSummary = app(FiscalDocumentService::class)->buildScreenPrebillSummary($order, $this->cashier);
+    expect($serviceSummary['printable'])->toBeFalse()
+        ->and((float) $serviceSummary['tax'])->toEqual(31.29);
 
     // Verify in-memory items contain individual tax rates and extracted LIVA taxes
     $snapshot = collect($prebill['items']);

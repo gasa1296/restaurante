@@ -105,17 +105,17 @@ test('cashier can prebill and charge order via POS', function () {
 
     $table->update(['status' => DiningTable::STATUS_OCCUPIED]);
 
-    // Prebill is strictly ephemeral and does NOT change table or order status
-    $prebillResponse = $this->post("/pos/orders/{$order->id}/prebill");
-    $prebillResponse->assertRedirect()
-        ->assertSessionHas('print_document');
+    // Screen-only prebill review is strictly non-printable and does NOT change table or order status
+    $reviewResponse = $this->getJson("/pos/orders/{$order->id}/prebill-review");
+    $reviewResponse->assertSuccessful();
 
-    $printDoc = session('print_document');
+    $summary = $reviewResponse->json('summary');
     expect($table->fresh()->status)->toEqual(DiningTable::STATUS_OCCUPIED)
         ->and($order->fresh()->status)->toEqual(Order::STATUS_ACTIVE)
         ->and(Schema::hasTable('prebills'))->toBeFalse()
-        ->and($printDoc['type'])->toEqual('prebill')
-        ->and($printDoc['code'])->toStartWith('PRE-');
+        ->and($summary['is_non_fiscal'])->toBeTrue()
+        ->and($summary['printable'])->toBeFalse()
+        ->and($summary['order_code'])->toEqual($order->code);
 
     // Charge with cash
     $total = (float) $order->fresh()->total;

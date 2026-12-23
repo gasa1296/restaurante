@@ -182,7 +182,7 @@ test('admin can view invoice detail with full venezuelan fiscal fields', functio
         );
 });
 
-test('prebill mirrors venezuelan invoice structure in memory and cannot be stored in database', function () {
+test('screen-only prebill summary mirrors venezuelan LIVA structure, is non-printable, and cannot be stored in database', function () {
     expect(Schema::hasTable('prebills'))->toBeFalse()
         ->and(class_exists('App\\Models\\Prebill'))->toBeFalse();
 
@@ -190,7 +190,7 @@ test('prebill mirrors venezuelan invoice structure in memory and cannot be store
         ->get('/admin/prebills')
         ->assertNotFound();
 
-    $prebill = app(FiscalDocumentService::class)->buildPrebillData($this->order, $this->admin);
+    $prebill = app(FiscalDocumentService::class)->buildScreenPrebillSummary($this->order, $this->admin);
 
     expect($prebill['issuer']['rif'])->toEqual($this->invoice->issuer_rif)
         ->and($prebill['issuer']['business_name'])->toEqual($this->invoice->issuer_business_name)
@@ -200,5 +200,8 @@ test('prebill mirrors venezuelan invoice structure in memory and cannot be store
         ->and((float) $prebill['taxable_base'])->toEqual(252.00)
         ->and((float) $prebill['exempt_amount'])->toEqual(0.00)
         ->and((float) $prebill['igtf_amount'])->toEqual(9.60)
-        ->and($prebill['is_non_fiscal'])->toBeTrue();
+        ->and($prebill['is_non_fiscal'])->toBeTrue()
+        ->and($prebill['printable'])->toBeFalse()
+        ->and($prebill['compliance_reference'])->toContain('SNAT/2011/00071')
+        ->and($prebill['compliance_reference'])->toContain('SNAT/2026/00093');
 });

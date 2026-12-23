@@ -20,8 +20,7 @@ Route::prefix('pos')->name('pos.')->middleware(['auth', 'module:pos'])->group(fu
     Route::post('/orders/{order}/items', [PosController::class, 'addItem'])->name('orders.add-item');
     Route::delete('/orders/{order}/items/{item}', [PosController::class, 'removeItem'])->name('orders.remove-item');
     Route::post('/orders/{order}/dispatch', [PosController::class, 'dispatchOrder'])->name('orders.dispatch');
-    Route::post('/orders/{order}/prebill', [PosController::class, 'prebill'])->name('orders.prebill');
-    Route::get('/orders/{order}/prebill/print', [PosController::class, 'printPrebill'])->name('orders.prebill.print');
+    Route::get('/orders/{order}/prebill-review', [PosController::class, 'prebillReview'])->name('orders.prebill-review');
     Route::post('/orders/{order}/charge', [PosController::class, 'charge'])->name('orders.charge');
     Route::get('/invoices/{invoice}/print', [PosController::class, 'printInvoice'])->name('invoices.print');
     Route::post('/orders/{order}/items/{item}/deliver', [PosController::class, 'deliverItem'])->name('orders.deliver-item');

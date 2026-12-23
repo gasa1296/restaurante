@@ -23,7 +23,7 @@ const emit = defineEmits<{
     deliverAllReady: [];
     removeItem: [item: TableItem];
     dispatchToKitchen: [];
-    printPrebill: [];
+    reviewAccount: [];
     openPayment: [];
 }>();
 
@@ -353,17 +353,17 @@ function requestRemove(item: TableItem) {
                 <button
                     v-if="authUser.can_prebill"
                     type="button"
-                    @click="emit('printPrebill')"
+                    @click="emit('reviewAccount')"
                     class="flex min-h-[52px] cursor-pointer flex-col items-center justify-center rounded-xl bg-blue-600 px-2 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-blue-500 active:scale-95"
                 >
-                    <span>🧾 Precuenta</span>
-                    <span class="text-[10px] font-normal">Imprimir</span>
+                    <span>👁️ Revisar</span>
+                    <span class="text-[10px] font-normal">Solo pantalla</span>
                 </button>
                 <div
                     v-else
                     class="flex min-h-[52px] cursor-not-allowed flex-col items-center justify-center rounded-xl bg-slate-800/50 px-2 py-2.5 text-xs font-bold text-slate-500"
                 >
-                    <span>🔒 Precuenta</span>
+                    <span>🔒 Revisar</span>
                     <span class="text-[10px] font-normal">Solo Caja</span>
                 </div>
 

@@ -13,11 +13,79 @@ export interface TableItem {
 }
 
 export interface PrintDocument {
-    type: string;
+    type: 'invoice';
     id: number;
     code: string;
     method: string;
     url: string;
+}
+
+export interface ScreenPrebillItem {
+    id: number;
+    product_id: number;
+    sku: string;
+    name: string;
+    quantity: number;
+    unit_price: number;
+    subtotal: number;
+    tax_rate: number;
+    tax_code: string;
+    tax: number;
+    modifiers: Record<string, string | null | undefined> | null;
+}
+
+export interface ScreenPrebillSummary {
+    document_type: string;
+    is_non_fiscal: true;
+    printable: false;
+    compliance_reference: string;
+    legal_notice: string;
+    order_id: number;
+    order_code: string;
+    table_identifier: string;
+    emitted_by: string;
+    generated_at: string;
+    issuer: {
+        business_name: string;
+        rif: string;
+        address: string;
+        phone: string;
+        seniat_providence: string;
+    };
+    customer: {
+        name: string;
+        identification: string;
+        address: string;
+        phone: string;
+    };
+    subtotal: number;
+    discount: number;
+    tax: number;
+    tip: number;
+    exempt_amount: number;
+    taxable_base: number;
+    igtf_amount: number;
+    total: number;
+    items_count: number;
+    items: ScreenPrebillItem[];
+    tax_breakdown: {
+        exempt_amount: number;
+        taxable_base_general: number;
+        tax_amount_general: number;
+        taxable_base_reduced: number;
+        tax_amount_reduced: number;
+        taxable_base_total: number;
+        subtotal_without_tax: number;
+        total_iva: number;
+        igtf_referential_base?: number;
+        igtf_referential_amount?: number;
+    };
+    exchange_rates: {
+        USD: number;
+        EUR: number;
+        total_usd: number;
+        total_eur: number;
+    };
 }
 
 export interface ActiveOrder {

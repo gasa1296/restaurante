@@ -163,7 +163,7 @@ const emit = defineEmits<{
                                     ? 'Libre'
                                     : table.status === 'occupied'
                                       ? 'Ocupada'
-                                      : 'Precuenta'
+                                      : 'Por cobrar'
                             }}
                         </span>
                     </div>

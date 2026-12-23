@@ -228,7 +228,7 @@ const confirmDelete = () => {
                         class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
                     >
                         <option value="active">Abierta / En Curso</option>
-                        <option value="billed">Precuenta Emitida</option>
+                        <option value="billed">Por cobrar</option>
                         <option value="paid">Cobrada / Pagada</option>
                         <option value="cancelled">Cancelada</option>
                     </select>

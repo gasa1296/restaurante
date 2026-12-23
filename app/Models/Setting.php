@@ -118,7 +118,7 @@ class Setting extends Model
     }
 
     /**
-     * Get the Venezuelan fiscal issuer (restaurant) identification data for invoices and prebills.
+     * Get the Venezuelan fiscal issuer (restaurant) identification data for fiscal invoices.
      *
      * @return array{business_name: string, rif: string, address: string, phone: string, fiscal_machine_serial: string, seniat_providence: string}
      */
