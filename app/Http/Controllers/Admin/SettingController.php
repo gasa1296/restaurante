@@ -31,6 +31,7 @@ class SettingController extends Controller
                 Setting::KEY_SENIAT_PROVIDENCE => $issuer['seniat_providence'],
                 Setting::KEY_PAGO_MOVIL_BANKS => Setting::getPagoMovilBanks(),
                 Setting::KEY_CARD_BANKS => Setting::getCardBanks(),
+                Setting::KEY_TRANSFER_BANKS => Setting::getTransferBanks(),
             ],
             'availablePrintMethods' => Setting::availablePrintMethods(),
         ]);
@@ -114,6 +115,12 @@ class SettingController extends Controller
             /** @var array<int, mixed> $cardBanks */
             $cardBanks = is_array($state[Setting::KEY_CARD_BANKS]) ? $state[Setting::KEY_CARD_BANKS] : [];
             Setting::setCardBanks($cardBanks);
+        }
+
+        if (array_key_exists(Setting::KEY_TRANSFER_BANKS, $state)) {
+            /** @var array<int, mixed> $transferBanks */
+            $transferBanks = is_array($state[Setting::KEY_TRANSFER_BANKS]) ? $state[Setting::KEY_TRANSFER_BANKS] : [];
+            Setting::setTransferBanks($transferBanks);
         }
 
         return back()->with('success', 'Configuraciones actualizadas correctamente.');

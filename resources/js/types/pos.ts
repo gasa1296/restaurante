@@ -174,6 +174,7 @@ export interface PaymentMethodMeta {
 export interface PaymentBanksConfig {
     pago_movil: string[];
     card: string[];
+    transfer: string[];
 }
 
 export interface SplitPaymentLine {

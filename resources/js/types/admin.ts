@@ -343,6 +343,7 @@ export interface AdminSettings {
     seniat_providence: string;
     pago_movil_banks: string[];
     card_banks: string[];
+    transfer_banks: string[];
 }
 
 export interface AdminColumnDef {

@@ -21,15 +21,16 @@ const form = useForm({
     report_print_method: props.settings.report_print_method,
     pago_movil_banks: [...(props.settings.pago_movil_banks ?? [])],
     card_banks: [...(props.settings.card_banks ?? [])],
+    transfer_banks: [...(props.settings.transfer_banks ?? [])],
 });
 
 const newPagoMovilBank = ref('');
 const newCardBank = ref('');
+const newTransferBank = ref('');
 
-const addBank = (
-    listKey: 'pago_movil_banks' | 'card_banks',
-    rawValue: string,
-) => {
+type BankListKey = 'pago_movil_banks' | 'card_banks' | 'transfer_banks';
+
+const addBank = (listKey: BankListKey, rawValue: string) => {
     const trimmed = rawValue.trim();
     if (!trimmed) return;
 
@@ -43,15 +44,14 @@ const addBank = (
 
     if (listKey === 'pago_movil_banks') {
         newPagoMovilBank.value = '';
-    } else {
+    } else if (listKey === 'card_banks') {
         newCardBank.value = '';
+    } else {
+        newTransferBank.value = '';
     }
 };
 
-const removeBank = (
-    listKey: 'pago_movil_banks' | 'card_banks',
-    index: number,
-) => {
+const removeBank = (listKey: BankListKey, index: number) => {
     form[listKey] = form[listKey].filter((_, idx) => idx !== index);
 };
 
@@ -61,6 +61,9 @@ const submit = () => {
     }
     if (newCardBank.value.trim()) {
         addBank('card_banks', newCardBank.value);
+    }
+    if (newTransferBank.value.trim()) {
+        addBank('transfer_banks', newTransferBank.value);
     }
 
     form.put('/admin/settings', {
@@ -73,7 +76,7 @@ const submit = () => {
     <AdminLayout title="Configuraciones del Sistema">
         <AdminPageHeader
             title="Configuraciones del Sistema"
-            subtitle="Datos fiscales del emisor (SENIAT - Venezuela), bancos receptores de Pago Móvil / Punto de Venta y métodos de impresión predeterminados."
+            subtitle="Datos fiscales del emisor (SENIAT - Venezuela), bancos receptores de Pago Móvil / Punto de Venta / Transferencia Bancaria y métodos de impresión predeterminados."
         />
 
         <form class="space-y-6" @submit.prevent="submit">
@@ -298,16 +301,17 @@ const submit = () => {
                 class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 shadow-xl"
             >
                 <h2 class="text-base font-black text-white">
-                    Bancos Receptores (Pago Móvil y Punto de Venta / Tarjeta)
+                    Bancos Receptores (Pago Móvil, Punto de Venta y
+                    Transferencia Bancaria)
                 </h2>
                 <p class="mt-0.5 text-xs text-slate-400">
                     Configure por separado los bancos donde el restaurante
-                    recibe pagos por Pago Móvil y por Punto de Venta / Tarjeta.
-                    Estas listas aparecerán como opciones seleccionables al
-                    cobrar en el POS.
+                    recibe pagos por Pago Móvil, Punto de Venta / Tarjeta y
+                    Transferencia Bancaria. Estas listas aparecerán como
+                    opciones seleccionables al cobrar en el POS.
                 </p>
 
-                <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+                <div class="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-3">
                     <!-- Pago Móvil Banks -->
                     <div
                         class="flex flex-col rounded-xl border border-slate-800 bg-slate-950/70 p-4"
@@ -456,6 +460,81 @@ const submit = () => {
                                     class="cursor-pointer text-slate-400 transition hover:text-rose-400"
                                     :title="`Eliminar ${bank}`"
                                     @click="removeBank('card_banks', idx)"
+                                >
+                                    ✕
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Bank Transfer Banks -->
+                    <div
+                        class="flex flex-col rounded-xl border border-slate-800 bg-slate-950/70 p-4"
+                    >
+                        <div class="mb-3 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-sm font-bold text-white">
+                                    🏦 Bancos para Transferencia Bancaria
+                                </h3>
+                                <p class="text-[11px] text-slate-400">
+                                    Opciones mostradas al seleccionar el método
+                                    Transferencia Bancaria.
+                                </p>
+                            </div>
+                            <span
+                                class="rounded-full border border-slate-700 bg-slate-900 px-2.5 py-0.5 text-[11px] font-bold text-emerald-300"
+                            >
+                                {{ form.transfer_banks.length }}
+                            </span>
+                        </div>
+
+                        <div class="flex gap-2">
+                            <input
+                                v-model="newTransferBank"
+                                type="text"
+                                maxlength="120"
+                                placeholder="Ej: Banesco, Provincial, Mercantil..."
+                                class="flex-1 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                                @keydown.enter.prevent="
+                                    addBank('transfer_banks', newTransferBank)
+                                "
+                            />
+                            <button
+                                type="button"
+                                class="cursor-pointer rounded-xl bg-emerald-500/20 px-3.5 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/30"
+                                @click="
+                                    addBank('transfer_banks', newTransferBank)
+                                "
+                            >
+                                + Agregar
+                            </button>
+                        </div>
+
+                        <p
+                            v-if="form.errors.transfer_banks"
+                            class="mt-1.5 text-xs text-rose-400"
+                        >
+                            {{ form.errors.transfer_banks }}
+                        </p>
+
+                        <div
+                            v-if="form.transfer_banks.length === 0"
+                            class="mt-4 rounded-lg border border-dashed border-slate-800 bg-slate-900/50 px-3 py-4 text-center text-xs text-slate-500"
+                        >
+                            Sin bancos configurados para Transferencia Bancaria.
+                        </div>
+                        <ul v-else class="mt-3 flex flex-wrap gap-2">
+                            <li
+                                v-for="(bank, idx) in form.transfer_banks"
+                                :key="`${bank}-${idx}`"
+                                class="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-100"
+                            >
+                                <span>{{ bank }}</span>
+                                <button
+                                    type="button"
+                                    class="cursor-pointer text-slate-400 transition hover:text-rose-400"
+                                    :title="`Eliminar ${bank}`"
+                                    @click="removeBank('transfer_banks', idx)"
                                 >
                                     ✕
                                 </button>

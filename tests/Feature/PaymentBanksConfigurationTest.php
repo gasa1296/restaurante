@@ -60,7 +60,7 @@ function createOpenOrderForBankTests(User $user, int $quantity = 1): Order
     return $order->fresh(['items.product']);
 }
 
-test('admin can configure separate pago movil and card bank lists with normalization and exposes them to pos', function () {
+test('admin can configure separate pago movil, card and transfer bank lists with normalization and exposes them to pos', function () {
     $admin = User::where('email', 'admin@restaurant.com')->firstOrFail();
 
     $this->actingAs($admin)
@@ -75,11 +75,13 @@ test('admin can configure separate pago movil and card bank lists with normaliza
             'report_print_method' => 'pdf',
             'pago_movil_banks' => ['  Banesco  ', 'banesco', '', 'Mercantil', 'Banco de Venezuela'],
             'card_banks' => ['Bancamiga', '  bancamiga ', 'BBVA Provincial', '   '],
+            'transfer_banks' => ['  Bancaribe ', 'bancaribe', 'Banco Exterior', ''],
         ])
         ->assertRedirect();
 
     expect(Setting::getPagoMovilBanks())->toEqual(['Banesco', 'Mercantil', 'Banco de Venezuela'])
-        ->and(Setting::getCardBanks())->toEqual(['Bancamiga', 'BBVA Provincial']);
+        ->and(Setting::getCardBanks())->toEqual(['Bancamiga', 'BBVA Provincial'])
+        ->and(Setting::getTransferBanks())->toEqual(['Bancaribe', 'Banco Exterior']);
 
     $this->actingAs($admin)
         ->get('/admin/settings')
@@ -88,6 +90,7 @@ test('admin can configure separate pago movil and card bank lists with normaliza
             ->component('Admin/Settings/Edit')
             ->where('settings.pago_movil_banks', ['Banesco', 'Mercantil', 'Banco de Venezuela'])
             ->where('settings.card_banks', ['Bancamiga', 'BBVA Provincial'])
+            ->where('settings.transfer_banks', ['Bancaribe', 'Banco Exterior'])
         );
 
     $this->actingAs($admin)
@@ -97,14 +100,16 @@ test('admin can configure separate pago movil and card bank lists with normaliza
             ->component('Pos/Index')
             ->where('payment_banks.pago_movil', ['Banesco', 'Mercantil', 'Banco de Venezuela'])
             ->where('payment_banks.card', ['Bancamiga', 'BBVA Provincial'])
+            ->where('payment_banks.transfer', ['Bancaribe', 'Banco Exterior'])
         );
 });
 
-test('single pago movil and card charges enforce their own configured bank list and persist bank on invoice', function () {
+test('single pago movil, card and transfer charges enforce their own configured bank list and persist bank on invoice', function () {
     $admin = User::where('email', 'admin@restaurant.com')->firstOrFail();
 
     Setting::setPagoMovilBanks(['Banesco', 'Mercantil']);
     Setting::setCardBanks(['Bancamiga', 'BNC']);
+    Setting::setTransferBanks(['Bancaribe', 'Banco Exterior']);
 
     $order = createOpenOrderForBankTests($admin);
 
@@ -180,19 +185,68 @@ test('single pago movil and card charges enforce their own configured bank list 
 
     $cardInvoice = Invoice::where('order_id', $cardOrder->id)->firstOrFail();
     expect($cardInvoice->payment_breakdown['bank'] ?? null)->toEqual('Bancamiga');
+
+    // Third order for transfer validation
+    $transferOrder = createOpenOrderForBankTests($admin);
+
+    $this->actingAs($admin)
+        ->post("/pos/orders/{$transferOrder->id}/charge", [
+            'payment_method' => Invoice::METHOD_TRANSFER,
+            'reference' => 'TRF-3003',
+            'customer_name' => 'Cliente Transferencia',
+            'customer_identification' => 'V-55443322',
+        ])
+        ->assertSessionHasErrors('payment');
+
+    $this->actingAs($admin)
+        ->post("/pos/orders/{$transferOrder->id}/charge", [
+            'payment_method' => Invoice::METHOD_TRANSFER,
+            'reference' => 'TRF-3003',
+            'bank' => 'Mercantil',
+            'customer_name' => 'Cliente Transferencia',
+            'customer_identification' => 'V-55443322',
+        ])
+        ->assertSessionHasErrors('payment');
+
+    $this->actingAs($admin)
+        ->post("/pos/orders/{$transferOrder->id}/charge", [
+            'payment_method' => Invoice::METHOD_TRANSFER,
+            'reference' => 'TRF-3003',
+            'bank' => 'Bancaribe',
+            'customer_name' => 'Cliente Transferencia',
+            'customer_identification' => 'V-55443322',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $transferInvoice = Invoice::where('order_id', $transferOrder->id)->firstOrFail();
+    expect($transferInvoice->payment_breakdown['bank'] ?? null)->toEqual('Bancaribe');
+
+    $this->actingAs($admin)
+        ->get("/admin/invoices/{$transferInvoice->id}")
+        ->assertSuccessful()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('Admin/Invoices/Show')
+            ->where('document.payment.bank', 'Bancaribe')
+        );
+
+    $transferPdf = $this->actingAs($admin)->get("/pos/invoices/{$transferInvoice->id}/print");
+    $transferPdf->assertSuccessful();
+    expect($transferPdf->headers->get('content-type'))->toContain('application/pdf');
 });
 
-test('split payments validate and persist method-specific banks per payment line', function () {
+test('split payments validate and persist method-specific banks per payment line including transfer', function () {
     $admin = User::where('email', 'admin@restaurant.com')->firstOrFail();
 
     Setting::setPagoMovilBanks(['Banesco']);
     Setting::setCardBanks(['Bancamiga']);
+    Setting::setTransferBanks(['Bancaribe']);
 
-    $order = createOpenOrderForBankTests($admin, 2);
-    $half = round((float) $order->total / 2, 2);
-    $rest = round((float) $order->total - $half, 2);
+    $order = createOpenOrderForBankTests($admin, 3);
+    $part1 = round((float) $order->total / 3, 2);
+    $part2 = round((float) $order->total / 3, 2);
+    $part3 = round((float) $order->total - $part1 - $part2, 2);
 
-    // Mismatched bank on card split line is rejected
+    // Mismatched bank on transfer split line is rejected
     $this->actingAs($admin)
         ->post("/pos/orders/{$order->id}/charge", [
             'payment_method' => Invoice::METHOD_SPLIT,
@@ -201,14 +255,20 @@ test('split payments validate and persist method-specific banks per payment line
             'payments' => [
                 [
                     'method' => Invoice::METHOD_PAGO_MOVIL,
-                    'amount' => $half,
+                    'amount' => $part1,
                     'reference' => 'PM-555',
                     'bank' => 'Banesco',
                 ],
                 [
                     'method' => Invoice::METHOD_CARD,
-                    'amount' => $rest,
+                    'amount' => $part2,
                     'reference' => 'AUTH-777',
+                    'bank' => 'Bancamiga',
+                ],
+                [
+                    'method' => Invoice::METHOD_TRANSFER,
+                    'amount' => $part3,
+                    'reference' => 'TRF-999',
                     'bank' => 'Banesco',
                 ],
             ],
@@ -224,15 +284,21 @@ test('split payments validate and persist method-specific banks per payment line
             'payments' => [
                 [
                     'method' => Invoice::METHOD_PAGO_MOVIL,
-                    'amount' => $half,
+                    'amount' => $part1,
                     'reference' => 'PM-555',
                     'bank' => 'Banesco',
                 ],
                 [
                     'method' => Invoice::METHOD_CARD,
-                    'amount' => $rest,
+                    'amount' => $part2,
                     'reference' => 'AUTH-777',
                     'bank' => 'Bancamiga',
+                ],
+                [
+                    'method' => Invoice::METHOD_TRANSFER,
+                    'amount' => $part3,
+                    'reference' => 'TRF-999',
+                    'bank' => 'Bancaribe',
                 ],
             ],
         ])
@@ -240,9 +306,10 @@ test('split payments validate and persist method-specific banks per payment line
 
     $invoice = Invoice::where('order_id', $order->id)->firstOrFail();
     $payments = $invoice->payment_breakdown['payments'] ?? [];
-    expect($payments)->toHaveCount(2)
+    expect($payments)->toHaveCount(3)
         ->and($payments[0]['bank'] ?? null)->toEqual('Banesco')
-        ->and($payments[1]['bank'] ?? null)->toEqual('Bancamiga');
+        ->and($payments[1]['bank'] ?? null)->toEqual('Bancamiga')
+        ->and($payments[2]['bank'] ?? null)->toEqual('Bancaribe');
 
     $this->actingAs($admin)
         ->get("/admin/invoices/{$invoice->id}")
@@ -251,26 +318,38 @@ test('split payments validate and persist method-specific banks per payment line
             ->component('Admin/Invoices/Show')
             ->where('document.split_payments.0.bank', 'Banesco')
             ->where('document.split_payments.1.bank', 'Bancamiga')
+            ->where('document.split_payments.2.bank', 'Bancaribe')
         );
 });
 
-test('pago movil and card charges remain allowed without bank when bank lists are cleared', function () {
+test('pago movil, card and transfer charges remain allowed without bank when bank lists are cleared', function () {
     $admin = User::where('email', 'admin@restaurant.com')->firstOrFail();
 
     Setting::setPagoMovilBanks([]);
     Setting::setCardBanks([]);
+    Setting::setTransferBanks([]);
 
-    $order = createOpenOrderForBankTests($admin);
-
+    $pmOrder = createOpenOrderForBankTests($admin);
     $this->actingAs($admin)
-        ->post("/pos/orders/{$order->id}/charge", [
+        ->post("/pos/orders/{$pmOrder->id}/charge", [
             'payment_method' => Invoice::METHOD_PAGO_MOVIL,
             'reference' => 'PM-NOBANK-1',
             'customer_name' => 'Cliente Libre',
             'customer_identification' => 'V-99887766',
         ])
         ->assertSessionHasNoErrors();
+    $pmInvoice = Invoice::where('order_id', $pmOrder->id)->firstOrFail();
+    expect($pmInvoice->payment_breakdown['bank'] ?? null)->toBeNull();
 
-    $invoice = Invoice::where('order_id', $order->id)->firstOrFail();
-    expect($invoice->payment_breakdown['bank'] ?? null)->toBeNull();
+    $transferOrder = createOpenOrderForBankTests($admin);
+    $this->actingAs($admin)
+        ->post("/pos/orders/{$transferOrder->id}/charge", [
+            'payment_method' => Invoice::METHOD_TRANSFER,
+            'reference' => 'TRF-NOBANK-1',
+            'customer_name' => 'Cliente Libre Transfer',
+            'customer_identification' => 'V-99887767',
+        ])
+        ->assertSessionHasNoErrors();
+    $transferInvoice = Invoice::where('order_id', $transferOrder->id)->firstOrFail();
+    expect($transferInvoice->payment_breakdown['bank'] ?? null)->toBeNull();
 });

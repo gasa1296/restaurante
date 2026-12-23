@@ -19,7 +19,7 @@ class UpdateSettingsRequest extends FormRequest
     {
         $updates = [];
 
-        foreach ([Setting::KEY_PAGO_MOVIL_BANKS, Setting::KEY_CARD_BANKS] as $key) {
+        foreach ([Setting::KEY_PAGO_MOVIL_BANKS, Setting::KEY_CARD_BANKS, Setting::KEY_TRANSFER_BANKS] as $key) {
             if ($this->has($key) && is_array($this->input($key))) {
                 /** @var array<int, mixed> $raw */
                 $raw = $this->input($key);
@@ -52,6 +52,8 @@ class UpdateSettingsRequest extends FormRequest
             Setting::KEY_PAGO_MOVIL_BANKS.'.*' => ['required', 'string', 'max:120'],
             Setting::KEY_CARD_BANKS => ['nullable', 'array'],
             Setting::KEY_CARD_BANKS.'.*' => ['required', 'string', 'max:120'],
+            Setting::KEY_TRANSFER_BANKS => ['nullable', 'array'],
+            Setting::KEY_TRANSFER_BANKS.'.*' => ['required', 'string', 'max:120'],
         ];
     }
 }

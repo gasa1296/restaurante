@@ -43,6 +43,8 @@ class Setting extends Model
 
     public const KEY_CARD_BANKS = 'card_banks';
 
+    public const KEY_TRANSFER_BANKS = 'transfer_banks';
+
     public const PRINT_METHOD_PDF = 'pdf';
 
     /**
@@ -213,13 +215,22 @@ class Setting extends Model
     }
 
     /**
-     * @return array{pago_movil: list<string>, card: list<string>}
+     * @return list<string>
+     */
+    public static function getTransferBanks(): array
+    {
+        return static::decodeBankList(self::KEY_TRANSFER_BANKS);
+    }
+
+    /**
+     * @return array{pago_movil: list<string>, card: list<string>, transfer: list<string>}
      */
     public static function getPaymentBanks(): array
     {
         return [
             'pago_movil' => static::getPagoMovilBanks(),
             'card' => static::getCardBanks(),
+            'transfer' => static::getTransferBanks(),
         ];
     }
 
@@ -231,6 +242,7 @@ class Setting extends Model
         return match ($method) {
             Invoice::METHOD_PAGO_MOVIL => static::getPagoMovilBanks(),
             Invoice::METHOD_CARD => static::getCardBanks(),
+            Invoice::METHOD_TRANSFER => static::getTransferBanks(),
             default => [],
         };
     }
@@ -264,6 +276,22 @@ class Setting extends Model
             label: 'Bancos para Punto de Venta / Tarjeta',
             group: 'payments',
             description: 'Lista de bancos receptores habilitados para cobros por Punto de Venta / Tarjeta.'
+        );
+    }
+
+    /**
+     * @param  array<int, mixed>  $banks
+     */
+    public static function setTransferBanks(array $banks): self
+    {
+        $encoded = json_encode(static::normalizeBankList($banks), JSON_UNESCAPED_UNICODE);
+
+        return static::setValue(
+            key: self::KEY_TRANSFER_BANKS,
+            value: $encoded !== false ? $encoded : '[]',
+            label: 'Bancos para Transferencia Bancaria',
+            group: 'payments',
+            description: 'Lista de bancos receptores habilitados para cobros por Transferencia Bancaria.'
         );
     }
 }

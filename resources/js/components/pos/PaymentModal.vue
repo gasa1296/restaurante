@@ -173,7 +173,18 @@ watch(
 );
 
 function methodSupportsBank(methodKey: string): boolean {
-    return methodKey === 'pago_movil' || methodKey === 'card';
+    return (
+        methodKey === 'pago_movil' ||
+        methodKey === 'card' ||
+        methodKey === 'transfer'
+    );
+}
+
+function bankMethodLabel(methodKey: string): string {
+    if (methodKey === 'pago_movil') return 'Pago Móvil';
+    if (methodKey === 'card') return 'Punto de Venta / Tarjeta';
+    if (methodKey === 'transfer') return 'Transferencia Bancaria';
+    return methodKey;
 }
 
 function banksForMethod(methodKey: string): string[] {
@@ -182,6 +193,9 @@ function banksForMethod(methodKey: string): string[] {
     }
     if (methodKey === 'card') {
         return props.paymentBanks?.card ?? [];
+    }
+    if (methodKey === 'transfer') {
+        return props.paymentBanks?.transfer ?? [];
     }
     return [];
 }
@@ -938,9 +952,7 @@ function submitPayment() {
                                 class="block text-xs font-semibold text-sky-300"
                             >
                                 Banco Receptor ({{
-                                    paymentMethod === 'pago_movil'
-                                        ? 'Pago Móvil'
-                                        : 'Punto de Venta / Tarjeta'
+                                    bankMethodLabel(paymentMethod)
                                 }}) *
                             </label>
                             <select

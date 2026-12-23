@@ -149,7 +149,7 @@ class ProcessPaymentAction
                 'details' => $payload,
             ];
 
-            if (in_array($paymentMethod, [Invoice::METHOD_PAGO_MOVIL, Invoice::METHOD_CARD], true)) {
+            if (in_array($paymentMethod, [Invoice::METHOD_PAGO_MOVIL, Invoice::METHOD_CARD, Invoice::METHOD_TRANSFER], true)) {
                 $selectedBank = trim((string) ($payload['bank'] ?? ''));
                 if ($selectedBank !== '') {
                     $paymentBreakdown['bank'] = $selectedBank;

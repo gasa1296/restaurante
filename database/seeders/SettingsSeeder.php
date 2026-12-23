@@ -78,5 +78,6 @@ class SettingsSeeder extends Seeder
 
         Setting::setPagoMovilBanks([]);
         Setting::setCardBanks([]);
+        Setting::setTransferBanks([]);
     }
 }
