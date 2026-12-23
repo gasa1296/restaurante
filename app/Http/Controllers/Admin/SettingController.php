@@ -29,11 +29,19 @@ class SettingController extends Controller
                 Setting::KEY_ISSUER_PHONE => $issuer['phone'],
                 Setting::KEY_FISCAL_MACHINE_SERIAL => $issuer['fiscal_machine_serial'],
                 Setting::KEY_SENIAT_PROVIDENCE => $issuer['seniat_providence'],
+                Setting::KEY_FISCAL_EMISSION_MODE => $issuer['emission_mode'],
+                Setting::KEY_ISSUER_IS_SPECIAL_TAXPAYER => $issuer['is_special_taxpayer'],
+                Setting::KEY_CONTROL_NUMBER_RANGE => $issuer['control_number_range'],
+                Setting::KEY_AUTHORIZED_PRINTER_NAME => $issuer['authorized_printer_name'],
+                Setting::KEY_AUTHORIZED_PRINTER_RIF => $issuer['authorized_printer_rif'],
+                Setting::KEY_AUTHORIZED_PRINTER_PROVIDENCE => $issuer['authorized_printer_providence'],
+                Setting::KEY_AUTHORIZED_PRINTER_DATE => $issuer['authorized_printer_date'],
                 Setting::KEY_PAGO_MOVIL_BANKS => Setting::getPagoMovilBanks(),
                 Setting::KEY_CARD_BANKS => Setting::getCardBanks(),
                 Setting::KEY_TRANSFER_BANKS => Setting::getTransferBanks(),
             ],
             'availablePrintMethods' => Setting::availablePrintMethods(),
+            'availableEmissionModes' => Setting::availableFiscalEmissionModes(),
         ]);
     }
 
@@ -104,6 +112,46 @@ class SettingController extends Controller
             group: 'fiscal',
             description: 'Normativa legal de facturación impresa al pie de la factura.'
         );
+
+        if (array_key_exists(Setting::KEY_FISCAL_EMISSION_MODE, $state) && $state[Setting::KEY_FISCAL_EMISSION_MODE] !== null) {
+            Setting::setValue(
+                key: Setting::KEY_FISCAL_EMISSION_MODE,
+                value: (string) $state[Setting::KEY_FISCAL_EMISSION_MODE],
+                label: 'Medio de Emisión Fiscal',
+                group: 'fiscal',
+                description: 'Medio autorizado por el SENIAT para la emisión de facturas fiscales.'
+            );
+        }
+
+        if (array_key_exists(Setting::KEY_ISSUER_IS_SPECIAL_TAXPAYER, $state)) {
+            Setting::setValue(
+                key: Setting::KEY_ISSUER_IS_SPECIAL_TAXPAYER,
+                value: (bool) $state[Setting::KEY_ISSUER_IS_SPECIAL_TAXPAYER] ? '1' : '0',
+                label: 'Sujeto Pasivo Especial (IGTF 3%)',
+                group: 'fiscal',
+                description: 'Indica si el emisor es agente de percepción del IGTF (Providencia SNAT/2022/000013).'
+            );
+        }
+
+        $optionalFiscalFields = [
+            Setting::KEY_CONTROL_NUMBER_RANGE => ['Rango de Números de Control', 'Rango asignado de números de control (Art. 13 Num. 4 Prov. 0071).'],
+            Setting::KEY_AUTHORIZED_PRINTER_NAME => ['Razón Social de Imprenta Autorizada', 'Nombre o razón social de la imprenta autorizada o digital (Art. 13 Num. 15 Prov. 0071).'],
+            Setting::KEY_AUTHORIZED_PRINTER_RIF => ['RIF de Imprenta Autorizada', 'RIF de la imprenta autorizada o digital.'],
+            Setting::KEY_AUTHORIZED_PRINTER_PROVIDENCE => ['Providencia de Imprenta Autorizada', 'Nomenclatura y fecha de la providencia que autoriza a la imprenta.'],
+            Setting::KEY_AUTHORIZED_PRINTER_DATE => ['Fecha de Elaboración de Imprenta', 'Fecha de elaboración del tiraje en formato DD/MM/AAAA (Art. 13 Num. 16 Prov. 0071).'],
+        ];
+
+        foreach ($optionalFiscalFields as $key => [$label, $description]) {
+            if (array_key_exists($key, $state) && $state[$key] !== null) {
+                Setting::setValue(
+                    key: $key,
+                    value: trim((string) $state[$key]),
+                    label: $label,
+                    group: 'fiscal',
+                    description: $description
+                );
+            }
+        }
 
         if (array_key_exists(Setting::KEY_PAGO_MOVIL_BANKS, $state)) {
             /** @var array<int, mixed> $pagoMovilBanks */

@@ -8,6 +8,7 @@ import type { AdminSettings } from '@/types/admin';
 const props = defineProps<{
     settings: AdminSettings;
     availablePrintMethods: Record<string, string>;
+    availableEmissionModes: Record<string, string>;
 }>();
 
 const form = useForm({
@@ -17,6 +18,13 @@ const form = useForm({
     issuer_phone: props.settings.issuer_phone,
     fiscal_machine_serial: props.settings.fiscal_machine_serial,
     seniat_providence: props.settings.seniat_providence,
+    fiscal_emission_mode: props.settings.fiscal_emission_mode,
+    issuer_is_special_taxpayer: props.settings.issuer_is_special_taxpayer,
+    control_number_range: props.settings.control_number_range,
+    authorized_printer_name: props.settings.authorized_printer_name,
+    authorized_printer_rif: props.settings.authorized_printer_rif,
+    authorized_printer_providence: props.settings.authorized_printer_providence,
+    authorized_printer_date: props.settings.authorized_printer_date,
     invoice_print_method: props.settings.invoice_print_method,
     report_print_method: props.settings.report_print_method,
     pago_movil_banks: [...(props.settings.pago_movil_banks ?? [])],
@@ -213,6 +221,146 @@ const submit = () => {
                         >
                             {{ form.errors.seniat_providence }}
                         </p>
+                    </div>
+
+                    <div>
+                        <label
+                            class="mb-1.5 block text-xs font-semibold text-slate-300"
+                        >
+                            Medio de Emisión Fiscal (SENIAT) *
+                        </label>
+                        <select
+                            v-model="form.fiscal_emission_mode"
+                            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none"
+                        >
+                            <option
+                                v-for="(label, key) in availableEmissionModes"
+                                :key="key"
+                                :value="key"
+                            >
+                                {{ label }}
+                            </option>
+                        </select>
+                        <p
+                            v-if="form.errors.fiscal_emission_mode"
+                            class="mt-1 text-xs text-rose-400"
+                        >
+                            {{ form.errors.fiscal_emission_mode }}
+                        </p>
+                    </div>
+
+                    <div class="flex items-end">
+                        <label
+                            class="flex w-full cursor-pointer items-start gap-3 rounded-xl border border-slate-700 bg-slate-950 px-3.5 py-2.5"
+                        >
+                            <input
+                                v-model="form.issuer_is_special_taxpayer"
+                                type="checkbox"
+                                class="mt-0.5 h-4 w-4 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500"
+                            />
+                            <span class="text-xs">
+                                <span class="block font-bold text-white"
+                                    >Sujeto Pasivo Especial (IGTF 3%)</span
+                                >
+                                <span class="text-[11px] text-slate-400">
+                                    Agente de percepción del 3% para pagos en
+                                    divisas (Prov. SNAT/2022/000013).
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div
+                        v-if="form.fiscal_emission_mode !== 'fiscal_machine'"
+                        class="rounded-xl border border-amber-500/30 bg-slate-950/80 p-4 sm:col-span-2"
+                    >
+                        <h3 class="text-xs font-bold text-amber-300">
+                            Datos de Imprenta Autorizada / Digital (Art. 13 Num.
+                            4, 15 y 16 Prov. 0071)
+                        </h3>
+                        <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                            <div class="sm:col-span-2">
+                                <label
+                                    class="mb-1 block text-xs font-semibold text-slate-300"
+                                >
+                                    Rango de Números de Control
+                                </label>
+                                <input
+                                    v-model="form.control_number_range"
+                                    type="text"
+                                    placeholder="Desde el N° 00-00000001 hasta el N° 00-00050000"
+                                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                                />
+                                <p
+                                    v-if="form.errors.control_number_range"
+                                    class="mt-1 text-xs text-rose-400"
+                                >
+                                    {{ form.errors.control_number_range }}
+                                </p>
+                            </div>
+                            <div>
+                                <label
+                                    class="mb-1 block text-xs font-semibold text-slate-300"
+                                >
+                                    Razón Social de la Imprenta
+                                </label>
+                                <input
+                                    v-model="form.authorized_printer_name"
+                                    type="text"
+                                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="mb-1 block text-xs font-semibold text-slate-300"
+                                >
+                                    RIF de la Imprenta
+                                </label>
+                                <input
+                                    v-model="form.authorized_printer_rif"
+                                    type="text"
+                                    placeholder="J-30123456-0"
+                                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-amber-500 focus:outline-none"
+                                />
+                                <p
+                                    v-if="form.errors.authorized_printer_rif"
+                                    class="mt-1 text-xs text-rose-400"
+                                >
+                                    {{ form.errors.authorized_printer_rif }}
+                                </p>
+                            </div>
+                            <div>
+                                <label
+                                    class="mb-1 block text-xs font-semibold text-slate-300"
+                                >
+                                    Providencia de Autorización
+                                </label>
+                                <input
+                                    v-model="form.authorized_printer_providence"
+                                    type="text"
+                                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-amber-500 focus:outline-none"
+                                />
+                            </div>
+                            <div>
+                                <label
+                                    class="mb-1 block text-xs font-semibold text-slate-300"
+                                >
+                                    Fecha de Elaboración (DD/MM/AAAA)
+                                </label>
+                                <input
+                                    v-model="form.authorized_printer_date"
+                                    type="text"
+                                    placeholder="01/01/2026"
+                                    class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs text-white focus:border-amber-500 focus:outline-none"
+                                />
+                                <p
+                                    v-if="form.errors.authorized_printer_date"
+                                    class="mt-1 text-xs text-rose-400"
+                                >
+                                    {{ form.errors.authorized_printer_date }}
+                                </p>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>

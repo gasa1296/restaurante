@@ -95,23 +95,68 @@ class FiscalDocumentViewPresenter
             ];
         }, $splitRaw);
 
+        $fiscalData = is_array($invoice->fiscal_data) ? $invoice->fiscal_data : [];
+        $emissionModes = Setting::availableFiscalEmissionModes();
+        $emissionMode = isset($fiscalData['emission_mode']) && is_string($fiscalData['emission_mode']) && $fiscalData['emission_mode'] !== ''
+            ? $fiscalData['emission_mode']
+            : $issuerDefaults['emission_mode'];
+        $emissionModeLabel = $emissionModes[$emissionMode] ?? $emissionModes[Setting::EMISSION_MODE_FISCAL_MACHINE];
+        $isSpecialTaxpayer = array_key_exists('is_special_taxpayer', $fiscalData)
+            ? (bool) $fiscalData['is_special_taxpayer']
+            : $issuerDefaults['is_special_taxpayer'];
+        $controlRange = isset($fiscalData['control_number_range']) && is_string($fiscalData['control_number_range']) && $fiscalData['control_number_range'] !== ''
+            ? $fiscalData['control_number_range']
+            : $issuerDefaults['control_number_range'];
+        /** @var array<string, mixed> $printerData */
+        $printerData = is_array($fiscalData['authorized_printer'] ?? null) ? $fiscalData['authorized_printer'] : [];
+        $emittedAt = $invoice->created_at ?? now();
+        $emittedDate = isset($fiscalData['emitted_date']) && is_string($fiscalData['emitted_date']) && $fiscalData['emitted_date'] !== ''
+            ? $fiscalData['emitted_date']
+            : $emittedAt->format('d/m/Y');
+        $emittedTime = isset($fiscalData['emitted_time']) && is_string($fiscalData['emitted_time']) && $fiscalData['emitted_time'] !== ''
+            ? $fiscalData['emitted_time']
+            : $emittedAt->format('H:i:s');
+        $isOriginalPrinted = $invoice->print_count > 0;
+        $printCopyUrl = route('pos.invoices.print', ['invoice' => $invoice->id, 'format' => 'pdf', 'copy' => 1]);
+
         return [
             'kind' => 'invoice',
+            'document_type' => 'FACTURA',
             'id' => $invoice->id,
             'document_number' => $invoice->invoice_number,
             'control_number' => $controlNumber,
+            'emitted_date' => $emittedDate,
+            'emitted_time' => $emittedTime,
+            'print_count' => $invoice->print_count,
+            'is_original_printed' => $isOriginalPrinted,
             'created_at' => $invoice->created_at?->toIso8601String(),
             'created_at_formatted' => $invoice->created_at?->format('d/m/Y H:i') ?? '-',
             'order_code' => $invoice->order->code ?? 'N/A',
             'table_identifier' => $invoice->order->diningTable->identifier ?? 'Barra / Para Llevar',
             'payment_condition' => strtoupper($invoice->payment_condition ?: 'CONTADO'),
-            'print_url' => route('pos.invoices.print', ['invoice' => $invoice->id, 'format' => 'pdf']),
+            'print_url' => $isOriginalPrinted
+                ? $printCopyUrl
+                : route('pos.invoices.print', ['invoice' => $invoice->id, 'format' => 'pdf']),
+            'print_copy_url' => $printCopyUrl,
             'issuer' => [
                 'business_name' => $invoice->issuer_business_name ?: $issuerDefaults['business_name'],
                 'rif' => $invoice->issuer_rif ?: $issuerDefaults['rif'],
                 'address' => $invoice->issuer_address ?: $issuerDefaults['address'],
+                'phone' => $issuerDefaults['phone'],
                 'fiscal_machine_serial' => $invoice->fiscal_machine_serial ?: $issuerDefaults['fiscal_machine_serial'],
-                'seniat_providence' => $issuerDefaults['seniat_providence'],
+                'seniat_providence' => isset($fiscalData['seniat_providence']) && is_string($fiscalData['seniat_providence']) && $fiscalData['seniat_providence'] !== ''
+                    ? $fiscalData['seniat_providence']
+                    : $issuerDefaults['seniat_providence'],
+                'emission_mode' => $emissionMode,
+                'emission_mode_label' => $emissionModeLabel,
+                'is_special_taxpayer' => $isSpecialTaxpayer,
+                'control_number_range' => $controlRange,
+                'authorized_printer' => [
+                    'name' => (string) ($printerData['name'] ?? $issuerDefaults['authorized_printer_name']),
+                    'rif' => (string) ($printerData['rif'] ?? $issuerDefaults['authorized_printer_rif']),
+                    'providence' => (string) ($printerData['providence'] ?? $issuerDefaults['authorized_printer_providence']),
+                    'elaboration_date' => (string) ($printerData['elaboration_date'] ?? $issuerDefaults['authorized_printer_date']),
+                ],
             ],
             'customer' => [
                 'name' => $customerName,
@@ -128,6 +173,7 @@ class FiscalDocumentViewPresenter
                 'tip' => round((float) $invoice->tip, 2),
                 'igtf_amount' => round((float) $invoice->igtf_amount, 2),
                 'total' => round((float) $invoice->total, 2),
+                'grand_total_with_igtf' => round((float) $invoice->total + (float) $invoice->igtf_amount, 2),
             ],
             'tax_breakdown' => $this->normalizeTaxBreakdown(
                 fiscalData: $invoice->fiscal_data,
@@ -173,10 +219,12 @@ class FiscalDocumentViewPresenter
 
         $usdRate = (float) ($rates['USD'] ?? ($exchangeRate > 0 ? $exchangeRate : 45.5));
         $eurRate = (float) ($rates['EUR'] ?? 49.5);
+        $rateDate = isset($rates['rate_date']) && is_string($rates['rate_date']) ? $rates['rate_date'] : '';
 
         $computedIgtf = $igtfAmount > 0
             ? $igtfAmount
             : (float) ($tb['igtf_amount'] ?? 0.0);
+        $grandTotalWithIgtf = round($total + $computedIgtf, 2);
 
         return [
             'exempt_amount' => round((float) ($tb['exempt_amount'] ?? ($tax <= 0 ? $subtotal : 0)), 2),
@@ -184,6 +232,8 @@ class FiscalDocumentViewPresenter
             'tax_amount_general' => round((float) ($tb['tax_amount_general'] ?? $tax), 2),
             'taxable_base_reduced' => round((float) ($tb['taxable_base_reduced'] ?? 0), 2),
             'tax_amount_reduced' => round((float) ($tb['tax_amount_reduced'] ?? 0), 2),
+            'taxable_base_additional' => round((float) ($tb['taxable_base_additional'] ?? 0), 2),
+            'tax_amount_additional' => round((float) ($tb['tax_amount_additional'] ?? 0), 2),
             'subtotal_without_tax' => round((float) ($tb['subtotal_without_tax'] ?? max(0, $subtotal - $tax)), 2),
             'total_iva' => round($tax, 2),
             'total' => round($total, 2),
@@ -191,8 +241,11 @@ class FiscalDocumentViewPresenter
             'igtf_amount' => round($computedIgtf, 2),
             'usd_rate' => round($usdRate, 2),
             'eur_rate' => round($eurRate, 2),
+            'rate_date' => $rateDate,
             'total_usd' => $usdRate > 0 ? round($total / $usdRate, 2) : 0.0,
             'total_eur' => $eurRate > 0 ? round($total / $eurRate, 2) : 0.0,
+            'total_with_igtf_usd' => $usdRate > 0 ? round($grandTotalWithIgtf / $usdRate, 2) : 0.0,
+            'total_with_igtf_eur' => $eurRate > 0 ? round($grandTotalWithIgtf / $eurRate, 2) : 0.0,
         ];
     }
 

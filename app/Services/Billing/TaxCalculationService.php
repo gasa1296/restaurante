@@ -9,7 +9,7 @@ class TaxCalculationService
     public const IGTF_RATE = 3.0;
 
     /**
-     * Resolve Venezuelan SENIAT tax code letter: (E) Exento, (R) Reducida 8%, (G) General 16%.
+     * Resolve Venezuelan SENIAT tax code letter: (E) Exento, (R) Reducida 8%, (G) General 16%, (A) Adicional/Suntuaria 31%.
      */
     public function resolveTaxCode(float $taxRate): string
     {
@@ -21,7 +21,11 @@ class TaxCalculationService
             return 'R';
         }
 
-        return 'G';
+        if ($taxRate <= 16.0) {
+            return 'G';
+        }
+
+        return 'A';
     }
 
     /**
@@ -65,6 +69,9 @@ class TaxCalculationService
      *     taxable_base_reduced: float,
      *     tax_rate_reduced: float,
      *     tax_amount_reduced: float,
+     *     taxable_base_additional: float,
+     *     tax_rate_additional: float,
+     *     tax_amount_additional: float,
      *     taxable_base_total: float,
      *     subtotal_without_tax: float,
      *     total_iva: float,
@@ -84,13 +91,16 @@ class TaxCalculationService
         float $tip = 0.0,
         float $total = 0.0,
         string $paymentMethod = Invoice::METHOD_CASH,
-        ?array $payments = null
+        ?array $payments = null,
+        bool $applyIgtf = true
     ): array {
         $exemptAmount = 0.0;
         $taxableBaseGeneral = 0.0;
         $taxAmountGeneral = 0.0;
         $taxableBaseReduced = 0.0;
         $taxAmountReduced = 0.0;
+        $taxableBaseAdditional = 0.0;
+        $taxAmountAdditional = 0.0;
 
         if (! empty($items)) {
             foreach ($items as $item) {
@@ -112,9 +122,12 @@ class TaxCalculationService
                     if ($rate <= 8.0) {
                         $taxableBaseReduced += $itemNetBase;
                         $taxAmountReduced += $itemTax;
-                    } else {
+                    } elseif ($rate <= 16.0) {
                         $taxableBaseGeneral += $itemNetBase;
                         $taxAmountGeneral += $itemTax;
+                    } else {
+                        $taxableBaseAdditional += $itemNetBase;
+                        $taxAmountAdditional += $itemTax;
                     }
                 }
             }
@@ -135,6 +148,8 @@ class TaxCalculationService
             $taxAmountGeneral *= $ratio;
             $taxableBaseReduced *= $ratio;
             $taxAmountReduced *= $ratio;
+            $taxableBaseAdditional *= $ratio;
+            $taxAmountAdditional *= $ratio;
         }
 
         $exemptAmount = round($exemptAmount, 2);
@@ -142,12 +157,14 @@ class TaxCalculationService
         $taxAmountGeneral = round($taxAmountGeneral, 2);
         $taxableBaseReduced = round($taxableBaseReduced, 2);
         $taxAmountReduced = round($taxAmountReduced, 2);
-        $taxableBaseTotal = round($taxableBaseGeneral + $taxableBaseReduced, 2);
+        $taxableBaseAdditional = round($taxableBaseAdditional, 2);
+        $taxAmountAdditional = round($taxAmountAdditional, 2);
+        $taxableBaseTotal = round($taxableBaseGeneral + $taxableBaseReduced + $taxableBaseAdditional, 2);
         $subtotalWithoutTax = round($exemptAmount + $taxableBaseTotal, 2);
-        $totalIva = round($taxAmountGeneral + $taxAmountReduced, 2);
+        $totalIva = round($taxAmountGeneral + $taxAmountReduced + $taxAmountAdditional, 2);
 
-        $igtfBase = $this->calculateIgtfBase($total, $paymentMethod, $payments);
-        $igtfAmount = round($igtfBase * (self::IGTF_RATE / 100), 2);
+        $igtfBase = $applyIgtf ? $this->calculateIgtfBase($total, $paymentMethod, $payments) : 0.0;
+        $igtfAmount = $applyIgtf ? round($igtfBase * (self::IGTF_RATE / 100), 2) : 0.0;
 
         return [
             'tax_included' => true,
@@ -158,6 +175,9 @@ class TaxCalculationService
             'taxable_base_reduced' => $taxableBaseReduced,
             'tax_rate_reduced' => 8.0,
             'tax_amount_reduced' => $taxAmountReduced,
+            'taxable_base_additional' => $taxableBaseAdditional,
+            'tax_rate_additional' => 31.0,
+            'tax_amount_additional' => $taxAmountAdditional,
             'taxable_base_total' => $taxableBaseTotal,
             'subtotal_without_tax' => $subtotalWithoutTax,
             'total_iva' => $totalIva > 0.0 || ! empty($items) ? $totalIva : round($tax, 2),

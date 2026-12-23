@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use LogicException;
 
 /**
  * @property int $id
@@ -43,6 +44,8 @@ use Illuminate\Support\Carbon;
  * @property float $received_amount
  * @property float $change_amount
  * @property array<string, mixed>|null $fiscal_data
+ * @property int $print_count
+ * @property Carbon|null $first_printed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Order|null $order
@@ -80,9 +83,15 @@ use Illuminate\Support\Carbon;
     'received_amount',
     'change_amount',
     'fiscal_data',
+    'print_count',
+    'first_printed_at',
 ])]
 class Invoice extends Model
 {
+    public const SENIAT_ID_REGEX = '/^([VEJGPC]-\d{6,9}(-\d)?|P-[A-Z0-9]{5,15})$/i';
+
+    public const SENIAT_RIF_REGEX = '/^[VEJGPC]-\d{8}-\d$/i';
+
     public const METHOD_CASH = 'cash';
 
     public const METHOD_CASH_USD = 'cash_usd';
@@ -124,6 +133,8 @@ class Invoice extends Model
             'change_amount' => CentIntegerCast::class,
             'payment_breakdown' => 'array',
             'fiscal_data' => 'array',
+            'print_count' => 'integer',
+            'first_printed_at' => 'datetime',
         ];
     }
 
@@ -131,6 +142,20 @@ class Invoice extends Model
     {
         static::creating(function (Invoice $invoice): void {
             app(FiscalDocumentService::class)->enrichInvoice($invoice);
+        });
+
+        static::updating(function (Invoice $invoice): void {
+            $allowed = ['print_count', 'first_printed_at', 'updated_at'];
+            $dirty = array_keys($invoice->getDirty());
+            $disallowed = array_diff($dirty, $allowed);
+
+            if ($disallowed !== []) {
+                throw new LogicException('Las facturas fiscales emitidas son inmutables conforme a la normativa del SENIAT.');
+            }
+        });
+
+        static::deleting(function (): void {
+            throw new LogicException('Las facturas fiscales emitidas no pueden ser eliminadas conforme a la normativa del SENIAT.');
         });
     }
 
@@ -156,6 +181,9 @@ class Invoice extends Model
      *     taxable_base_reduced: float,
      *     tax_rate_reduced: float,
      *     tax_amount_reduced: float,
+     *     taxable_base_additional: float,
+     *     tax_rate_additional: float,
+     *     tax_amount_additional: float,
      *     taxable_base_total: float,
      *     subtotal_without_tax: float,
      *     total_iva: float,
@@ -175,7 +203,8 @@ class Invoice extends Model
         float $tip = 0.0,
         float $total = 0.0,
         string $paymentMethod = self::METHOD_CASH,
-        ?array $payments = null
+        ?array $payments = null,
+        bool $applyIgtf = true
     ): array {
         return app(TaxCalculationService::class)->computeTaxBreakdown(
             items: $items,
@@ -185,7 +214,8 @@ class Invoice extends Model
             tip: $tip,
             total: $total,
             paymentMethod: $paymentMethod,
-            payments: $payments
+            payments: $payments,
+            applyIgtf: $applyIgtf
         );
     }
 

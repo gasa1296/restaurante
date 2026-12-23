@@ -39,6 +39,26 @@ class Setting extends Model
 
     public const KEY_SENIAT_PROVIDENCE = 'seniat_providence';
 
+    public const KEY_FISCAL_EMISSION_MODE = 'fiscal_emission_mode';
+
+    public const KEY_ISSUER_IS_SPECIAL_TAXPAYER = 'issuer_is_special_taxpayer';
+
+    public const KEY_CONTROL_NUMBER_RANGE = 'control_number_range';
+
+    public const KEY_AUTHORIZED_PRINTER_NAME = 'authorized_printer_name';
+
+    public const KEY_AUTHORIZED_PRINTER_RIF = 'authorized_printer_rif';
+
+    public const KEY_AUTHORIZED_PRINTER_PROVIDENCE = 'authorized_printer_providence';
+
+    public const KEY_AUTHORIZED_PRINTER_DATE = 'authorized_printer_date';
+
+    public const EMISSION_MODE_FISCAL_MACHINE = 'fiscal_machine';
+
+    public const EMISSION_MODE_AUTHORIZED_PRINTER = 'authorized_printer';
+
+    public const EMISSION_MODE_DIGITAL_PRINTER = 'digital_printer';
+
     public const KEY_PAGO_MOVIL_BANKS = 'pago_movil_banks';
 
     public const KEY_CARD_BANKS = 'card_banks';
@@ -55,6 +75,23 @@ class Setting extends Model
         return [
             self::PRINT_METHOD_PDF => 'PDF',
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function availableFiscalEmissionModes(): array
+    {
+        return [
+            self::EMISSION_MODE_FISCAL_MACHINE => 'Máquina Fiscal Homologada (Art. 14 Prov. 0071)',
+            self::EMISSION_MODE_AUTHORIZED_PRINTER => 'Formas Libres / Imprenta Autorizada (Art. 13 Prov. 0071)',
+            self::EMISSION_MODE_DIGITAL_PRINTER => 'Imprenta Digital Autorizada (Prov. SNAT/2024/000102)',
+        ];
+    }
+
+    public static function isSpecialTaxpayer(): bool
+    {
+        return static::getValue(self::KEY_ISSUER_IS_SPECIAL_TAXPAYER, '1') === '1';
     }
 
     /**
@@ -126,11 +163,29 @@ class Setting extends Model
     /**
      * Get the Venezuelan fiscal issuer (restaurant) identification data for fiscal invoices.
      *
-     * @return array{business_name: string, rif: string, address: string, phone: string, fiscal_machine_serial: string, seniat_providence: string}
+     * @return array{
+     *     business_name: string,
+     *     rif: string,
+     *     address: string,
+     *     phone: string,
+     *     fiscal_machine_serial: string,
+     *     seniat_providence: string,
+     *     emission_mode: string,
+     *     is_special_taxpayer: bool,
+     *     control_number_range: string,
+     *     authorized_printer_name: string,
+     *     authorized_printer_rif: string,
+     *     authorized_printer_providence: string,
+     *     authorized_printer_date: string
+     * }
      */
     public static function getFiscalIssuerData(): array
     {
         $values = static::allValues();
+        $emissionMode = $values[self::KEY_FISCAL_EMISSION_MODE] ?? self::EMISSION_MODE_FISCAL_MACHINE;
+        if (! array_key_exists($emissionMode, self::availableFiscalEmissionModes())) {
+            $emissionMode = self::EMISSION_MODE_FISCAL_MACHINE;
+        }
 
         return [
             'business_name' => $values[self::KEY_ISSUER_BUSINESS_NAME] ?? 'RESTAURANT PRO GOURMET, C.A.',
@@ -139,6 +194,13 @@ class Setting extends Model
             'phone' => $values[self::KEY_ISSUER_PHONE] ?? '0212-9910000',
             'fiscal_machine_serial' => $values[self::KEY_FISCAL_MACHINE_SERIAL] ?? 'Z1B8094512',
             'seniat_providence' => $values[self::KEY_SENIAT_PROVIDENCE] ?? 'Providencia Administrativa SENIAT N° SNAT/2011/00071',
+            'emission_mode' => $emissionMode,
+            'is_special_taxpayer' => ($values[self::KEY_ISSUER_IS_SPECIAL_TAXPAYER] ?? '1') === '1',
+            'control_number_range' => $values[self::KEY_CONTROL_NUMBER_RANGE] ?? 'Desde el N° 00-00000001 hasta el N° 00-00050000',
+            'authorized_printer_name' => $values[self::KEY_AUTHORIZED_PRINTER_NAME] ?? 'IMPRENTA FISCAL AUTORIZADA, C.A.',
+            'authorized_printer_rif' => $values[self::KEY_AUTHORIZED_PRINTER_RIF] ?? 'J-30123456-0',
+            'authorized_printer_providence' => $values[self::KEY_AUTHORIZED_PRINTER_PROVIDENCE] ?? 'Providencia SNAT/INTI/GRTI/2020/0001 del 15/01/2020',
+            'authorized_printer_date' => $values[self::KEY_AUTHORIZED_PRINTER_DATE] ?? '01/01/2026',
         ];
     }
 

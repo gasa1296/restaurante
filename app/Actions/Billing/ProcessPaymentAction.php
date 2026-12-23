@@ -10,12 +10,12 @@ use App\Models\DiningTable;
 use App\Models\Invoice;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\Setting;
 use App\Models\User;
 use App\Services\Billing\FiscalDocumentService;
 use App\Services\Billing\PaymentGatewayRegistry;
 use App\Services\Billing\TaxCalculationService;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use InvalidArgumentException;
 
 class ProcessPaymentAction
@@ -77,12 +77,16 @@ class ProcessPaymentAction
             // 1. Fiscal customer verification
             $customer = $customerId !== null ? Customer::find($customerId) : $lockedOrder->customer;
             $customerName = trim((string) ($payload['customer_name'] ?? ($customer !== null ? $customer->name : '')));
-            $customerIdentification = trim((string) ($payload['customer_identification'] ?? ($customer !== null ? $customer->identification_number : '')));
+            $customerIdentification = strtoupper(trim((string) ($payload['customer_identification'] ?? ($customer !== null ? $customer->identification_number : ''))));
             $customerAddress = trim((string) ($payload['customer_address'] ?? ($customer !== null ? $customer->address : '')));
             $customerPhone = trim((string) ($payload['customer_phone'] ?? ($customer !== null ? $customer->phone : '')));
 
             if ($customerName === '' || $customerIdentification === '') {
                 throw new InvalidArgumentException('Los datos fiscales del cliente (Nombre y Cédula/RIF) son obligatorios para generar la factura.');
+            }
+
+            if (preg_match(Invoice::SENIAT_ID_REGEX, $customerIdentification) !== 1) {
+                throw new InvalidArgumentException('La Cédula, RIF o Pasaporte del cliente no cumple con el formato válido del SENIAT (Ej: V-12345678, J-12345678-9, P-123456).');
             }
 
             if ($customerAddress === '') {
@@ -136,12 +140,18 @@ class ProcessPaymentAction
                 tip: (float) ($lockedOrder->tip ?? 0),
                 total: $chargeAmount,
                 paymentMethod: $paymentMethod,
-                payments: $paymentsList
+                payments: $paymentsList,
+                applyIgtf: Setting::isSpecialTaxpayer()
             );
 
-            // 5. Lock active cash shift and generate atomic SENIAT control number
+            // 5. Lock active cash shift and generate atomic SENIAT invoice & control numbers
             $openShift = CashShift::open()->latest('id')->lockForUpdate()->first();
+            $invoiceNumber = $this->fiscalDocumentService->nextInvoiceNumber();
             $controlNumber = $this->fiscalDocumentService->nextControlNumber();
+            $rawCondition = strtolower(trim((string) ($payload['payment_condition'] ?? Invoice::CONDITION_CASH)));
+            $paymentCondition = in_array($rawCondition, [Invoice::CONDITION_CASH, Invoice::CONDITION_CREDIT], true)
+                ? $rawCondition
+                : Invoice::CONDITION_CASH;
 
             $paymentBreakdown = [
                 'transaction_id' => $result->transactionId,
@@ -164,10 +174,10 @@ class ProcessPaymentAction
                 'customer_identification' => $customerIdentification,
                 'customer_address' => $customerAddress,
                 'customer_phone' => $customerPhone,
-                'invoice_number' => 'FAC-'.date('Ymd').'-'.strtoupper(Str::random(6)),
+                'invoice_number' => $invoiceNumber,
                 'control_number' => $controlNumber,
                 'payment_method' => $paymentMethod,
-                'payment_condition' => Invoice::CONDITION_CASH,
+                'payment_condition' => $paymentCondition,
                 'currency' => $result->currency,
                 'exchange_rate' => $result->exchangeRate,
                 'operation_id' => $operationId !== '' ? $operationId : ($result->reference ?? $result->transactionId),

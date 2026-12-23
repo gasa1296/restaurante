@@ -20,6 +20,7 @@ import type {
     Category,
     Customer,
     DiningTable,
+    FiscalIssuerConfig,
     PaymentBanksConfig,
     PaymentMethodMeta,
     PosAuthUser,
@@ -36,6 +37,7 @@ const props = defineProps<{
     has_open_shift: boolean;
     exchange_rates?: Record<string, number>;
     base_currency?: string;
+    fiscal_issuer?: FiscalIssuerConfig;
     payment_methods?: PaymentMethodMeta[];
     payment_banks?: PaymentBanksConfig;
     print_settings?: {
@@ -536,6 +538,7 @@ function deliverAllReadyItems() {
             :eur-rate="eurRate"
             :payment-methods="payment_methods"
             :payment-banks="payment_banks"
+            :fiscal-issuer="fiscal_issuer"
             @close="showPaymentModal = false"
         />
 

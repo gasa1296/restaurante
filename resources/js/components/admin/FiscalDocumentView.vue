@@ -82,7 +82,47 @@ const fmt = (value: number): string =>
                     <span
                         class="mt-1 block text-sm font-semibold text-slate-200"
                     >
-                        {{ document.created_at_formatted }}
+                        {{
+                            document.emitted_date && document.emitted_time
+                                ? `${document.emitted_date} · ${document.emitted_time}`
+                                : document.created_at_formatted
+                        }}
+                    </span>
+                </div>
+
+                <div
+                    v-if="document.issuer.emission_mode_label"
+                    class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 sm:col-span-2"
+                >
+                    <span class="block text-[11px] font-semibold text-slate-400"
+                        >Medio de Emisión Fiscal</span
+                    >
+                    <span class="mt-1 block text-xs font-bold text-slate-200">
+                        {{ document.issuer.emission_mode_label }}
+                    </span>
+                </div>
+
+                <div
+                    v-if="
+                        document.issuer.authorized_printer &&
+                        document.issuer.emission_mode !== 'fiscal_machine'
+                    "
+                    class="rounded-xl border border-amber-500/30 bg-amber-950/15 p-3 sm:col-span-2"
+                >
+                    <span class="block text-[11px] font-semibold text-amber-300"
+                        >Imprenta Autorizada / Digital</span
+                    >
+                    <span class="mt-1 block text-xs font-bold text-white">
+                        {{ document.issuer.authorized_printer.name }} ({{
+                            document.issuer.authorized_printer.rif
+                        }})
+                    </span>
+                    <span class="block text-[11px] text-slate-300">
+                        {{ document.issuer.authorized_printer.providence }} ·
+                        Elab.:
+                        {{
+                            document.issuer.authorized_printer.elaboration_date
+                        }}
                     </span>
                 </div>
 
@@ -450,6 +490,43 @@ const fmt = (value: number): string =>
                                 }}
                             </td>
                         </tr>
+                        <tr
+                            v-if="
+                                (document.tax_breakdown
+                                    .taxable_base_additional ?? 0) > 0
+                            "
+                        >
+                            <td class="px-3 py-2 font-medium text-slate-200">
+                                Alícuota General + Adicional IVA (A)
+                            </td>
+                            <td
+                                class="px-3 py-2 text-center font-mono text-slate-400"
+                            >
+                                31%
+                            </td>
+                            <td
+                                class="px-3 py-2 text-right font-mono text-slate-100"
+                            >
+                                Bs.
+                                {{
+                                    fmt(
+                                        document.tax_breakdown
+                                            .taxable_base_additional ?? 0,
+                                    )
+                                }}
+                            </td>
+                            <td
+                                class="px-3 py-2 text-right font-mono text-slate-100"
+                            >
+                                Bs.
+                                {{
+                                    fmt(
+                                        document.tax_breakdown
+                                            .tax_amount_additional ?? 0,
+                                    )
+                                }}
+                            </td>
+                        </tr>
                         <tr class="bg-emerald-950/30 font-semibold">
                             <td colspan="2" class="px-3 py-2 text-emerald-300">
                                 Del Total (Bs.
@@ -498,7 +575,12 @@ const fmt = (value: number): string =>
                     <tfoot class="bg-slate-950 font-semibold text-slate-300">
                         <tr>
                             <td colspan="2" class="px-3 py-2.5">
-                                Equivalencia Referencial BCV (USD: Bs.
+                                Equivalencia Referencial BCV{{
+                                    document.tax_breakdown.rate_date
+                                        ? ` (${document.tax_breakdown.rate_date})`
+                                        : ''
+                                }}
+                                (USD: Bs.
                                 {{ fmt(document.tax_breakdown.usd_rate) }} |
                                 EUR: Bs.
                                 {{ fmt(document.tax_breakdown.eur_rate) }})

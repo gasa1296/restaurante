@@ -241,9 +241,14 @@ export interface InvoiceRow {
 
 export interface FiscalDocumentDetail {
     kind: 'invoice';
+    document_type?: string;
     id: number;
     document_number: string;
     control_number: string | null;
+    emitted_date?: string;
+    emitted_time?: string;
+    print_count?: number;
+    is_original_printed?: boolean;
     created_at: string | null;
     created_at_formatted: string;
     order_code: string;
@@ -252,12 +257,24 @@ export interface FiscalDocumentDetail {
     emitted_by?: string;
     items_count?: number;
     print_url: string;
+    print_copy_url?: string;
     issuer: {
         business_name: string;
         rif: string;
         address: string;
+        phone?: string;
         fiscal_machine_serial: string;
         seniat_providence: string;
+        emission_mode?: string;
+        emission_mode_label?: string;
+        is_special_taxpayer?: boolean;
+        control_number_range?: string;
+        authorized_printer?: {
+            name: string;
+            rif: string;
+            providence: string;
+            elaboration_date: string;
+        };
     };
     customer: {
         name: string;
@@ -274,6 +291,7 @@ export interface FiscalDocumentDetail {
         tip: number;
         igtf_amount: number;
         total: number;
+        grand_total_with_igtf?: number;
     };
     tax_breakdown: {
         exempt_amount: number;
@@ -281,6 +299,8 @@ export interface FiscalDocumentDetail {
         tax_amount_general: number;
         taxable_base_reduced: number;
         tax_amount_reduced: number;
+        taxable_base_additional?: number;
+        tax_amount_additional?: number;
         subtotal_without_tax: number;
         total_iva: number;
         total: number;
@@ -288,8 +308,11 @@ export interface FiscalDocumentDetail {
         igtf_amount: number;
         usd_rate: number;
         eur_rate: number;
+        rate_date?: string;
         total_usd: number;
         total_eur: number;
+        total_with_igtf_usd?: number;
+        total_with_igtf_eur?: number;
     };
     payment: {
         method: string;
@@ -341,6 +364,13 @@ export interface AdminSettings {
     issuer_phone: string;
     fiscal_machine_serial: string;
     seniat_providence: string;
+    fiscal_emission_mode: string;
+    issuer_is_special_taxpayer: boolean;
+    control_number_range: string;
+    authorized_printer_name: string;
+    authorized_printer_rif: string;
+    authorized_printer_providence: string;
+    authorized_printer_date: string;
     pago_movil_banks: string[];
     card_banks: string[];
     transfer_banks: string[];

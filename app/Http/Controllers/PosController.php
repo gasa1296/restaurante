@@ -33,6 +33,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
 use InvalidArgumentException;
@@ -447,6 +448,7 @@ class PosController extends Controller
         }
 
         $payload = [
+            'payment_condition' => $validated['payment_condition'] ?? Invoice::CONDITION_CASH,
             'received_amount' => $receivedAmount,
             'received_usd' => isset($validated['received_usd']) ? (float) $validated['received_usd'] : null,
             'received_eur' => isset($validated['received_eur']) ? (float) $validated['received_eur'] : null,
@@ -498,7 +500,54 @@ class PosController extends Controller
             'No autorizado para imprimir facturas.'
         );
 
-        return $this->printService->renderInvoice($invoice);
+        $forceCopy = $request->boolean('copy');
+
+        /** @var array{invoice: Invoice, is_copy: bool, copy_number: int} $printState */
+        $printState = DB::transaction(function () use ($invoice, $forceCopy): array {
+            /** @var Invoice $locked */
+            $locked = Invoice::query()
+                ->whereKey($invoice->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($forceCopy && $locked->print_count === 0) {
+                return [
+                    'invoice' => $locked,
+                    'is_copy' => true,
+                    'copy_number' => 1,
+                ];
+            }
+
+            if ($locked->print_count === 0) {
+                $locked->update([
+                    'print_count' => 1,
+                    'first_printed_at' => now(),
+                ]);
+
+                return [
+                    'invoice' => $locked,
+                    'is_copy' => false,
+                    'copy_number' => 0,
+                ];
+            }
+
+            $nextCount = $locked->print_count + 1;
+            $locked->update([
+                'print_count' => $nextCount,
+            ]);
+
+            return [
+                'invoice' => $locked,
+                'is_copy' => true,
+                'copy_number' => max(1, $nextCount - 1),
+            ];
+        });
+
+        return $this->printService->renderInvoice(
+            $printState['invoice'],
+            isCopy: $printState['is_copy'],
+            copyNumber: $printState['copy_number']
+        );
     }
 
     public function verifyPin(VerifyPinRequest $request): JsonResponse

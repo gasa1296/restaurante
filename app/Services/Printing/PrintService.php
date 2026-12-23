@@ -41,46 +41,79 @@ class PrintService
     /**
      * Render a Venezuelan SENIAT compliant Invoice document according to the configured print driver.
      */
-    public function renderInvoice(Invoice $invoice): Response
+    public function renderInvoice(Invoice $invoice, bool $isCopy = false, int $copyNumber = 0): Response
     {
         $invoice->loadMissing(['order.diningTable', 'order.items.product', 'customer']);
         $issuer = Setting::getFiscalIssuerData();
-        $rates = $this->resolveDocumentRates($invoice->fiscal_data, $invoice->exchange_rate, (string) ($invoice->currency ?: 'VES'));
+        $fiscalData = is_array($invoice->fiscal_data) ? $invoice->fiscal_data : [];
+        $rates = $this->resolveDocumentRates($fiscalData, $invoice->exchange_rate, (string) ($invoice->currency ?: 'VES'));
+        $rateDate = isset($fiscalData['exchange_rates']['rate_date']) && is_string($fiscalData['exchange_rates']['rate_date']) && $fiscalData['exchange_rates']['rate_date'] !== ''
+            ? $fiscalData['exchange_rates']['rate_date']
+            : $this->currencyService->getLatestRateDate();
 
         $order = $invoice->order;
         $customer = $invoice->customer;
         $controlNumber = $invoice->control_number ?: ('00-'.str_pad((string) $invoice->id, 8, '0', STR_PAD_LEFT));
         $machineSerial = $invoice->fiscal_machine_serial ?: $issuer['fiscal_machine_serial'];
-        $providence = (string) (is_array($invoice->fiscal_data) && isset($invoice->fiscal_data['seniat_providence'])
-            ? $invoice->fiscal_data['seniat_providence']
-            : $issuer['seniat_providence']);
+        $providence = isset($fiscalData['seniat_providence']) && is_string($fiscalData['seniat_providence']) && $fiscalData['seniat_providence'] !== ''
+            ? $fiscalData['seniat_providence']
+            : $issuer['seniat_providence'];
+        $emissionMode = isset($fiscalData['emission_mode']) && is_string($fiscalData['emission_mode']) && $fiscalData['emission_mode'] !== ''
+            ? $fiscalData['emission_mode']
+            : $issuer['emission_mode'];
+        $controlRange = isset($fiscalData['control_number_range']) && is_string($fiscalData['control_number_range']) && $fiscalData['control_number_range'] !== ''
+            ? $fiscalData['control_number_range']
+            : $issuer['control_number_range'];
+        /** @var array<string, mixed> $printerData */
+        $printerData = is_array($fiscalData['authorized_printer'] ?? null) ? $fiscalData['authorized_printer'] : [];
+        $printerName = (string) ($printerData['name'] ?? $issuer['authorized_printer_name']);
+        $printerRif = (string) ($printerData['rif'] ?? $issuer['authorized_printer_rif']);
+        $printerProvidence = (string) ($printerData['providence'] ?? $issuer['authorized_printer_providence']);
+        $printerDate = (string) ($printerData['elaboration_date'] ?? $issuer['authorized_printer_date']);
+
+        $emittedAt = $invoice->created_at ?? now();
+        $emittedDate = isset($fiscalData['emitted_date']) && is_string($fiscalData['emitted_date']) && $fiscalData['emitted_date'] !== ''
+            ? $fiscalData['emitted_date']
+            : $emittedAt->format('d/m/Y');
+        $emittedTime = isset($fiscalData['emitted_time']) && is_string($fiscalData['emitted_time']) && $fiscalData['emitted_time'] !== ''
+            ? $fiscalData['emitted_time']
+            : $emittedAt->format('H:i:s');
+
+        $docStatusBanner = $isCopy
+            ? 'COPIA - SIN DERECHO A CREDITO FISCAL'
+            : 'ORIGINAL';
 
         $lines = $this->buildIssuerHeaderLines(
             topBanner: '                     SENIAT                     ',
-            docTitle: '                 FACTURA FISCAL                 ',
+            docTitle: '                    FACTURA                     ',
+            statusBanner: $docStatusBanner,
             businessName: $invoice->issuer_business_name ?: $issuer['business_name'],
             issuerRif: $invoice->issuer_rif ?: $issuer['rif'],
             issuerAddress: $invoice->issuer_address ?: $issuer['address'],
             issuerPhone: $issuer['phone'],
         );
 
+        if ($isCopy && $copyNumber > 0) {
+            $lines[] = 'Ejemplar         : COPIA NRO '.$copyNumber;
+        }
         $lines[] = 'Factura Nro      : '.$invoice->invoice_number;
         $lines[] = 'Nro de Control   : '.$controlNumber;
         $lines[] = 'Condicion Pago   : '.strtoupper((string) ($invoice->payment_condition ?: 'CONTADO'));
         $lines[] = 'Comanda Nro      : '.($order !== null ? $order->code : 'N/A');
         $lines[] = 'Mesa / Ubicacion : '.($order !== null && $order->diningTable !== null ? $order->diningTable->identifier : 'Barra / Llevar');
-        $lines[] = 'Fecha / Hora     : '.($invoice->created_at?->format('d/m/Y H:i:s') ?? now()->format('d/m/Y H:i:s'));
+        $lines[] = 'Fecha Emision    : '.$emittedDate;
+        $lines[] = 'Hora Emision     : '.$emittedTime;
 
         $lines = array_merge($lines, $this->buildCustomerBlockLines(
-            header: 'DATOS FISCALES DEL ADQUIRIENTE / CLIENTE:',
+            header: 'DATOS FISCALES DEL ADQUIRIENTE / RECEPTOR:',
             name: $invoice->customer_name ?: ($customer !== null ? $customer->name : 'Consumidor Final'),
             identification: $invoice->customer_identification ?: (($customer !== null && ! empty($customer->identification_number)) ? $customer->identification_number : 'V-00000000'),
             address: $invoice->customer_address ?: (($customer !== null && ! empty($customer->address)) ? $customer->address : 'Caracas, Distrito Capital'),
             phone: $invoice->customer_phone ?: (($customer !== null && ! empty($customer->phone)) ? $customer->phone : 'N/A'),
         ));
 
-        $itemsSummary = is_array($invoice->fiscal_data) && isset($invoice->fiscal_data['items_tax_summary']) && is_array($invoice->fiscal_data['items_tax_summary'])
-            ? $invoice->fiscal_data['items_tax_summary']
+        $itemsSummary = isset($fiscalData['items_tax_summary']) && is_array($fiscalData['items_tax_summary'])
+            ? $fiscalData['items_tax_summary']
             : [];
 
         if (empty($itemsSummary) && $order !== null) {
@@ -104,8 +137,11 @@ class PrintService
         $lines = array_merge($lines, $this->buildItemsLines($itemsSummary));
 
         $payments = is_array($invoice->payment_breakdown) ? ($invoice->payment_breakdown['payments'] ?? null) : null;
-        $breakdown = is_array($invoice->fiscal_data) && isset($invoice->fiscal_data['tax_breakdown']) && is_array($invoice->fiscal_data['tax_breakdown'])
-            ? $invoice->fiscal_data['tax_breakdown']
+        $isSpecialTaxpayer = array_key_exists('is_special_taxpayer', $fiscalData)
+            ? (bool) $fiscalData['is_special_taxpayer']
+            : $issuer['is_special_taxpayer'];
+        $breakdown = isset($fiscalData['tax_breakdown']) && is_array($fiscalData['tax_breakdown'])
+            ? $fiscalData['tax_breakdown']
             : $this->taxService->computeTaxBreakdown(
                 items: $itemsSummary,
                 subtotal: (float) $invoice->subtotal,
@@ -114,7 +150,8 @@ class PrintService
                 tip: (float) ($invoice->tip ?? 0),
                 total: (float) $invoice->total,
                 paymentMethod: (string) $invoice->payment_method,
-                payments: is_array($payments) ? $payments : null
+                payments: is_array($payments) ? $payments : null,
+                applyIgtf: $isSpecialTaxpayer
             );
 
         $totalVes = (float) $invoice->total;
@@ -130,14 +167,14 @@ class PrintService
             totalVes: $totalVes,
         ));
 
-        $lines[] = sprintf('Base Imponible IGTF (Divisas) : %15s', number_format($igtfBase, 2));
-        $lines[] = sprintf('IGTF (3%% Pagos en Divisas)    : %15s', number_format($igtfAmount, 2));
         if ($igtfAmount > 0.0) {
-            $lines[] = sprintf('TOTAL + IGTF (Bs.)            : %15s', number_format($totalVes + $igtfAmount, 2));
+            $lines[] = sprintf('BASE IMP. IGTF (Divisas)      : %15s', number_format($igtfBase, 2));
+            $lines[] = sprintf('IGTF (3%% Agente Percepcion)   : %15s', number_format($igtfAmount, 2));
+            $lines[] = sprintf('TOTAL A PAGAR (Bs. + IGTF)    : %15s', number_format($totalVes + $igtfAmount, 2));
+            $lines[] = '------------------------------------------------';
         }
 
-        $lines[] = '------------------------------------------------';
-        $lines = array_merge($lines, $this->buildExchangeRatesLines($totalVes, $rates['USD'], $rates['EUR']));
+        $lines = array_merge($lines, $this->buildExchangeRatesLines($totalVes + $igtfAmount, $rates['USD'], $rates['EUR'], $rateDate, $totalVes, $igtfAmount > 0.0));
         $lines[] = '------------------------------------------------';
 
         if ($invoice->payment_method === Invoice::METHOD_SPLIT && is_array($payments) && ! empty($payments)) {
@@ -152,10 +189,16 @@ class PrintService
                 $pAmt = number_format((float) ($p['amount'] ?? 0), 2);
                 $pBank = ! empty($p['bank']) ? ' ['.$p['bank'].']' : '';
                 $pRef = ! empty($p['reference']) ? ' (Ref: '.$p['reference'].')' : '';
-                $lines[] = sprintf('  * %-14s: Bs. %10s%s%s', mb_substr($pMethodName, 0, 14), $pAmt, $pBank, $pRef);
+                foreach ($this->wrapLine(sprintf('  * %-14s: Bs. %10s%s%s', mb_substr($pMethodName, 0, 14), $pAmt, $pBank, $pRef)) as $wrapped) {
+                    $lines[] = $wrapped;
+                }
             }
         } else {
-            $lines[] = 'Metodo Pago   : '.strtoupper((string) $invoice->payment_method);
+            $methodKey = (string) $invoice->payment_method;
+            $methodLabel = $this->gatewayRegistry->has($methodKey)
+                ? $this->gatewayRegistry->get($methodKey)->getLabel()
+                : strtoupper($methodKey);
+            $lines[] = 'Metodo Pago   : '.$methodLabel;
             $paymentBank = is_array($invoice->payment_breakdown)
                 ? trim((string) ($invoice->payment_breakdown['bank'] ?? ($invoice->payment_breakdown['details']['bank'] ?? '')))
                 : '';
@@ -169,11 +212,26 @@ class PrintService
         $lines[] = sprintf('Monto Recibido : %30s', number_format((float) $invoice->received_amount, 2));
         $lines[] = sprintf('Cambio / Vuelto: %30s', number_format((float) $invoice->change_amount, 2));
         $lines[] = '================================================';
-        $lines[] = 'MH / Serial Maq. Fiscal: '.$machineSerial;
-        $lines[] = mb_substr($providence, 0, 48);
-        $lines[] = '         GRACIAS POR SU PREFERENCIA             ';
 
-        return $this->driver->render("Factura {$invoice->invoice_number}", "Factura-{$invoice->invoice_number}.pdf", $lines);
+        if (in_array($emissionMode, [Setting::EMISSION_MODE_AUTHORIZED_PRINTER, Setting::EMISSION_MODE_DIGITAL_PRINTER], true)) {
+            $lines = array_merge($lines, $this->wrapLine('Rango Control: '.$controlRange));
+            $lines = array_merge($lines, $this->wrapLine('Imprenta: '.$printerName.' | RIF: '.$printerRif));
+            $lines = array_merge($lines, $this->wrapLine('Autorizacion: '.$printerProvidence));
+            $lines[] = 'Fecha Elaboracion: '.$printerDate;
+        } else {
+            $lines[] = 'MH / Serial Maq. Fiscal: '.$machineSerial;
+        }
+
+        $lines = array_merge($lines, $this->wrapLine($providence));
+        if ($isCopy) {
+            $lines[] = '*** COPIA - SIN DERECHO A CREDITO FISCAL ***';
+        } else {
+            $lines[] = '         GRACIAS POR SU PREFERENCIA             ';
+        }
+
+        $suffix = $isCopy ? '-COPIA' : '';
+
+        return $this->driver->render("Factura {$invoice->invoice_number}", "Factura-{$invoice->invoice_number}{$suffix}.pdf", $lines);
     }
 
     /**
@@ -201,26 +259,48 @@ class PrintService
     }
 
     /**
+     * Wrap a text string into multiple lines without truncating fiscal data.
+     *
+     * @return list<string>
+     */
+    protected function wrapLine(string $text, int $width = 48): array
+    {
+        $clean = trim($text);
+        if ($clean === '') {
+            return [];
+        }
+
+        $wrapped = wordwrap($clean, $width, "\n", true);
+
+        return array_map('trim', explode("\n", $wrapped));
+    }
+
+    /**
      * @return array<int, string>
      */
     protected function buildIssuerHeaderLines(
         string $topBanner,
         string $docTitle,
+        string $statusBanner,
         string $businessName,
         string $issuerRif,
         string $issuerAddress,
         string $issuerPhone
     ): array {
-        return [
+        $lines = [
             '================================================',
             $topBanner,
-            sprintf('%-48s', mb_substr($businessName, 0, 48)),
-            'RIF: '.$issuerRif.' | Tel: '.$issuerPhone,
-            sprintf('%-48s', mb_substr($issuerAddress, 0, 48)),
-            '================================================',
-            $docTitle,
-            '================================================',
         ];
+
+        $lines = array_merge($lines, $this->wrapLine($businessName));
+        $lines[] = 'RIF: '.$issuerRif.' | Tel: '.$issuerPhone;
+        $lines = array_merge($lines, $this->wrapLine($issuerAddress));
+        $lines[] = '================================================';
+        $lines[] = $docTitle;
+        $lines[] = $statusBanner;
+        $lines[] = '================================================';
+
+        return $lines;
     }
 
     /**
@@ -233,17 +313,19 @@ class PrintService
         string $address,
         string $phone
     ): array {
-        return [
+        $lines = [
             '------------------------------------------------',
             $header,
-            'Cliente          : '.$name,
-            'CI / RIF         : '.$identification,
-            'Domicilio Fiscal : '.mb_substr($address, 0, 30),
-            'Telefono         : '.$phone,
-            '------------------------------------------------',
-            'CANT  DESCRIPCION              ALIC  SUBTOTAL Bs',
-            '------------------------------------------------',
         ];
+        $lines = array_merge($lines, $this->wrapLine('Cliente          : '.$name));
+        $lines[] = 'CI / RIF / Pasap.: '.$identification;
+        $lines = array_merge($lines, $this->wrapLine('Domicilio Fiscal : '.$address));
+        $lines[] = 'Telefono         : '.$phone;
+        $lines[] = '------------------------------------------------';
+        $lines[] = 'CANT  DESCRIPCION              ALIC  SUBTOTAL Bs';
+        $lines[] = '------------------------------------------------';
+
+        return $lines;
     }
 
     /**
@@ -300,6 +382,11 @@ class PrintService
             $lines[] = sprintf('IVA INCLUIDO RED (R) 8%%       : %15s', number_format((float) ($breakdown['tax_amount_reduced'] ?? 0), 2));
         }
 
+        if ((float) ($breakdown['taxable_base_additional'] ?? 0) > 0.0) {
+            $lines[] = sprintf('BASE IMPONIBLE ADIC (A) 31%%   : %15s', number_format((float) $breakdown['taxable_base_additional'], 2));
+            $lines[] = sprintf('IVA INCLUIDO ADIC (A) 31%%     : %15s', number_format((float) ($breakdown['tax_amount_additional'] ?? 0), 2));
+        }
+
         if ($discount > 0.0) {
             $lines[] = sprintf('DESCUENTO / BONIFICACION (Bs.): %15s', number_format($discount, 2));
         }
@@ -322,14 +409,28 @@ class PrintService
     /**
      * @return array<int, string>
      */
-    protected function buildExchangeRatesLines(float $totalVes, float $usdRate, float $eurRate): array
-    {
-        $totalUsd = $usdRate > 0 ? round($totalVes / $usdRate, 2) : 0.0;
-        $totalEur = $eurRate > 0 ? round($totalVes / $eurRate, 2) : 0.0;
+    protected function buildExchangeRatesLines(
+        float $grandTotalVes,
+        float $usdRate,
+        float $eurRate,
+        string $rateDate = '',
+        float $baseTotalVes = 0.0,
+        bool $hasIgtf = false
+    ): array {
+        $totalUsd = $usdRate > 0 ? round($grandTotalVes / $usdRate, 2) : 0.0;
+        $totalEur = $eurRate > 0 ? round($grandTotalVes / $eurRate, 2) : 0.0;
+        $dateSuffix = $rateDate !== '' ? " ({$rateDate})" : '';
 
-        return [
-            sprintf('Tasa BCV USD (Bs. %6s)     : %15s', number_format($usdRate, 2), '$'.number_format($totalUsd, 2)),
-            sprintf('Tasa BCV EUR (Bs. %6s)     : %15s', number_format($eurRate, 2), 'EUR '.number_format($totalEur, 2)),
+        $lines = [
+            'EQUIVALENCIA DIVISAS (TASA OFICIAL BCV)'.$dateSuffix,
+            sprintf('Tasa USD BCV: Bs. %-8s | Total: $%-10s', number_format($usdRate, 2), number_format($totalUsd, 2)),
+            sprintf('Tasa EUR BCV: Bs. %-8s | Total: EUR %-8s', number_format($eurRate, 2), number_format($totalEur, 2)),
         ];
+
+        if ($hasIgtf && $baseTotalVes > 0.0 && $usdRate > 0.0) {
+            $lines[] = sprintf('Base Factura USD: $%-8s (sin IGTF)', number_format(round($baseTotalVes / $usdRate, 2), 2));
+        }
+
+        return $lines;
     }
 }

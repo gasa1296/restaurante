@@ -171,6 +171,17 @@ export interface PaymentMethodMeta {
     currency: string;
 }
 
+export interface FiscalIssuerConfig {
+    business_name?: string;
+    rif?: string;
+    address?: string;
+    phone?: string;
+    fiscal_machine_serial?: string;
+    seniat_providence?: string;
+    emission_mode?: string;
+    is_special_taxpayer?: boolean;
+}
+
 export interface PaymentBanksConfig {
     pago_movil: string[];
     card: string[];

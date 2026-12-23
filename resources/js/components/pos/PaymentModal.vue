@@ -6,6 +6,7 @@ import {
     extractIncludedTax,
     type ActiveOrder,
     type DiningTable,
+    type FiscalIssuerConfig,
     type PaymentBanksConfig,
     type PaymentMethodMeta,
     type SplitPaymentLine,
@@ -19,6 +20,7 @@ const props = defineProps<{
     eurRate: number;
     paymentMethods?: PaymentMethodMeta[];
     paymentBanks?: PaymentBanksConfig;
+    fiscalIssuer?: FiscalIssuerConfig;
 }>();
 
 const emit = defineEmits<{
@@ -248,6 +250,7 @@ const activeOrderTaxableBase = computed(() => {
 
 const activeOrderIgtfAmount = computed(() => {
     if (!props.order) return 0;
+    if (props.fiscalIssuer?.is_special_taxpayer === false) return 0;
     const foreignKeys = new Set(
         selectableMethods.value
             .filter((m) => m.is_foreign_currency)
@@ -446,6 +449,16 @@ function submitPayment() {
         );
         return;
     }
+
+    const normalizedId = customerIdentification.value.trim().toUpperCase();
+    const seniatIdPattern = /^([VEJGPC]-\d{6,9}(-\d)?|P-[A-Z0-9]{5,15})$/i;
+    if (!seniatIdPattern.test(normalizedId)) {
+        toast.error(
+            'La Cédula, RIF o Pasaporte no tiene un formato SENIAT válido (Ej: V-12345678, J-12345678-9, P-123456).',
+        );
+        return;
+    }
+    customerIdentification.value = normalizedId;
 
     if (paymentMode.value === 'single') {
         if (currentMethodBanks.value.length > 0 && !selectedBank.value.trim()) {

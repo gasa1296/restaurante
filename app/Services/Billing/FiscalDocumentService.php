@@ -45,6 +45,32 @@ class FiscalDocumentService
     }
 
     /**
+     * Atomically generate the next consecutive, unique SENIAT invoice number (Art. 13 Num. 2 / Art. 14 Num. 3).
+     */
+    public function nextInvoiceNumber(string $series = 'FAC'): string
+    {
+        return DB::transaction(function () use ($series): string {
+            $sequence = FiscalSequence::query()
+                ->where('series', $series)
+                ->lockForUpdate()
+                ->first();
+
+            if (! $sequence) {
+                $existingCount = (int) Invoice::query()->count();
+                $sequence = FiscalSequence::create([
+                    'series' => $series,
+                    'last_number' => $existingCount,
+                ]);
+            }
+
+            $nextNumber = $sequence->last_number + 1;
+            $sequence->update(['last_number' => $nextNumber]);
+
+            return str_pad((string) $nextNumber, 8, '0', STR_PAD_LEFT);
+        });
+    }
+
+    /**
      * Build a normalized SENIAT items tax summary array from an Order's items.
      *
      * @return array<int, array<string, mixed>>
@@ -83,6 +109,10 @@ class FiscalDocumentService
     public function enrichInvoice(Invoice $invoice): void
     {
         $issuer = Setting::getFiscalIssuerData();
+
+        if (empty($invoice->invoice_number)) {
+            $invoice->invoice_number = $this->nextInvoiceNumber();
+        }
 
         if (empty($invoice->control_number)) {
             $invoice->control_number = $this->nextControlNumber();
@@ -152,7 +182,8 @@ class FiscalDocumentService
             tip: (float) ($invoice->tip ?? 0),
             total: (float) ($invoice->total ?? 0),
             paymentMethod: (string) ($invoice->payment_method ?: Invoice::METHOD_CASH),
-            payments: is_array($payments) ? $payments : null
+            payments: is_array($payments) ? $payments : null,
+            applyIgtf: $issuer['is_special_taxpayer']
         );
 
         $rawAttributes = $invoice->getAttributes();
@@ -183,12 +214,27 @@ class FiscalDocumentService
             $invoice->exchange_rate = $currency === 'EUR' ? $eurRate : $usdRate;
         }
 
+        $rateDate = $this->currencyService->getLatestRateDate();
+        $totalWithIgtf = round($totalVes + (float) $breakdown['igtf_amount'], 2);
+        $emittedAt = $invoice->created_at ?? now();
+
         $invoice->fiscal_data = array_merge($fiscalData, [
             'document_type' => 'FACTURA',
             'seniat_providence' => $issuer['seniat_providence'],
+            'emission_mode' => $issuer['emission_mode'],
+            'is_special_taxpayer' => $issuer['is_special_taxpayer'],
             'control_number' => $invoice->control_number,
+            'control_number_range' => $issuer['control_number_range'],
             'fiscal_machine_serial' => $invoice->fiscal_machine_serial,
             'payment_condition' => $invoice->payment_condition,
+            'emitted_date' => $emittedAt->format('d/m/Y'),
+            'emitted_time' => $emittedAt->format('H:i:s'),
+            'authorized_printer' => [
+                'name' => $issuer['authorized_printer_name'],
+                'rif' => $issuer['authorized_printer_rif'],
+                'providence' => $issuer['authorized_printer_providence'],
+                'elaboration_date' => $issuer['authorized_printer_date'],
+            ],
             'issuer' => [
                 'business_name' => $invoice->issuer_business_name,
                 'rif' => $invoice->issuer_rif,
@@ -209,8 +255,11 @@ class FiscalDocumentService
             'exchange_rates' => [
                 'USD' => $usdRate,
                 'EUR' => $eurRate,
+                'rate_date' => $rateDate,
                 'total_usd' => $usdRate > 0 ? round($totalVes / $usdRate, 2) : 0.0,
                 'total_eur' => $eurRate > 0 ? round($totalVes / $eurRate, 2) : 0.0,
+                'total_with_igtf_usd' => $usdRate > 0 ? round($totalWithIgtf / $usdRate, 2) : 0.0,
+                'total_with_igtf_eur' => $eurRate > 0 ? round($totalWithIgtf / $eurRate, 2) : 0.0,
             ],
             'items_tax_summary' => $itemsSummary,
         ]);
@@ -263,11 +312,14 @@ class FiscalDocumentService
             discount: $discount,
             tip: $tip,
             total: $total,
-            paymentMethod: Invoice::METHOD_CASH
+            paymentMethod: Invoice::METHOD_CASH,
+            applyIgtf: $issuer['is_special_taxpayer']
         );
 
-        $igtfRef = round($total * (TaxCalculationService::IGTF_RATE / 100), 2);
-        $breakdown['igtf_referential_base'] = $total;
+        $igtfRef = $issuer['is_special_taxpayer']
+            ? round($total * (TaxCalculationService::IGTF_RATE / 100), 2)
+            : 0.0;
+        $breakdown['igtf_referential_base'] = $issuer['is_special_taxpayer'] ? $total : 0.0;
         $breakdown['igtf_referential_amount'] = $igtfRef;
 
         $rates = $this->currencyService->getAllCurrentRates();

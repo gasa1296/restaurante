@@ -133,6 +133,24 @@ class ExchangeRateService
     }
 
     /**
+     * Get the date (DD/MM/YYYY) of the most recent active BCV exchange rate.
+     */
+    public function getLatestRateDate(): string
+    {
+        $latest = ExchangeRate::query()
+            ->whereIn('currency', ['USD', 'EUR'])
+            ->latest('fetched_at')
+            ->latest('id')
+            ->first();
+
+        if ($latest !== null) {
+            return $latest->fetched_at->format('d/m/Y');
+        }
+
+        return now()->format('d/m/Y');
+    }
+
+    /**
      * Sync exchange rates from external BCV API.
      * NEVER overwrites existing valid database rates with hardcoded fallback values when offline.
      *
