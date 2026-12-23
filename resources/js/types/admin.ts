@@ -297,6 +297,7 @@ export interface FiscalDocumentDetail {
         currency: string;
         exchange_rate: number;
         operation_id: string;
+        bank?: string | null;
         received_amount: number;
         change_amount: number;
         cash_shift_label: string;
@@ -307,6 +308,7 @@ export interface FiscalDocumentDetail {
         method_label: string;
         amount: number;
         reference: string;
+        bank?: string | null;
         change: number;
     }>;
     items: Array<{
@@ -339,6 +341,8 @@ export interface AdminSettings {
     issuer_phone: string;
     fiscal_machine_serial: string;
     seniat_providence: string;
+    pago_movil_banks: string[];
+    card_banks: string[];
 }
 
 export interface AdminColumnDef {

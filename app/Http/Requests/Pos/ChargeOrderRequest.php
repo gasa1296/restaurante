@@ -30,6 +30,7 @@ class ChargeOrderRequest extends FormRequest
             'tip' => ['nullable', 'numeric', 'min:0'],
             'discount' => ['nullable', 'numeric', 'min:0'],
             'last4' => ['nullable', 'string', 'max:10'],
+            'bank' => ['nullable', 'string', 'max:120'],
             'reference' => ['nullable', 'string', 'max:120'],
             'operation_id' => ['nullable', 'string', 'max:120'],
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
@@ -46,6 +47,7 @@ class ChargeOrderRequest extends FormRequest
             'payments.*.reference' => ['nullable', 'string', 'max:120'],
             'payments.*.operation_id' => ['nullable', 'string', 'max:120'],
             'payments.*.last4' => ['nullable', 'string', 'max:10'],
+            'payments.*.bank' => ['nullable', 'string', 'max:120'],
         ];
     }
 }

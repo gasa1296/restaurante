@@ -150,11 +150,18 @@ class PrintService
                     ? $this->gatewayRegistry->get($methodKey)->getLabel()
                     : strtoupper($methodKey ?: 'Otro');
                 $pAmt = number_format((float) ($p['amount'] ?? 0), 2);
+                $pBank = ! empty($p['bank']) ? ' ['.$p['bank'].']' : '';
                 $pRef = ! empty($p['reference']) ? ' (Ref: '.$p['reference'].')' : '';
-                $lines[] = sprintf('  * %-14s: Bs. %10s%s', mb_substr($pMethodName, 0, 14), $pAmt, $pRef);
+                $lines[] = sprintf('  * %-14s: Bs. %10s%s%s', mb_substr($pMethodName, 0, 14), $pAmt, $pBank, $pRef);
             }
         } else {
             $lines[] = 'Metodo Pago   : '.strtoupper((string) $invoice->payment_method);
+            $paymentBank = is_array($invoice->payment_breakdown)
+                ? trim((string) ($invoice->payment_breakdown['bank'] ?? ($invoice->payment_breakdown['details']['bank'] ?? '')))
+                : '';
+            if ($paymentBank !== '') {
+                $lines[] = 'Banco Receptor: '.$paymentBank;
+            }
             $lines[] = 'Moneda Pago   : '.strtoupper((string) ($invoice->currency ?: 'VES'));
             $lines[] = 'Ref / Op ID   : '.($invoice->operation_id ?: 'EFECTIVO');
         }

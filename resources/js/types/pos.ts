@@ -171,6 +171,11 @@ export interface PaymentMethodMeta {
     currency: string;
 }
 
+export interface PaymentBanksConfig {
+    pago_movil: string[];
+    card: string[];
+}
+
 export interface SplitPaymentLine {
     id: string;
     method: string;
@@ -178,6 +183,7 @@ export interface SplitPaymentLine {
     foreign_amount?: number;
     received_amount?: number;
     reference: string;
+    bank?: string;
 }
 
 export interface PosAuthUser {

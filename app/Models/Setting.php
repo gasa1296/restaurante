@@ -39,6 +39,10 @@ class Setting extends Model
 
     public const KEY_SENIAT_PROVIDENCE = 'seniat_providence';
 
+    public const KEY_PAGO_MOVIL_BANKS = 'pago_movil_banks';
+
+    public const KEY_CARD_BANKS = 'card_banks';
+
     public const PRINT_METHOD_PDF = 'pdf';
 
     /**
@@ -134,5 +138,132 @@ class Setting extends Model
             'fiscal_machine_serial' => $values[self::KEY_FISCAL_MACHINE_SERIAL] ?? 'Z1B8094512',
             'seniat_providence' => $values[self::KEY_SENIAT_PROVIDENCE] ?? 'Providencia Administrativa SENIAT N° SNAT/2011/00071',
         ];
+    }
+
+    /**
+     * Normalize a bank list: trim whitespace, drop empty entries, and deduplicate case-insensitively.
+     *
+     * @param  array<int, mixed>  $banks
+     * @return list<string>
+     */
+    public static function normalizeBankList(array $banks): array
+    {
+        $normalized = [];
+        $seen = [];
+
+        foreach ($banks as $bank) {
+            if (! is_scalar($bank)) {
+                continue;
+            }
+
+            $trimmed = trim((string) $bank);
+            if ($trimmed === '') {
+                continue;
+            }
+
+            $key = mb_strtolower($trimmed);
+            if (isset($seen[$key])) {
+                continue;
+            }
+
+            $seen[$key] = true;
+            $normalized[] = $trimmed;
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Decode a JSON-stored bank list setting safely.
+     *
+     * @return list<string>
+     */
+    protected static function decodeBankList(string $key): array
+    {
+        $values = static::allValues();
+        $raw = $values[$key] ?? '';
+
+        if ($raw === '') {
+            return [];
+        }
+
+        $decoded = json_decode($raw, true);
+
+        if (! is_array($decoded)) {
+            return [];
+        }
+
+        return static::normalizeBankList(array_values($decoded));
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function getPagoMovilBanks(): array
+    {
+        return static::decodeBankList(self::KEY_PAGO_MOVIL_BANKS);
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function getCardBanks(): array
+    {
+        return static::decodeBankList(self::KEY_CARD_BANKS);
+    }
+
+    /**
+     * @return array{pago_movil: list<string>, card: list<string>}
+     */
+    public static function getPaymentBanks(): array
+    {
+        return [
+            'pago_movil' => static::getPagoMovilBanks(),
+            'card' => static::getCardBanks(),
+        ];
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function getBanksForMethod(string $method): array
+    {
+        return match ($method) {
+            Invoice::METHOD_PAGO_MOVIL => static::getPagoMovilBanks(),
+            Invoice::METHOD_CARD => static::getCardBanks(),
+            default => [],
+        };
+    }
+
+    /**
+     * @param  array<int, mixed>  $banks
+     */
+    public static function setPagoMovilBanks(array $banks): self
+    {
+        $encoded = json_encode(static::normalizeBankList($banks), JSON_UNESCAPED_UNICODE);
+
+        return static::setValue(
+            key: self::KEY_PAGO_MOVIL_BANKS,
+            value: $encoded !== false ? $encoded : '[]',
+            label: 'Bancos para Pago Móvil',
+            group: 'payments',
+            description: 'Lista de bancos receptores habilitados para cobros por Pago Móvil.'
+        );
+    }
+
+    /**
+     * @param  array<int, mixed>  $banks
+     */
+    public static function setCardBanks(array $banks): self
+    {
+        $encoded = json_encode(static::normalizeBankList($banks), JSON_UNESCAPED_UNICODE);
+
+        return static::setValue(
+            key: self::KEY_CARD_BANKS,
+            value: $encoded !== false ? $encoded : '[]',
+            label: 'Bancos para Punto de Venta / Tarjeta',
+            group: 'payments',
+            description: 'Lista de bancos receptores habilitados para cobros por Punto de Venta / Tarjeta.'
+        );
     }
 }

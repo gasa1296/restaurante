@@ -5,6 +5,7 @@ namespace App\Services\Billing\Strategies;
 use App\Contracts\Billing\PaymentGatewayStrategyInterface;
 use App\Data\PaymentResult;
 use App\Models\Order;
+use App\Models\Setting;
 use InvalidArgumentException;
 
 abstract class AbstractReferencePaymentStrategy implements PaymentGatewayStrategyInterface
@@ -44,6 +45,19 @@ abstract class AbstractReferencePaymentStrategy implements PaymentGatewayStrateg
 
         if ($reference === '') {
             throw new InvalidArgumentException($this->getMissingReferenceMessage());
+        }
+
+        $configuredBanks = Setting::getBanksForMethod($this->getKey());
+        if ($configuredBanks !== []) {
+            $bank = trim((string) ($payload['bank'] ?? ''));
+
+            if ($bank === '') {
+                throw new InvalidArgumentException("Debe seleccionar el banco receptor para pagos con {$this->getLabel()}.");
+            }
+
+            if (! in_array($bank, $configuredBanks, true)) {
+                throw new InvalidArgumentException("El banco '{$bank}' no está habilitado para pagos con {$this->getLabel()}.");
+            }
         }
 
         return new PaymentResult(

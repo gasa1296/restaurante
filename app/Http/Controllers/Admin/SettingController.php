@@ -29,6 +29,8 @@ class SettingController extends Controller
                 Setting::KEY_ISSUER_PHONE => $issuer['phone'],
                 Setting::KEY_FISCAL_MACHINE_SERIAL => $issuer['fiscal_machine_serial'],
                 Setting::KEY_SENIAT_PROVIDENCE => $issuer['seniat_providence'],
+                Setting::KEY_PAGO_MOVIL_BANKS => Setting::getPagoMovilBanks(),
+                Setting::KEY_CARD_BANKS => Setting::getCardBanks(),
             ],
             'availablePrintMethods' => Setting::availablePrintMethods(),
         ]);
@@ -101,6 +103,18 @@ class SettingController extends Controller
             group: 'fiscal',
             description: 'Normativa legal de facturación impresa al pie de la factura.'
         );
+
+        if (array_key_exists(Setting::KEY_PAGO_MOVIL_BANKS, $state)) {
+            /** @var array<int, mixed> $pagoMovilBanks */
+            $pagoMovilBanks = is_array($state[Setting::KEY_PAGO_MOVIL_BANKS]) ? $state[Setting::KEY_PAGO_MOVIL_BANKS] : [];
+            Setting::setPagoMovilBanks($pagoMovilBanks);
+        }
+
+        if (array_key_exists(Setting::KEY_CARD_BANKS, $state)) {
+            /** @var array<int, mixed> $cardBanks */
+            $cardBanks = is_array($state[Setting::KEY_CARD_BANKS]) ? $state[Setting::KEY_CARD_BANKS] : [];
+            Setting::setCardBanks($cardBanks);
+        }
 
         return back()->with('success', 'Configuraciones actualizadas correctamente.');
     }

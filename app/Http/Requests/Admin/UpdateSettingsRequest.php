@@ -15,6 +15,23 @@ class UpdateSettingsRequest extends FormRequest
         return $user !== null && $user->is_active && $user->can('settings.manage');
     }
 
+    protected function prepareForValidation(): void
+    {
+        $updates = [];
+
+        foreach ([Setting::KEY_PAGO_MOVIL_BANKS, Setting::KEY_CARD_BANKS] as $key) {
+            if ($this->has($key) && is_array($this->input($key))) {
+                /** @var array<int, mixed> $raw */
+                $raw = $this->input($key);
+                $updates[$key] = Setting::normalizeBankList($raw);
+            }
+        }
+
+        if ($updates !== []) {
+            $this->merge($updates);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -31,6 +48,10 @@ class UpdateSettingsRequest extends FormRequest
             Setting::KEY_SENIAT_PROVIDENCE => ['required', 'string', 'max:255'],
             Setting::KEY_INVOICE_PRINT_METHOD => ['required', Rule::in($methods)],
             Setting::KEY_REPORT_PRINT_METHOD => ['required', Rule::in($methods)],
+            Setting::KEY_PAGO_MOVIL_BANKS => ['nullable', 'array'],
+            Setting::KEY_PAGO_MOVIL_BANKS.'.*' => ['required', 'string', 'max:120'],
+            Setting::KEY_CARD_BANKS => ['nullable', 'array'],
+            Setting::KEY_CARD_BANKS.'.*' => ['required', 'string', 'max:120'],
         ];
     }
 }

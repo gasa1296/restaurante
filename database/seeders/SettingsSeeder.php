@@ -75,5 +75,8 @@ class SettingsSeeder extends Seeder
             group: 'fiscal',
             description: 'Normativa legal de facturación impresa al pie de la factura.'
         );
+
+        Setting::setPagoMovilBanks([]);
+        Setting::setCardBanks([]);
     }
 }

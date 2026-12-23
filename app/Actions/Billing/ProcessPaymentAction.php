@@ -143,6 +143,19 @@ class ProcessPaymentAction
             $openShift = CashShift::open()->latest('id')->lockForUpdate()->first();
             $controlNumber = $this->fiscalDocumentService->nextControlNumber();
 
+            $paymentBreakdown = [
+                'transaction_id' => $result->transactionId,
+                'payments' => $paymentsList,
+                'details' => $payload,
+            ];
+
+            if (in_array($paymentMethod, [Invoice::METHOD_PAGO_MOVIL, Invoice::METHOD_CARD], true)) {
+                $selectedBank = trim((string) ($payload['bank'] ?? ''));
+                if ($selectedBank !== '') {
+                    $paymentBreakdown['bank'] = $selectedBank;
+                }
+            }
+
             $invoice = Invoice::create([
                 'order_id' => $lockedOrder->id,
                 'cash_shift_id' => $openShift?->id,
@@ -158,11 +171,7 @@ class ProcessPaymentAction
                 'currency' => $result->currency,
                 'exchange_rate' => $result->exchangeRate,
                 'operation_id' => $operationId !== '' ? $operationId : ($result->reference ?? $result->transactionId),
-                'payment_breakdown' => [
-                    'transaction_id' => $result->transactionId,
-                    'payments' => $paymentsList,
-                    'details' => $payload,
-                ],
+                'payment_breakdown' => $paymentBreakdown,
                 'fiscal_data' => [
                     'customer_name' => $customerName,
                     'customer_identification' => $customerIdentification,

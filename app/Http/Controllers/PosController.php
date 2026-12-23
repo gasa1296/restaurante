@@ -190,6 +190,7 @@ class PosController extends Controller
             'base_currency' => $this->currencyService->getBaseCurrency(),
             'fiscal_issuer' => Setting::getFiscalIssuerData(),
             'payment_methods' => $paymentMethods,
+            'payment_banks' => Setting::getPaymentBanks(),
             'print_settings' => [
                 'invoice_print_method' => Setting::getInvoicePrintMethod(),
                 'report_print_method' => Setting::getReportPrintMethod(),
@@ -450,6 +451,7 @@ class PosController extends Controller
             'received_usd' => isset($validated['received_usd']) ? (float) $validated['received_usd'] : null,
             'received_eur' => isset($validated['received_eur']) ? (float) $validated['received_eur'] : null,
             'last4' => $validated['last4'] ?? null,
+            'bank' => isset($validated['bank']) ? trim((string) $validated['bank']) : null,
             'reference' => $ref,
             'operation_id' => $ref,
             'customer_name' => $validated['customer_name'] ?? null,

@@ -581,6 +581,17 @@ const fmt = (value: number): string =>
                     </span>
                 </div>
                 <div
+                    v-if="document.payment.bank"
+                    class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
+                >
+                    <span class="block text-[11px] text-slate-400"
+                        >Banco Receptor</span
+                    >
+                    <span class="mt-1 block text-sm font-bold text-amber-300">
+                        {{ document.payment.bank }}
+                    </span>
+                </div>
+                <div
                     class="rounded-xl border border-slate-800 bg-slate-950/70 p-3"
                 >
                     <span class="block text-[11px] text-slate-400"
@@ -650,6 +661,7 @@ const fmt = (value: number): string =>
                     >
                         <tr>
                             <th class="px-3 py-2.5">Método de Pago</th>
+                            <th class="px-3 py-2.5">Banco</th>
                             <th class="px-3 py-2.5 text-right">
                                 Monto Liquidado (Bs.)
                             </th>
@@ -666,6 +678,9 @@ const fmt = (value: number): string =>
                         >
                             <td class="px-3 py-2.5 font-semibold text-white">
                                 {{ p.method_label }}
+                            </td>
+                            <td class="px-3 py-2.5 text-slate-300">
+                                {{ p.bank || '-' }}
                             </td>
                             <td
                                 class="px-3 py-2.5 text-right font-mono font-bold text-white"

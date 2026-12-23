@@ -107,11 +107,16 @@ class SplitPaymentStrategy implements PaymentGatewayStrategyInterface
                 $references[] = "{$method}: {$lineResult->reference}";
             }
 
+            $lineBank = in_array($method, [Invoice::METHOD_PAGO_MOVIL, Invoice::METHOD_CARD], true)
+                ? trim((string) ($payment['bank'] ?? ''))
+                : '';
+
             $processedPayments[] = array_merge($payment, [
                 'method' => $method,
                 'amount' => round($lineAmount, 2),
                 'transaction_id' => $lineResult->transactionId,
                 'reference' => $ref !== '' ? $ref : $lineResult->reference,
+                'bank' => $lineBank !== '' ? $lineBank : null,
                 'change' => $lineResult->change,
                 'currency' => $lineResult->currency,
                 'exchange_rate' => $lineResult->exchangeRate,

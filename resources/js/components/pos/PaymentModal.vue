@@ -6,6 +6,7 @@ import {
     extractIncludedTax,
     type ActiveOrder,
     type DiningTable,
+    type PaymentBanksConfig,
     type PaymentMethodMeta,
     type SplitPaymentLine,
 } from '@/types/pos';
@@ -17,6 +18,7 @@ const props = defineProps<{
     usdRate: number;
     eurRate: number;
     paymentMethods?: PaymentMethodMeta[];
+    paymentBanks?: PaymentBanksConfig;
 }>();
 
 const emit = defineEmits<{
@@ -122,6 +124,7 @@ const receivedAmount = ref<number>(0);
 const receivedUsd = ref<number>(0);
 const receivedEur = ref<number>(0);
 const operationReference = ref('');
+const selectedBank = ref('');
 const customerName = ref('');
 const customerIdentification = ref('');
 const customerAddress = ref('');
@@ -149,6 +152,7 @@ watch(
         receivedUsd.value = orderTotalUsd.value;
         receivedEur.value = orderTotalEur.value;
         operationReference.value = '';
+        selectedBank.value = '';
         customerName.value = props.order.customer_name || 'Consumidor Final';
         customerIdentification.value =
             props.order.customer_identification || 'V-00000000';
@@ -162,10 +166,36 @@ watch(
                 amount: props.order.total,
                 received_amount: props.order.total,
                 reference: '',
+                bank: '',
             },
         ];
     },
 );
+
+function methodSupportsBank(methodKey: string): boolean {
+    return methodKey === 'pago_movil' || methodKey === 'card';
+}
+
+function banksForMethod(methodKey: string): string[] {
+    if (methodKey === 'pago_movil') {
+        return props.paymentBanks?.pago_movil ?? [];
+    }
+    if (methodKey === 'card') {
+        return props.paymentBanks?.card ?? [];
+    }
+    return [];
+}
+
+const currentMethodBanks = computed(() => banksForMethod(paymentMethod.value));
+
+watch(paymentMethod, (nextMethod) => {
+    if (!methodSupportsBank(nextMethod)) {
+        selectedBank.value = '';
+        return;
+    }
+    const banks = banksForMethod(nextMethod);
+    selectedBank.value = banks.length === 1 ? banks[0] : '';
+});
 
 const selectedMethodMeta = computed(() => {
     return selectableMethods.value.find((m) => m.key === paymentMethod.value);
@@ -320,12 +350,14 @@ function addSplitPaymentLine() {
             ? 'card'
             : 'pago_movil';
 
+    const defaultBanks = banksForMethod(defaultMethod);
     const newItem: SplitPaymentLine = {
         id: String(Date.now()) + Math.random().toString(36).substring(2, 6),
         method: defaultMethod,
         amount: remaining,
         received_amount: remaining,
         reference: '',
+        bank: defaultBanks.length === 1 ? defaultBanks[0] : '',
     };
 
     if (defaultMethod === 'cash_usd') {
@@ -351,6 +383,16 @@ function onSplitMethodChange(item: SplitPaymentLine) {
     } else if (item.method === 'cash_eur') {
         item.foreign_amount =
             Math.round(((item.amount || 0) / props.eurRate) * 100) / 100;
+    }
+
+    if (!methodSupportsBank(item.method)) {
+        item.bank = '';
+        return;
+    }
+
+    const banks = banksForMethod(item.method);
+    if (!item.bank || !banks.includes(item.bank)) {
+        item.bank = banks.length === 1 ? banks[0] : '';
     }
 }
 
@@ -392,6 +434,13 @@ function submitPayment() {
     }
 
     if (paymentMode.value === 'single') {
+        if (currentMethodBanks.value.length > 0 && !selectedBank.value.trim()) {
+            toast.error(
+                'Debe seleccionar el banco receptor para este método de pago.',
+            );
+            return;
+        }
+
         if (requiresReference.value && !operationReference.value.trim()) {
             toast.error(
                 'El ID de Operación / Folio de Referencia es estrictamente obligatorio para este método de pago.',
@@ -417,6 +466,13 @@ function submitPayment() {
         } else if (requiresReference.value) {
             payload.reference = operationReference.value.trim();
             payload.operation_id = operationReference.value.trim();
+        }
+
+        if (
+            methodSupportsBank(paymentMethod.value) &&
+            selectedBank.value.trim()
+        ) {
+            payload.bank = selectedBank.value.trim();
         }
 
         isSubmitting.value = true;
@@ -450,6 +506,16 @@ function submitPayment() {
         const line = splitPayments.value[i];
         if (!line.amount || line.amount <= 0) {
             toast.error(`El monto en la línea #${i + 1} debe ser mayor a 0.`);
+            return;
+        }
+        const lineBanks = banksForMethod(line.method);
+        if (lineBanks.length > 0 && !(line.bank ?? '').trim()) {
+            const methodObj = selectableMethods.value.find(
+                (m) => m.key === line.method,
+            );
+            toast.error(
+                `Debe seleccionar el banco receptor para la línea #${i + 1} (${methodObj?.label || line.method}).`,
+            );
             return;
         }
         if (methodNeedsReference(line.method) && !line.reference.trim()) {
@@ -495,6 +561,10 @@ function submitPayment() {
                 operation_id: methodNeedsReference(p.method)
                     ? p.reference.trim()
                     : null,
+                bank:
+                    methodSupportsBank(p.method) && (p.bank ?? '').trim()
+                        ? (p.bank ?? '').trim()
+                        : null,
             })),
         },
         {
@@ -860,6 +930,43 @@ function submitPayment() {
                     </div>
 
                     <div
+                        v-if="methodSupportsBank(paymentMethod)"
+                        class="space-y-2 rounded-xl border border-sky-600/50 bg-slate-950 p-4"
+                    >
+                        <template v-if="currentMethodBanks.length > 0">
+                            <label
+                                class="block text-xs font-semibold text-sky-300"
+                            >
+                                Banco Receptor ({{
+                                    paymentMethod === 'pago_movil'
+                                        ? 'Pago Móvil'
+                                        : 'Punto de Venta / Tarjeta'
+                                }}) *
+                            </label>
+                            <select
+                                v-model="selectedBank"
+                                required
+                                class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
+                            >
+                                <option disabled value="">
+                                    Seleccione el banco receptor...
+                                </option>
+                                <option
+                                    v-for="bank in currentMethodBanks"
+                                    :key="bank"
+                                    :value="bank"
+                                >
+                                    {{ bank }}
+                                </option>
+                            </select>
+                        </template>
+                        <p v-else class="text-[11px] text-slate-400">
+                            No hay bancos configurados para este método. Puede
+                            agregarlos en Administración → Configuraciones.
+                        </p>
+                    </div>
+
+                    <div
                         v-if="requiresReference"
                         class="space-y-2 rounded-xl border border-amber-600/50 bg-slate-950 p-4"
                     >
@@ -1155,6 +1262,44 @@ function submitPayment() {
                                         }}
                                     </span>
                                 </div>
+                            </div>
+
+                            <div
+                                v-if="methodSupportsBank(line.method)"
+                                class="border-t border-slate-800/60 pt-2"
+                            >
+                                <template
+                                    v-if="
+                                        banksForMethod(line.method).length > 0
+                                    "
+                                >
+                                    <label
+                                        class="mb-1 block text-[11px] font-semibold text-sky-300"
+                                    >
+                                        Banco Receptor *
+                                    </label>
+                                    <select
+                                        v-model="line.bank"
+                                        required
+                                        class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white focus:border-sky-500 focus:outline-none"
+                                    >
+                                        <option disabled value="">
+                                            Seleccione un banco...
+                                        </option>
+                                        <option
+                                            v-for="bank in banksForMethod(
+                                                line.method,
+                                            )"
+                                            :key="bank"
+                                            :value="bank"
+                                        >
+                                            {{ bank }}
+                                        </option>
+                                    </select>
+                                </template>
+                                <p v-else class="text-[10px] text-slate-500">
+                                    Sin bancos configurados en Ajustes.
+                                </p>
                             </div>
 
                             <div

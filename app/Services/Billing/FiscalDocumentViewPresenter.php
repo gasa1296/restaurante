@@ -75,16 +75,22 @@ class FiscalDocumentViewPresenter
             ? "Turno #{$invoice->cash_shift_id}".($invoice->cashShift?->user ? " ({$invoice->cashShift->user->name})" : '')
             : 'Sin turno asignado';
 
+        $paymentBank = is_array($invoice->payment_breakdown)
+            ? trim((string) ($invoice->payment_breakdown['bank'] ?? ($invoice->payment_breakdown['details']['bank'] ?? '')))
+            : '';
+
         /** @var array<int, array<string, mixed>> $splitRaw */
         $splitRaw = is_array($invoice->payment_breakdown) ? ($invoice->payment_breakdown['payments'] ?? []) : [];
         $splitPayments = array_map(function (array $p): array {
             $method = (string) ($p['method'] ?? '');
+            $bank = trim((string) ($p['bank'] ?? ''));
 
             return [
                 'method' => $method,
                 'method_label' => self::paymentMethodLabel($method),
                 'amount' => round((float) ($p['amount'] ?? 0), 2),
                 'reference' => (string) ($p['reference'] ?? ($p['operation_id'] ?? '-')),
+                'bank' => $bank !== '' ? $bank : null,
                 'change' => round((float) ($p['change'] ?? 0), 2),
             ];
         }, $splitRaw);
@@ -137,6 +143,7 @@ class FiscalDocumentViewPresenter
                 'currency' => $invoice->currency ?: 'VES',
                 'exchange_rate' => $exchangeRate,
                 'operation_id' => $invoice->operation_id ?: 'N/A',
+                'bank' => $paymentBank !== '' ? $paymentBank : null,
                 'received_amount' => round((float) $invoice->received_amount, 2),
                 'change_amount' => round((float) $invoice->change_amount, 2),
                 'cash_shift_label' => $cashShiftLabel,
